@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Loader2, AlertCircle, Scissors, Zap, CheckCircle2, ChevronDown } from 'lucide-react'
 import { useAuth } from '../../lib/auth-context'
-import { getCustomerBookings } from '../../lib/api'
-import type { Booking } from '../../lib/database.types'
+import { getCustomerDashboardBookings, type CustomerBookingDetails } from '../../lib/customerDashboard'
 import CustomerJobCard from '../../components/CustomerJobCard'
 
 const YARD_SIZE_LABELS: Record<string, string> = {
@@ -30,11 +29,11 @@ const TERMINAL_STATUSES: Record<string, boolean> = {
 // Note: custom quotes have been removed — all bookings now use the standard
 // booking flow with a fixed price from the yard-size selector.
 
-function isActive(b: Booking): boolean {
+function isActive(b: CustomerBookingDetails): boolean {
   return !TERMINAL_STATUSES[b.booking_status]
 }
 
-function isUpcoming(b: Booking): boolean {
+function isUpcoming(b: CustomerBookingDetails): boolean {
   if (!b.scheduled_date) return false
   const today = new Date()
   today.setHours(0, 0, 0, 0)
@@ -43,10 +42,11 @@ function isUpcoming(b: Booking): boolean {
 
 export default function MyServices() {
   const { user } = useAuth()
-  const [bookings, setBookings] = useState<Booking[]>([])
+  const [bookings, setBookings] = useState<CustomerBookingDetails[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [showPastServices, setShowPastServices] = useState(false)
+  const [expandedBookingId, setExpandedBookingId] = useState<string | null>(null)
 
   useEffect(() => {
     if (!user) return
@@ -55,7 +55,7 @@ export default function MyServices() {
       setLoading(true)
       setError(null)
       try {
-        const bookingsRes = await getCustomerBookings(user.id)
+        const bookingsRes = await getCustomerDashboardBookings(user.id)
         if (cancelled) return
         if (bookingsRes.error) setError(bookingsRes.error.message)
         else setBookings(bookingsRes.data || [])
@@ -169,7 +169,7 @@ export default function MyServices() {
                   <Link key={booking.id} to={`/dashboard/track?booking=${booking.id}`} className="block">
                     <CustomerJobCard
                       booking={booking}
-                      address={(booking as any).address}
+                      address={booking.address}
                       expanded={false}
                       onToggle={() => {}}
                     />
@@ -199,7 +199,7 @@ export default function MyServices() {
                   <Link key={booking.id} to={`/dashboard/track?booking=${booking.id}`} className="block">
                     <CustomerJobCard
                       booking={booking}
-                      address={(booking as any).address}
+                      address={booking.address}
                       expanded={false}
                       onToggle={() => {}}
                     />
@@ -222,16 +222,19 @@ export default function MyServices() {
                 </span>
               </div>
               <div className="space-y-3">
-                {recentlyCompleted.map((booking) => (
-                  <Link key={booking.id} to={`/dashboard/track?booking=${booking.id}`} className="block">
+                {recentlyCompleted.map((booking) => {
+                  const isExpanded = expandedBookingId === booking.id
+                  return (
+                  <div key={booking.id}>
                     <CustomerJobCard
                       booking={booking}
-                      address={(booking as any).address}
-                      expanded={false}
-                      onToggle={() => {}}
+                      address={booking.address}
+                      expanded={isExpanded}
+                      onToggle={() => setExpandedBookingId(isExpanded ? null : booking.id)}
                     />
-                  </Link>
-                ))}
+                  </div>
+                  )
+                })}
               </div>
             </div>
           )}
@@ -251,7 +254,7 @@ export default function MyServices() {
                   <Link key={booking.id} to={`/dashboard/track?booking=${booking.id}`} className="block">
                     <CustomerJobCard
                       booking={booking}
-                      address={(booking as any).address}
+                      address={booking.address}
                       expanded={false}
                       onToggle={() => {}}
                     />
@@ -280,7 +283,7 @@ export default function MyServices() {
                     <Link key={booking.id} to={`/dashboard/track?booking=${booking.id}`} className="block">
                       <CustomerJobCard
                         booking={booking}
-                        address={(booking as any).address}
+                        address={booking.address}
                         expanded={false}
                         onToggle={() => {}}
                       />

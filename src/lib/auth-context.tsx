@@ -49,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session)
       if (session?.user) {
-        fetchUserProfile(session.user.id)
+        fetchUserProfile(session.user.id).catch(() => setUser(null))
       } else {
         setLoading(false)
       }
@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session)
       if (session?.user) {
-        fetchUserProfile(session.user.id)
+        fetchUserProfile(session.user.id).catch(() => setUser(null))
       } else {
         setUser(null)
         setLoading(false)
@@ -69,29 +69,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe()
   }, [])
 
-  const fetchUserProfile = async (userId: string): Promise<AuthUser | null> => {
+  const fetchUserProfile = async (userId: string): Promise<AuthUser> => {
     try {
       const { data, error } = await supabase
         .from('users')
-        .select('*')
+        .select('id, email, role')
         .eq('id', userId)
         .single()
 
       if (error) throw error
+      if (!data) throw new Error('No application user profile was found for this account.')
 
-      if (data) {
-        const next = {
-          id: data.id,
-          email: data.email,
-          role: data.role,
-        }
-        setUser(next)
-        return next
+      const next = {
+        id: data.id,
+        email: data.email,
+        role: data.role as UserRole,
       }
-      return null
+      setUser(next)
+      return next
     } catch (error) {
       console.error('Error fetching user profile:', error)
-      return null
+      throw error
     } finally {
       setLoading(false)
     }
@@ -148,22 +146,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (error) throw error
 
-      // If the calling page specified which role this user should have
-      // (e.g. customer login page passes 'customer'), check the role BEFORE
-      // setting any state. This way the page doesn't re-render with a
-      // logged-in user state, and we can cleanly sign them out without
-      // the error message getting lost.
-      if (data.user && expectedRole) {
-        const { data: profile, error: profileErr } = await supabase
-          .from('users')
-          .select('role')
-          .eq('id', data.user.id)
-          .single()
+      if (data.user) {
+        // The application identity and role live in public.users. Fetch only
+        // the columns auth state needs and fail the login if that row is
+        // missing or unreadable rather than silently continuing.
+        const profile = await fetchUserProfile(data.user.id)
 
-
-        if (profile && profile.role !== expectedRole) {
+        if (expectedRole && profile.role !== expectedRole) {
           // Wrong role — sign out before setting any state
           await supabase.auth.signOut()
+          setUser(null)
+          setSession(null)
           const wrongRole = profile.role
           const wrongLabel = wrongRole === 'provider' ? 'lawn pro' : wrongRole === 'admin' ? 'admin' : 'customer'
           const expectedLabel = expectedRole === 'provider' ? 'lawn pro' : expectedRole
@@ -180,13 +173,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       }
 
-      // Role matches (or no expectedRole), proceed to set state
-      if (data.user) {
-        await fetchUserProfile(data.user.id)
-      }
-
       return { error: null }
     } catch (error) {
+      // Authentication can succeed while the application profile lookup
+      // fails. Do not leave a partially authenticated session behind.
+      await supabase.auth.signOut()
+      setUser(null)
+      setSession(null)
       return { error: error as Error }
     }
   }

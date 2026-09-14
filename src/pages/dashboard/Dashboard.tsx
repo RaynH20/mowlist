@@ -5,8 +5,9 @@ import {
   Loader2, AlertCircle,
 } from 'lucide-react'
 import { useAuth } from '../../lib/auth-context'
-import { getCustomerBookings } from '../../lib/api'
+import { getCustomerDashboardData } from '../../lib/customerDashboard'
 import type { Booking } from '../../lib/database.types'
+import type { CustomerBookingDetails } from '../../lib/customerDashboard'
 
 // Friendly labels for the enum values
 const YARD_SIZE_LABELS: Record<string, string> = {
@@ -74,7 +75,8 @@ function isThisMonth(booking: Booking): boolean {
 
 export default function Dashboard() {
   const { user } = useAuth()
-  const [bookings, setBookings] = useState<Booking[]>([])
+  const [bookings, setBookings] = useState<CustomerBookingDetails[]>([])
+  const [totalSpent, setTotalSpent] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -87,12 +89,13 @@ export default function Dashboard() {
       setLoading(true)
       setError(null)
       try {
-        const { data, error: fetchError } = await getCustomerBookings(user.id)
+        const { data, error: fetchError } = await getCustomerDashboardData(user.id)
         if (cancelled) return
         if (fetchError) {
           setError(fetchError.message)
         } else {
-          setBookings(data || [])
+          setBookings(data?.bookings || [])
+          setTotalSpent(data?.totals.paid || 0)
         }
       } catch (err) {
         if (!cancelled) {
@@ -140,7 +143,6 @@ export default function Dashboard() {
   const hasBookings = bookings.length > 0
   const upcomingBookings = bookings.filter(isUpcoming)
   const thisMonthBookings = bookings.filter(isThisMonth)
-  const totalSpent = bookings.reduce((sum, b) => sum + (b.estimated_price || 0), 0)
   const stats = {
     upcoming: upcomingBookings.length,
     thisMonth: thisMonthBookings.length,
@@ -259,7 +261,11 @@ export default function Dashboard() {
                     </div>
                     <div className="flex items-center gap-1 text-xs text-slate-500 mt-1">
                       <MapPin size={12} />
-                      <span className="truncate">Service address</span>
+                      <span className="truncate">
+                        {booking.address
+                          ? booking.address.formatted_address || `${booking.address.street_1}, ${booking.address.city}`
+                          : 'Service address unavailable'}
+                      </span>
                     </div>
                   </div>
                   <div className="text-right flex-shrink-0">

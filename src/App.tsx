@@ -34,6 +34,38 @@ import RefundPage from './pages/RefundPage'
 import WeatherPage from './pages/WeatherPage'
 import DisputePage from './pages/DisputePage'
 
+// Supabase can return password recovery credentials to the configured Site URL
+// instead of the exact redirect path (especially when an older email template is
+// still in use). Normalize those callbacks before BrowserRouter reads the URL.
+// Keep the query/hash intact here so ResetPasswordPage can verify the credentials;
+// it removes them from browser history immediately after processing.
+function normalizePasswordRecoveryPath() {
+  if (typeof window === 'undefined') return
+
+  const query = new URLSearchParams(window.location.search)
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+  const type = query.get('type') || hash.get('type')
+  const hasRecoveryCredentials =
+    type === 'recovery' ||
+    hash.has('access_token') ||
+    (query.has('code') && type === 'recovery') ||
+    (query.has('token_hash') && type === 'recovery')
+
+  if (
+    hasRecoveryCredentials &&
+    window.location.pathname !== '/reset-password' &&
+    window.location.pathname !== '/auth/callback'
+  ) {
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `/auth/callback${window.location.search}${window.location.hash}`,
+    )
+  }
+}
+
+normalizePasswordRecoveryPath()
+
 // Customer Dashboard
 import DashboardLayout from './layouts/DashboardLayout'
 import CustomerDashboard from './pages/dashboard/Dashboard'
@@ -149,6 +181,7 @@ function AppRoutes() {
           <Route path="/signup/pro" element={<><Header /><PublicOnlyRoute><ProviderSignupPage /></PublicOnlyRoute><Footer /></>} />
           <Route path="/forgot-password" element={<><Header /><ForgotPasswordPage /><Footer /></>} />
           <Route path="/reset-password" element={<><Header /><ResetPasswordPage /><Footer /></>} />
+          <Route path="/auth/callback" element={<><Header /><ResetPasswordPage /><Footer /></>} />
 
           {/* Policy Pages */}
           <Route path="/terms" element={<><Header /><TermsPage /><Footer /></>} />

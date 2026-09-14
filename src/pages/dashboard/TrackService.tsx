@@ -2,8 +2,8 @@ import { useEffect, useState, useMemo, useCallback } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Loader2, AlertCircle, Calendar, Scissors, ArrowRight } from 'lucide-react'
 import { useAuth } from '../../lib/auth-context'
-import { getCustomerBookings, getUserAddresses } from '../../lib/api'
-import type { Booking, Address } from '../../lib/database.types'
+import { getCustomerDashboardBookings, type CustomerBookingDetails } from '../../lib/customerDashboard'
+import type { Booking } from '../../lib/database.types'
 import CustomerJobCard from '../../components/CustomerJobCard'
 
 // Statuses where the service is "live" — i.e. worth tracking.
@@ -37,8 +37,7 @@ function isActiveForTracking(b: Booking): boolean {
 
 export default function TrackService() {
   const { user } = useAuth()
-  const [bookings, setBookings] = useState<Booking[]>([])
-  const [addresses, setAddresses] = useState<Address[]>([])
+  const [bookings, setBookings] = useState<CustomerBookingDetails[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   // Bookings the customer just approved/disputed on this page. Approving moves
@@ -73,11 +72,10 @@ export default function TrackService() {
     setLoading(true)
     setError(null)
     try {
-      const [{ data: bookingsData, error: bookingsError }, { data: addressesData }] =
-        await Promise.all([getCustomerBookings(user.id), getUserAddresses(user.id)])
+      const { data: bookingsData, error: bookingsError } =
+        await getCustomerDashboardBookings(user.id)
       if (bookingsError) setError(bookingsError.message)
       else setBookings(bookingsData || [])
-      setAddresses(addressesData || [])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load service')
     } finally {
@@ -232,7 +230,7 @@ export default function TrackService() {
       <div className="space-y-2">
         {sortedTrackable.map((booking) => {
           const isSelected = expandedBooking?.id === booking.id
-          const bookingAddress = addresses.find((a) => a.id === booking.address_id)
+          const bookingAddress = booking.address
           return (
             <div key={booking.id} id={`track-card-${booking.id}`}>
               <CustomerJobCard

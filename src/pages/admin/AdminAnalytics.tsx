@@ -52,14 +52,14 @@ export default function AdminAnalytics() {
   ]
 
   const transactions: Transaction[] = [
-    { id: 'TXN-001', customer: 'Sarah Johnson', pro: 'Mike Thompson', service: 'Lawn Mowing', amount: 45, platformFee: 9, proPayout: 36, status: 'completed', date: 'Mar 10, 2026' },
-    { id: 'TXN-002', customer: 'Michael Chen', pro: 'James Wilson', service: 'Lawn Mowing + Edging', amount: 60, platformFee: 12, proPayout: 48, status: 'completed', date: 'Mar 10, 2026' },
-    { id: 'TXN-003', customer: 'Emily Rodriguez', pro: 'Mike Thompson', service: 'Lawn Mowing', amount: 45, platformFee: 9, proPayout: 36, status: 'pending', date: 'Mar 9, 2026' },
-    { id: 'TXN-004', customer: 'David Kim', pro: 'Lisa Anderson', service: 'Leaf Removal', amount: 75, platformFee: 15, proPayout: 60, status: 'completed', date: 'Mar 9, 2026' },
-    { id: 'TXN-005', customer: 'Jennifer Lee', pro: 'James Wilson', service: 'Lawn Mowing', amount: 40, platformFee: 8, proPayout: 32, status: 'refunded', date: 'Mar 8, 2026' },
-    { id: 'TXN-006', customer: 'Robert Taylor', pro: 'Mike Thompson', service: 'Lawn Mowing + Edging', amount: 55, platformFee: 11, proPayout: 44, status: 'completed', date: 'Mar 8, 2026' },
-    { id: 'TXN-007', customer: 'Amanda White', pro: 'Lisa Anderson', service: 'Lawn Mowing', amount: 45, platformFee: 9, proPayout: 36, status: 'completed', date: 'Mar 7, 2026' },
-    { id: 'TXN-008', customer: 'Chris Brown', pro: 'James Wilson', service: 'Hedge Trimming', amount: 80, platformFee: 16, proPayout: 64, status: 'completed', date: 'Mar 7, 2026' },
+    { id: 'TXN-001', customer: 'Sarah Johnson', pro: 'Mike Thompson', service: 'Lawn Mowing', amount: 45, platformFee: 6.75, proPayout: 38.25, status: 'completed', date: 'Mar 10, 2026' },
+    { id: 'TXN-002', customer: 'Michael Chen', pro: 'James Wilson', service: 'Lawn Mowing + Edging', amount: 60, platformFee: 9, proPayout: 51, status: 'completed', date: 'Mar 10, 2026' },
+    { id: 'TXN-003', customer: 'Emily Rodriguez', pro: 'Mike Thompson', service: 'Lawn Mowing', amount: 45, platformFee: 6.75, proPayout: 38.25, status: 'pending', date: 'Mar 9, 2026' },
+    { id: 'TXN-004', customer: 'David Kim', pro: 'Lisa Anderson', service: 'Leaf Removal', amount: 75, platformFee: 11.25, proPayout: 63.75, status: 'completed', date: 'Mar 9, 2026' },
+    { id: 'TXN-005', customer: 'Jennifer Lee', pro: 'James Wilson', service: 'Lawn Mowing', amount: 40, platformFee: 6, proPayout: 34, status: 'refunded', date: 'Mar 8, 2026' },
+    { id: 'TXN-006', customer: 'Robert Taylor', pro: 'Mike Thompson', service: 'Lawn Mowing + Edging', amount: 55, platformFee: 8.25, proPayout: 46.75, status: 'completed', date: 'Mar 8, 2026' },
+    { id: 'TXN-007', customer: 'Amanda White', pro: 'Lisa Anderson', service: 'Lawn Mowing', amount: 45, platformFee: 6.75, proPayout: 38.25, status: 'completed', date: 'Mar 7, 2026' },
+    { id: 'TXN-008', customer: 'Chris Brown', pro: 'James Wilson', service: 'Hedge Trimming', amount: 80, platformFee: 12, proPayout: 68, status: 'completed', date: 'Mar 7, 2026' },
   ]
 
   const healthMetrics = [
@@ -257,19 +257,19 @@ export default function AdminAnalytics() {
             <div>
               <div className="flex justify-between text-sm mb-1">
                 <span className="text-slate-600">Platform Fees</span>
-                <span className="font-medium text-slate-900">$2,490</span>
+                <span className="font-medium text-slate-900">$1,867.50</span>
               </div>
               <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div className="h-full bg-blue-500 rounded-full" style={{ width: '20%' }} />
+                <div className="h-full bg-blue-500 rounded-full" style={{ width: '15%' }} />
               </div>
             </div>
             <div>
               <div className="flex justify-between text-sm mb-1">
                 <span className="text-slate-600">Pro Payouts</span>
-                <span className="font-medium text-slate-900">$9,960</span>
+                <span className="font-medium text-slate-900">$10,582.50</span>
               </div>
               <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div className="h-full bg-emerald-500 rounded-full" style={{ width: '80%' }} />
+                <div className="h-full bg-emerald-500 rounded-full" style={{ width: '85%' }} />
               </div>
             </div>
           </div>

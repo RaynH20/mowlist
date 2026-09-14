@@ -1412,12 +1412,10 @@ export async function customerApproveBooking(
       return { data: null, error: new Error('Booking is not awaiting review') }
     }
 
-    // Mark the booking as approved + completed in the DB. We deliberately
-    // do NOT touch payment_status here — the pg_cron job will flip it to
-    // 'captured' after the actual Stripe API call succeeds. Trying to set
-    // payment_status ourselves risks hitting a CHECK constraint (different
-    // bookings are in different states: requires_capture, authorized, pending,
-    // etc.) and failing the whole approval, which is the worst possible UX.
+    // Record the customer's approval intent first, but leave the booking in
+    // pending_review until Stripe confirms the capture. This keeps a failed
+    // capture visible and retryable instead of showing a completed job whose
+    // funds are still only authorized.
     //
     // IMPORTANT: the `.select()` is not cosmetic. Without it, a Postgres RLS
     // policy that filters this row out makes the UPDATE match ZERO rows and
@@ -1430,11 +1428,9 @@ export async function customerApproveBooking(
         .update({
           customer_approved_at: new Date().toISOString(),
           reviewed_at: new Date().toISOString(),
-          booking_status: 'completed',
-          completed_at: new Date().toISOString(),
         })
         .eq('id', bookingId)
-        .select('id, booking_status, completed_at, customer_approved_at')
+        .select('id, booking_status, customer_approved_at')
         .maybeSingle(),
       10000,
       'update booking'
@@ -1452,8 +1448,35 @@ export async function customerApproveBooking(
         '(error: booking update blocked).'
       )
     }
-    log('success', updated)
-    return { data: updated, error: null }
+    log('approval recorded; capturing payment', updated)
+
+    const { data: captureData, error: captureError } = await withTimeout(
+      supabase.functions.invoke('capture-payment', {
+        body: { booking_id: bookingId, reason: 'customer_approved' },
+      }),
+      30000,
+      'capture payment'
+    )
+    if (captureError) throw captureError
+    if (captureData?.error) throw new Error(captureData.error)
+
+    // Require the server-side write before allowing the UI to show success.
+    const { data: captured, error: verifyError } = await withTimeout(
+      supabase
+        .from('bookings')
+        .select('id, booking_status, payment_status, completed_at, customer_approved_at, payment_captured_at')
+        .eq('id', bookingId)
+        .maybeSingle(),
+      10000,
+      'verify payment capture'
+    )
+    if (verifyError) throw verifyError
+    if (!captured || captured.booking_status !== 'completed' || captured.payment_status !== 'captured') {
+      throw new Error('Payment capture was not confirmed. Your approval was saved, but funds have not been released yet.')
+    }
+
+    log('success', { captured, captureData })
+    return { data: captured, error: null }
   } catch (err) {
     log('caught error', err)
     return { data: null, error: err as Error }

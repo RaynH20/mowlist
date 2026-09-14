@@ -1,8 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Lock, Eye, EyeOff, Shield, Scissors, AlertCircle, CheckCircle } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth-context'
+
+const RECOVERY_IN_PROGRESS_KEY = 'mowlist-password-recovery'
+
+type TokenState = 'checking' | 'valid' | 'invalid'
 
 export default function ResetPasswordPage() {
   const [showPassword, setShowPassword] = useState(false)
@@ -12,19 +16,103 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
-  const [isValidToken, setIsValidToken] = useState(false)
+  const [tokenState, setTokenState] = useState<TokenState>('checking')
+  const [tokenError, setTokenError] = useState<string | null>(null)
   const navigate = useNavigate()
   const { user } = useAuth()
+  const recoveryStarted = useRef(false)
 
   useEffect(() => {
-    // Check if user has a valid session (came from email link)
-    const checkSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (session) {
-        setIsValidToken(true)
+    if (recoveryStarted.current) return
+    recoveryStarted.current = true
+
+    const query = new URLSearchParams(window.location.search)
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+    const type = query.get('type') || hash.get('type')
+    const accessToken = hash.get('access_token')
+    const refreshToken = hash.get('refresh_token')
+    const code = query.get('code')
+    const tokenHash = query.get('token_hash')
+    const callbackError = query.get('error_description') || hash.get('error_description')
+    const hasIncomingRecovery =
+      type === 'recovery' ||
+      Boolean(accessToken) ||
+      (window.location.pathname === '/auth/callback' && Boolean(code || tokenHash))
+    const recoveryWasStarted = sessionStorage.getItem(RECOVERY_IN_PROGRESS_KEY) === 'true'
+
+    if (hasIncomingRecovery) {
+      sessionStorage.setItem(RECOVERY_IN_PROGRESS_KEY, 'true')
+    }
+
+    const cleanRecoveryUrl = () => {
+      window.history.replaceState(window.history.state, '', '/reset-password')
+    }
+
+    // Subscribe before reading the session so we cannot miss Supabase's async
+    // PASSWORD_RECOVERY event while it consumes an implicit hash callback.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY' && session) {
+        sessionStorage.setItem(RECOVERY_IN_PROGRESS_KEY, 'true')
+        cleanRecoveryUrl()
+        setTokenError(null)
+        setTokenState('valid')
+      }
+    })
+
+    const establishRecoverySession = async () => {
+      if (!hasIncomingRecovery && !recoveryWasStarted) {
+        setTokenState('invalid')
+        return
+      }
+
+      try {
+        if (callbackError) throw new Error(callbackError)
+
+        if (accessToken || refreshToken) {
+          if (!accessToken || !refreshToken) {
+            throw new Error('The password reset link is incomplete. Please request a new one.')
+          }
+
+          const { error: sessionError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          })
+          if (sessionError) throw sessionError
+        } else if (tokenHash) {
+          const { error: verifyError } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: 'recovery',
+          })
+          if (verifyError) throw verifyError
+        } else if (code) {
+          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code)
+          if (exchangeError) {
+            // detectSessionInUrl may have exchanged the one-time code already.
+            const { data } = await supabase.auth.getSession()
+            if (!data.session) throw exchangeError
+          }
+        }
+
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError) throw sessionError
+        if (!session) throw new Error('This password reset link is invalid or has expired.')
+
+        cleanRecoveryUrl()
+        setTokenError(null)
+        setTokenState('valid')
+      } catch (err) {
+        sessionStorage.removeItem(RECOVERY_IN_PROGRESS_KEY)
+        cleanRecoveryUrl()
+        setTokenError(err instanceof Error ? err.message : 'This password reset link is invalid or has expired.')
+        setTokenState('invalid')
       }
     }
-    checkSession()
+
+    establishRecoverySession()
+
+    return () => {
+      subscription.unsubscribe()
+    }
   }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -49,6 +137,7 @@ export default function ResetPasswordPage() {
       })
 
       if (error) throw error
+      sessionStorage.removeItem(RECOVERY_IN_PROGRESS_KEY)
       setSuccess(true)
 
       // Redirect after success
@@ -97,7 +186,18 @@ export default function ResetPasswordPage() {
     )
   }
 
-  if (!isValidToken) {
+  if (tokenState === 'checking') {
+    return (
+      <div className="pt-24 pb-16 bg-slate-50 min-h-screen flex items-center justify-center">
+        <div className="text-center" role="status" aria-live="polite">
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#22C55E] mx-auto mb-4"></div>
+          <p className="text-slate-600">Verifying your secure reset link...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (tokenState === 'invalid') {
     return (
       <div className="pt-24 pb-16 bg-slate-50 min-h-screen">
         <div className="absolute inset-0 opacity-50 pointer-events-none">
@@ -112,7 +212,7 @@ export default function ResetPasswordPage() {
               </div>
               <h1 className="text-2xl font-bold text-slate-900 mb-2">Invalid Link</h1>
               <p className="text-slate-600 mb-6">
-                This password reset link is invalid or has expired. Please request a new one.
+                {tokenError || 'This password reset link is invalid or has expired. Please request a new one.'}
               </p>
               <Link
                 to="/forgot-password"
@@ -163,11 +263,14 @@ export default function ResetPasswordPage() {
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={20} />
                 <input
                   type={showPassword ? 'text' : 'password'}
+                  name="new-password"
+                  autoComplete="new-password"
                   placeholder="Enter new password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full pl-10 pr-12 py-3.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent bg-slate-50 focus:bg-white transition-colors"
                   required
+                  minLength={8}
                 />
                 <button
                   type="button"
@@ -185,11 +288,14 @@ export default function ResetPasswordPage() {
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={20} />
                 <input
                   type={showConfirmPassword ? 'text' : 'password'}
+                  name="confirm-password"
+                  autoComplete="new-password"
                   placeholder="Confirm new password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   className="w-full pl-10 pr-12 py-3.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent bg-slate-50 focus:bg-white transition-colors"
                   required
+                  minLength={8}
                 />
                 <button
                   type="button"

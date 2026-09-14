@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
-import { supabase } from '../../lib/supabaseClient' // adjust to your actual supabase client import path
+import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
 import { Check, X, Clock, MapPin, DollarSign, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { calculateProPayout } from '../../lib/addons'
 
 export function ProOfferModal() {
   const { user } = useAuth()
@@ -157,8 +158,8 @@ export function ProOfferModal() {
 
   if (!activeOffer || !bookingDetails) return null
 
-  // Calculate earnings for the provider (80% of booking price since 20% is platform fee)
-  const estimatedPayout = (bookingDetails.price * 0.8).toFixed(2)
+  // Use the same 85/15 split as checkout and the payment edge functions.
+  const estimatedPayout = calculateProPayout(Number(bookingDetails.price) || 0).toFixed(2)
 
   return (
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 z-[9999] animate-fade-in">
@@ -189,7 +190,7 @@ export function ProOfferModal() {
               <DollarSign className="w-8 h-8 stroke-[3]" />
               <span className="text-4xl font-extrabold tracking-tight">{estimatedPayout}</span>
             </div>
-            <p className="text-emerald-600 text-xs mt-1.5">Includes 20% platform commission split</p>
+            <p className="text-emerald-600 text-xs mt-1.5">Includes 15% platform commission</p>
           </div>
 
           {/* Job Specifics */}

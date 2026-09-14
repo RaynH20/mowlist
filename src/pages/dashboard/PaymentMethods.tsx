@@ -9,21 +9,20 @@ import {
   getCardBrandLabel,
   type SavedPaymentMethod,
 } from '../../lib/stripeCustomer'
-import { getCustomerPayments, getCustomerBookings } from '../../lib/api'
-import type { Payment, Booking } from '../../lib/database.types'
+import {
+  getCustomerDashboardData,
+  type CustomerBookingDetails,
+  type CustomerPaymentDetails,
+} from '../../lib/customerDashboard'
 import ProAvatar from '../../components/ProAvatar'
-
-type PaymentWithBooking = Payment & {
-  booking?: Pick<Booking, 'id' | 'scheduled_date' | 'service_type' | 'service_frequency' | 'yard_size_category'>
-}
-
 export default function PaymentMethods() {
   const { user } = useAuth()
   const [loading, setLoading] = useState(true)
   const [cards, setCards] = useState<SavedPaymentMethod[]>([])
   const [defaultCardId, setDefaultCardId] = useState<string | null>(null)
-  const [payments, setPayments] = useState<PaymentWithBooking[]>([])
-  const [bookings, setBookings] = useState<any[]>([])
+  const [payments, setPayments] = useState<CustomerPaymentDetails[]>([])
+  const [bookings, setBookings] = useState<CustomerBookingDetails[]>([])
+  const [totals, setTotals] = useState({ paid: 0, refunded: 0 })
   const [error, setError] = useState<string | null>(null)
   const [actionInProgress, setActionInProgress] = useState<string | null>(null)
 
@@ -32,29 +31,18 @@ export default function PaymentMethods() {
     setLoading(true)
     setError(null)
     try {
-      const [pmRes, payRes, bookingsRes] = await Promise.all([
+      const [pmRes, dashboardRes] = await Promise.all([
         listPaymentMethods(user.id),
-        getCustomerPayments(user.id),
-        getCustomerBookings(user.id),
+        getCustomerDashboardData(user.id),
       ])
+      if (dashboardRes.error || !dashboardRes.data) {
+        throw dashboardRes.error || new Error('Failed to load payment data')
+      }
       setCards(pmRes.paymentMethods || [])
       setDefaultCardId(pmRes.defaultPaymentMethodId)
-
-      // Hydrate payments with their booking details
-      const bookings = (bookingsRes.data || []) as Booking[]
-      setBookings(bookings)
-      const bookingMap = new Map(bookings.map(b => [b.id, b]))
-      const paymentsWithBooking: PaymentWithBooking[] = (payRes.data || []).map(p => {
-        const b = bookingMap.get(p.booking_id)
-        return b ? { ...p, booking: {
-          id: b.id,
-          scheduled_date: b.scheduled_date,
-          service_type: b.service_type,
-          service_frequency: b.service_frequency,
-          yard_size_category: b.yard_size_category,
-        }} : p
-      })
-      setPayments(paymentsWithBooking)
+      setBookings(dashboardRes.data.bookings)
+      setPayments(dashboardRes.data.payments)
+      setTotals(dashboardRes.data.totals)
     } catch (err: any) {
       setError(err.message || 'Failed to load payment data')
     } finally {
@@ -71,8 +59,7 @@ export default function PaymentMethods() {
     setActionInProgress(pmId)
     setError(null)
     try {
-      const result = await deletePaymentMethod(user!.id, pmId)
-      if (result.error) throw new Error(result.error)
+      await deletePaymentMethod(pmId)
       await loadAll()
     } catch (err: any) {
       setError(err.message || 'Failed to remove card')
@@ -85,8 +72,7 @@ export default function PaymentMethods() {
     setActionInProgress(pmId)
     setError(null)
     try {
-      const result = await setDefaultPaymentMethod(user!.id, pmId)
-      if (result.error) throw new Error(result.error)
+      await setDefaultPaymentMethod(user!.id, pmId)
       await loadAll()
     } catch (err: any) {
       setError(err.message || 'Failed to set default card')
@@ -95,13 +81,8 @@ export default function PaymentMethods() {
     }
   }
 
-  // Calculate totals
-  const totalSpent = payments
-    .filter(p => p.payment_status === 'succeeded' || p.payment_status === 'captured')
-    .reduce((sum, p) => sum + (p.amount || 0), 0) / 100 // Stripe amounts are in cents
-  const totalRefunded = payments
-    .filter(p => p.payment_status === 'refunded' || p.payment_status === 'partially_refunded')
-    .reduce((sum, p) => sum + (p.amount || 0), 0) / 100
+  const totalSpent = totals.paid
+  const totalRefunded = totals.refunded
 
   if (loading) {
     return (
@@ -136,7 +117,7 @@ export default function PaymentMethods() {
             </div>
             <p className="text-slate-600 mb-4">No saved cards yet</p>
             <Link
-              to="/add-card"
+              to="/dashboard/payment/add"
               className="inline-flex items-center gap-2 bg-[#22C55E] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#16A34A] transition-colors text-sm"
             >
               <Plus size={16} /> Add a card
@@ -154,7 +135,7 @@ export default function PaymentMethods() {
                     {getCardBrandLabel(card.brand)} ending in {card.last4}
                   </p>
                   <p className="text-sm text-slate-500">
-                    Expires {String(card.exp_month).padStart(2, '0')}/{String(card.exp_year).slice(-2)}
+                    Expires {String(card.expMonth).padStart(2, '0')}/{String(card.expYear).slice(-2)}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
@@ -183,7 +164,7 @@ export default function PaymentMethods() {
               </div>
             ))}
             <Link
-              to="/add-card"
+              to="/dashboard/payment/add"
               className="flex items-center gap-2 text-[#22C55E] hover:text-[#16A34A] font-medium text-sm mt-3 px-1"
             >
               <Plus size={16} /> Add another card
@@ -239,10 +220,10 @@ export default function PaymentMethods() {
           <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
             <div className="divide-y divide-slate-100">
               {payments.map((payment) => {
-                const isRefunded = payment.payment_status === 'refunded'
-                const isPartiallyRefunded = payment.payment_status === 'partially_refunded'
-                const isSucceeded = payment.payment_status === 'succeeded' || payment.payment_status === 'captured'
-                const amount = (payment.amount || 0) / 100
+                const isRefunded = payment.status === 'refunded'
+                const isPartiallyRefunded = payment.status === 'partially_refunded'
+                const isSucceeded = payment.status === 'captured'
+                const amount = Number(payment.amount || 0)
                 const date = payment.created_at ? new Date(payment.created_at) : null
                 return (
                   <div key={payment.id} className="p-4 flex items-start gap-3 hover:bg-slate-50 transition-colors">
@@ -272,7 +253,7 @@ export default function PaymentMethods() {
                             ? 'bg-amber-50 text-amber-700'
                             : 'bg-slate-100 text-slate-600'
                         }`}>
-                          {payment.payment_status}
+                          {payment.status || 'pending'}
                         </span>
                       </div>
                       <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">

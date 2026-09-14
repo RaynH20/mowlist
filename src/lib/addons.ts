@@ -6,8 +6,8 @@
 // in their profile (src/pages/pro/ProProfile.tsx).
 //
 // Pricing model: each add-on has a fixed price that's added to the
-// base lawn-mowing total. Pro keeps 80% of the full total, platform
-// keeps 20% (same as base).
+// base lawn-mowing total. Pro keeps 85% of the full total, platform
+// keeps 15% (same as base).
 //
 // All add-ons are LAWN MOWING add-ons only — they can't be booked
 // standalone. If the customer just wants one of these, they should
@@ -107,10 +107,10 @@ export function hydrateAddons(stored: any[] | null | undefined): Addon[] {
     .filter(Boolean) as Addon[]
 }
 
-// Platform's cut (20% of total — same as base).
-export const PLATFORM_FEE_RATE = 0.20
+// Platform's cut (15% of total — same as base).
+export const PLATFORM_FEE_RATE = 0.15
 // Pro's cut
-export const PRO_PAYOUT_RATE = 0.80
+export const PRO_PAYOUT_RATE = 0.85
 
 export function calculateProPayout(totalPrice: number): number {
   return Math.round(totalPrice * PRO_PAYOUT_RATE * 100) / 100

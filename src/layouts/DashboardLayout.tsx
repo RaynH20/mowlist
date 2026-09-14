@@ -20,7 +20,7 @@ export default function DashboardLayout() {
     let cancelled = false
     supabase
       .from('customer_profiles')
-      .select('first_name, last_name, profile_image_url')
+      .select('first_name, last_name, avatar_url')
       .eq('user_id', user.id)
       .maybeSingle()
       .then(({ data }) => {
@@ -28,7 +28,7 @@ export default function DashboardLayout() {
         if (data) {
           const name = `${data.first_name || ''} ${data.last_name || ''}`.trim() || null
           setProfileName(name)
-          setProfileAvatar((data as any).profile_image_url ?? null)
+          setProfileAvatar(data.avatar_url ?? null)
         }
       })
     return () => { cancelled = true }

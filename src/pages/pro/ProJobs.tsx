@@ -1,3 +1,4 @@
+import { StandbyToggle } from "../../components/pro/StandbyToggle";
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
@@ -216,7 +217,7 @@ export default function ProJobs() {
   } = useProLocation({ bookingId: activeBookingId, intervalMs: 30_000 })
 
   // Stats
-  const openJobs = availableJobs.filter(j => isAvailable)
+const openJobs = availableJobs;
 
   if (loading) {
     return (
@@ -269,31 +270,14 @@ export default function ProJobs() {
         </Link>
       )}
 
-      {/* Availability toggle */}
+      {/* Synced Standby Header */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-4 mb-6 flex items-center justify-between">
         <div>
-          <p className="text-sm font-medium text-slate-900">
-            {isAvailable ? '🟢 You are accepting jobs' : '⏸️ You are paused'}
-          </p>
-          <p className="text-xs text-slate-500 mt-1">
-            {isAvailable
-              ? 'New jobs in your service area will appear below.'
-              : 'Toggle on to start seeing and accepting jobs again.'}
-          </p>
+          <h2 className="text-sm font-medium text-slate-900">Standby Status</h2>
+          <p className="text-xs text-slate-500 mt-1">Toggle online to dynamically shift into your neighborhood's job availability radar.</p>
         </div>
-        <button
-          onClick={toggleAvailability}
-          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
-            isAvailable
-              ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              : 'bg-[#22C55E] text-white hover:bg-[#16A34A]'
-          }`}
-        >
-          {isAvailable ? 'Pause' : 'Go online'}
-        </button>
+        <StandbyToggle />
       </div>
-
-      {/* Location tracking indicator (only when there's an active booking) */}
       {activeBookingId && (
         <div className={`rounded-xl border p-3 mb-6 flex items-start gap-3 ${
           locationPermission === false
