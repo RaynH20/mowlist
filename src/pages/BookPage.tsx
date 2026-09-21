@@ -384,10 +384,19 @@ export default function BookPage() {
         payment_status: 'pending',
         booking_status: selectedFavoriteId ? 'provider_assigned' : 'requested',
         provider_id: selectedFavoriteId || null,
-        notes: formData.specialInstructions.trim() || null,
+        notes: [
+          formData.instructionTags.length
+            ? 'Tags: ' + formData.instructionTags
+                .map(id => {
+                  const t = propertyTagOptions.find(p => p.id === id);
+                  return t ? t.label : id;
+                })
+                .join(', ')
+            : '',
+          (formData.specialInstructions || '').trim()
+        ].filter(Boolean).join('\n\n') || null,
         selected_addons: formData.selectedAddons,
-      } as any)
-
+        }) as any
       if (bookingError || !newBooking) {
         throw bookingError || new Error('Failed to create booking.')
       }

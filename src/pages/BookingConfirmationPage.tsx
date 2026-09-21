@@ -220,17 +220,17 @@ export default function BookingConfirmationPage() {
         {/* Navigation Buttons */}
         <div className="flex flex-col sm:flex-row gap-3">
           <Link
-            to="/customer/dashboard"
+            to="/dashboard"
             className="flex-1 bg-[#22C55E] hover:bg-green-600 text-white font-semibold py-3 px-6 rounded-xl transition-all text-center text-xs flex items-center justify-center gap-2"
           >
             Go to Customer Dashboard <ArrowRight size={14} />
           </Link>
-          <Link
-            to="/"
+          <button type="button"
+            onClick={() => window.print()}
             className="flex-1 border border-slate-200 hover:border-slate-300 bg-white text-slate-600 font-semibold py-3 px-6 rounded-xl transition-all text-center text-xs"
           >
-            Back to Homepage
-          </Link>
+            Print Receipt
+          </button>
         </div>
       </div>
     </div>
