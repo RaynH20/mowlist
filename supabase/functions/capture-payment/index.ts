@@ -173,6 +173,26 @@ serve(async (req) => {
       console.warn(transferError, { booking_id, provider_id: booking.provider_id })
     }
 
+    // Record the payout. Idempotent via UNIQUE(booking_id) + upsert:
+    // safe under concurrent retries of capture-payment (pg_cron vs manual
+    // customer approval), because the second call will match the row from
+    // the first and update it in place instead of inserting a duplicate.
+    // Matches the stripe-webhook upsert pattern for the `payments` table.
+    if (transferId) {
+      await supabaseAdmin.from('payouts').upsert(
+        {
+          provider_id: booking.provider_id,
+          booking_id,
+          stripe_transfer_id: transferId,
+          amount: payoutCents / 100,
+          currency: 'usd',
+          status: 'paid',
+          payout_date: new Date().toISOString(),
+        },
+        { onConflict: 'booking_id' }
+      )
+    }
+
     // Update the booking
     const updates: any = {
       payment_status: 'captured',
