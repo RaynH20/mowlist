@@ -119,16 +119,15 @@ serve(async (req) => {
   const body = await req.text()
   console.log('[stripe-webhook] body length:', body.length, 'has signature:', !!sigHeader)
 
-  // Verify signature
-  if (sigHeader) {
-    const valid = await verifyStripeSignature(body, sigHeader)
-    if (!valid) {
-      console.error('[stripe-webhook] INVALID SIGNATURE — rejecting')
-      return new Response(JSON.stringify({ error: 'Invalid signature' }), {
-        status: 400,
-        headers: corsHeaders,
-      })
-    }
+  // Verify signature. A request with NO signature header used to skip this
+  // check entirely — every event must be signed by Stripe.
+  const valid = sigHeader ? await verifyStripeSignature(body, sigHeader) : false
+  if (!valid) {
+    console.error('[stripe-webhook] missing or invalid signature — rejecting')
+    return new Response(JSON.stringify({ error: 'Invalid signature' }), {
+      status: 400,
+      headers: corsHeaders,
+    })
   }
 
   let event: any
