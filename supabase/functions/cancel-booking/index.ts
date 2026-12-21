@@ -18,7 +18,7 @@ const corsHeaders = {
 }
 
 // Free cancellation until the pro has started heading over.
-const CANCELLABLE = ['requested', 'booked', 'provider_assigned']
+const CANCELLABLE = ['requested', 'pushed_to_radar', 'matching_pending', 'searching_failed', 'booked', 'provider_assigned']
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {

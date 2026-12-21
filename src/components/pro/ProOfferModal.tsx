@@ -1,174 +1,178 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
-import { Check, X, Clock, MapPin, DollarSign, Loader2 } from 'lucide-react'
+import { Check, X, Clock, MapPin, DollarSign, Loader2, Calendar, Navigation, AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
-import { calculateProPayout } from '../../lib/addons'
+import {
+  getMyActiveOffer,
+  respondToOffer,
+  expireStaleOffers,
+  formatDistance,
+  PRO_JOBS_CHANGED_EVENT,
+  type ActiveOffer,
+} from '../../lib/matching'
+import { yardSizeLabel, serviceTypeLabel } from '../../lib/labels'
+import { formatGateSlope } from '../../lib/equipment'
 
+const OFFER_WINDOW_SECONDS = 60
+const POLL_MS = 8000
+
+function formatOfferDate(iso: string | null): string {
+  if (!iso) return 'Date TBD'
+  try {
+    return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  } catch {
+    return iso
+  }
+}
+
+/**
+ * ProOfferModal — the 60-second "Uber-style" job offer pop-up for pros on
+ * standby. Mounted once in ProLayout so it appears on every pro page.
+ *
+ * All decisions happen in the database (migration 31):
+ *   - respond_to_offer(accept)  → assigns the job atomically
+ *   - respond_to_offer(decline) → next-closest standby pro gets it
+ *   - expire_stale_offers       → same as decline when the timer runs out
+ */
 export function ProOfferModal() {
   const { user } = useAuth()
-  const [activeOffer, setActiveOffer] = useState<any>(null)
-  const [bookingDetails, setBookingDetails] = useState<any>(null)
-  const [timeLeft, setTimeLeft] = useState<number>(60)
+  const navigate = useNavigate()
+  const [offer, setOffer] = useState<ActiveOffer | null>(null)
+  const [timeLeft, setTimeLeft] = useState<number>(OFFER_WINDOW_SECONDS)
   const [processing, setProcessing] = useState<boolean>(false)
+  const [providerProfileId, setProviderProfileId] = useState<string | null>(null)
+  const expiredHandledRef = useRef<string | null>(null)
+  // Ref (not state) so the poller doesn't re-subscribe every time we click.
+  const processingRef = useRef(false)
 
+  const loadOffer = useCallback(async () => {
+    const { offer: next, error } = await getMyActiveOffer()
+    if (error) return // migration 31 not applied yet, or transient — stay quiet
+    setOffer((prev) => {
+      if (!next) return prev && processingRef.current ? prev : null
+      if (!prev || prev.offer_id !== next.offer_id) {
+        expiredHandledRef.current = null
+      }
+      return next
+    })
+    if (next) {
+      setTimeLeft(Math.max(0, Math.round((new Date(next.expires_at).getTime() - Date.now()) / 1000)))
+    }
+  }, [])
+
+  // Look up this pro's provider_profiles.id (offers are keyed by it, not the auth id).
   useEffect(() => {
     if (!user) return
-
-    // 1. Subscribe to real-time changes in the pending_offers table
-    const channel = supabase
-      .channel('pro-pending-offers')
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'pending_offers',
-          filter: `provider_id=eq.${user.id}`,
-        },
-        async (payload) => {
-          const newOffer = payload.new
-          // Double check that it has not expired or already been responded to
-          const expiry = new Date(newOffer.expires_at).getTime()
-          const now = new Date().getTime()
-          if (expiry > now && !newOffer.response) {
-            setActiveOffer(newOffer)
-            fetchBookingDetails(newOffer.booking_id)
-            const remaining = Math.max(0, Math.round((expiry - now) / 1000))
-            setTimeLeft(remaining)
-          }
-        }
-      )
-      .subscribe()
-
-    // 2. Fetch any currently active offer on mount in case they refreshed the page
-    const checkActiveOffer = async () => {
-      const { data, error } = await supabase
-        .from('pending_offers')
-        .select('*')
-        .eq('provider_id', user.id)
-        .is('response', null)
-        .gt('expires_at', new Date().toISOString())
-        .order('offered_at', { ascending: false })
-        .limit(1)
-
-      if (error) console.error('Error fetching active offer:', error)
-      if (data && data.length > 0) {
-        const offer = data[0]
-        setActiveOffer(offer)
-        fetchBookingDetails(offer.booking_id)
-        const expiry = new Date(offer.expires_at).getTime()
-        const now = new Date().getTime()
-        setTimeLeft(Math.max(0, Math.round((expiry - now) / 1000)))
-      }
-    }
-
-    checkActiveOffer()
-
-    return () => {
-      supabase.removeChannel(channel)
-    }
+    let cancelled = false
+    supabase
+      .from('provider_profiles')
+      .select('id')
+      .eq('user_id', user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled) setProviderProfileId((data as any)?.id ?? null)
+      })
+    return () => { cancelled = true }
   }, [user])
 
-  // Fetch booking context details for the modal
-  const fetchBookingDetails = async (bookingId: string) => {
-    const { data, error } = await supabase
-      .from('bookings')
-      .select('*, customer_profiles(display_name)')
-      .eq('id', bookingId)
-      .single()
-
-    if (error) {
-      console.error('Error fetching booking details:', error)
-    } else {
-      setBookingDetails(data)
-    }
-  }
-
-  // Handle countdown timer ticking down
+  // Live updates + a slow poll as a safety net (realtime can drop on mobile).
   useEffect(() => {
-    if (!activeOffer || timeLeft <= 0) {
-      if (timeLeft === 0 && activeOffer && !processing) {
-        handleExpired()
-      }
-      return
+    if (!user) return
+    loadOffer()
+    const interval = setInterval(loadOffer, POLL_MS)
+
+    let channel: ReturnType<typeof supabase.channel> | null = null
+    if (providerProfileId) {
+      channel = supabase
+        .channel(`pro-pending-offers-${providerProfileId}`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'pending_offers',
+            filter: `provider_id=eq.${providerProfileId}`,
+          },
+          () => { loadOffer() }
+        )
+        .subscribe()
     }
 
+    return () => {
+      clearInterval(interval)
+      if (channel) supabase.removeChannel(channel)
+    }
+  }, [user, providerProfileId, loadOffer])
+
+  // Countdown tick
+  useEffect(() => {
+    if (!offer) return
     const timer = setInterval(() => {
-      setTimeLeft((prev) => prev - 1)
+      setTimeLeft(Math.max(0, Math.round((new Date(offer.expires_at).getTime() - Date.now()) / 1000)))
     }, 1000)
-
     return () => clearInterval(timer)
-  }, [activeOffer, timeLeft, processing])
+  }, [offer])
 
-  const handleExpired = async () => {
-    setActiveOffer(null)
-    setBookingDetails(null)
-    // The database trigger or pg_cron handles marked expired status, we just close the UI modal
-  }
+  // Timer hit zero → tell the server so the next pro gets it right away.
+  useEffect(() => {
+    if (!offer || timeLeft > 0 || processing) return
+    if (expiredHandledRef.current === offer.offer_id) return
+    expiredHandledRef.current = offer.offer_id
+    const bookingId = offer.booking_id
+    setOffer(null)
+    toast.info('Offer expired — we passed it to the next pro.')
+    expireStaleOffers(bookingId)
+  }, [offer, timeLeft, processing])
 
-  const handleResponse = async (responseType: 'accepted' | 'declined') => {
-    if (!activeOffer || processing) return
+  const handleResponse = async (accept: boolean) => {
+    if (!offer || processing) return
     setProcessing(true)
-
+    processingRef.current = true
+    const current = offer
     try {
-      // 1. Update the pending_offers table
-      const { error: offerError } = await supabase
-        .from('pending_offers')
-        .update({
-          response: responseType,
-          responded_at: new Date().toISOString(),
-        })
-        .eq('id', activeOffer.id)
+      const { result, error } = await respondToOffer(current.offer_id, accept)
+      if (error) throw error
 
-      if (offerError) throw offerError
-
-      if (responseType === 'accepted') {
-        // 2. Assign the booking to this provider and set state to assigned
-        const { error: bookingError } = await supabase
-          .from('bookings')
-          .update({
-            provider_id: user.id,
-            booking_status: 'provider_assigned',
-          })
-          .eq('id', activeOffer.booking_id)
-
-        if (bookingError) throw bookingError
-
-        toast.success('Job accepted! It has been added to your dashboard.', {
+      if (result === 'accepted') {
+        toast.success('Job accepted! It has been added to your jobs.', {
           icon: <Check className="h-5 w-5 text-emerald-500" />,
         })
-        
-        // Reload dashboard jobs if page contains a refresh function
-        if (typeof window !== 'undefined') {
-          window.location.reload()
-        }
+        window.dispatchEvent(new Event(PRO_JOBS_CHANGED_EVENT))
+        navigate(`/pro/available?booking=${current.booking_id}`)
+      } else if (result === 'declined') {
+        toast.info('Offer declined. We’ll send you the next one.')
+      } else if (result === 'expired') {
+        toast.error('Sorry — that offer had already expired.')
       } else {
-        toast.info('Offer declined. We will find another job for you soon.')
+        toast.error('Sorry — that job is no longer available.')
       }
     } catch (err: any) {
       console.error('Error responding to offer:', err)
-      toast.error(err.message || 'Failed to complete transaction. Try again.')
+      toast.error(err?.message || 'Something went wrong. Try again.')
     } finally {
+      expiredHandledRef.current = current.offer_id
+      setOffer(null)
+      processingRef.current = false
       setProcessing(false)
-      setActiveOffer(null)
-      setBookingDetails(null)
     }
   }
 
-  if (!activeOffer || !bookingDetails) return null
+  if (!offer) return null
 
-  // Use the same 85/15 split as checkout and the payment edge functions.
-  const estimatedPayout = calculateProPayout(Number(bookingDetails.price) || 0).toFixed(2)
+  const distance = formatDistance(offer.distance_miles)
+  const area = [offer.city, [offer.state, offer.zip_code].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+  const access = formatGateSlope(offer.gate_access, offer.steep_slope)
 
   return (
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 z-[9999] animate-fade-in">
       <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-100 animate-scale-up">
         {/* Animated Timer Progress Bar */}
         <div className="h-1.5 w-full bg-slate-100 relative">
-          <div 
+          <div
             className="h-full bg-amber-500 transition-all duration-1000 ease-linear"
-            style={{ width: `${(timeLeft / 60) * 100}%` }}
+            style={{ width: `${Math.min(100, (timeLeft / OFFER_WINDOW_SECONDS) * 100)}%` }}
           />
         </div>
 
@@ -176,21 +180,21 @@ export function ProOfferModal() {
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 animate-pulse">
-              <Clock className="w-3.5 h-3.5" /> Real-Time Offer
+              <Clock className="w-3.5 h-3.5" /> New Job Offer
             </span>
             <span className="text-xl font-bold text-slate-800">
-              {timeLeft}s remaining
+              {timeLeft}s left
             </span>
           </div>
 
-          {/* Financial Callout */}
+          {/* Financial Callout — the pro's payout, not the customer price */}
           <div className="bg-emerald-50 rounded-2xl p-6 text-center mb-6 border border-emerald-100">
-            <p className="text-emerald-700 text-sm font-medium uppercase tracking-wider">Your Estimated Earnings</p>
+            <p className="text-emerald-700 text-sm font-medium uppercase tracking-wider">Your Payout</p>
             <div className="flex items-center justify-center gap-1 mt-1 text-emerald-950">
               <DollarSign className="w-8 h-8 stroke-[3]" />
-              <span className="text-4xl font-extrabold tracking-tight">{estimatedPayout}</span>
+              <span className="text-4xl font-extrabold tracking-tight">{offer.payout.toFixed(2)}</span>
             </div>
-            <p className="text-emerald-600 text-xs mt-1.5">Includes 15% platform commission</p>
+            <p className="text-emerald-600 text-xs mt-1.5">What you take home after MowList’s fee</p>
           </div>
 
           {/* Job Specifics */}
@@ -200,24 +204,50 @@ export function ProOfferModal() {
                 <MapPin className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Lawn Address</h4>
+                <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">General Area</h4>
                 <p className="text-sm font-medium text-slate-800 mt-0.5">
-                  {bookingDetails.street_address}, {bookingDetails.city}
+                  {area || 'Nearby'}
+                </p>
+                {distance && (
+                  <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
+                    <Navigation className="w-3 h-3" /> {distance}
+                  </p>
+                )}
+                <p className="text-[11px] text-slate-400 mt-0.5">Full address shown after you accept.</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="p-2 bg-slate-50 rounded-lg text-slate-600 mt-0.5">
+                <Calendar className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">When</h4>
+                <p className="text-sm font-medium text-slate-800 mt-0.5">
+                  {formatOfferDate(offer.scheduled_date)}
+                  {offer.scheduled_time_window ? ` · ${offer.scheduled_time_window}` : ''}
                 </p>
               </div>
             </div>
 
+            {access && (
+              <div className="flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+                <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                <span className="text-sm font-semibold">{access}</span>
+              </div>
+            )}
+
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
                 <span className="text-xs font-semibold text-slate-400 block">YARD SIZE</span>
-                <span className="text-sm font-bold text-slate-700 mt-0.5 capitalize">
-                  {bookingDetails.yard_size || 'Standard'}
+                <span className="text-sm font-bold text-slate-700 mt-0.5">
+                  {yardSizeLabel(offer.yard_size_category || 'standard')}
                 </span>
               </div>
               <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                <span className="text-xs font-semibold text-slate-400 block">SERVICE TYPE</span>
-                <span className="text-sm font-bold text-slate-700 mt-0.5 capitalize">
-                  {bookingDetails.service_type || 'Mow & Trim'}
+                <span className="text-xs font-semibold text-slate-400 block">SERVICE</span>
+                <span className="text-sm font-bold text-slate-700 mt-0.5">
+                  {serviceTypeLabel(offer.service_type || 'lawn_mowing')}
                 </span>
               </div>
             </div>
@@ -226,14 +256,14 @@ export function ProOfferModal() {
           {/* Interactive Actions */}
           <div className="flex gap-3">
             <button
-              onClick={() => handleResponse('declined')}
+              onClick={() => handleResponse(false)}
               disabled={processing}
               className="flex-1 inline-flex justify-center items-center gap-2 py-3.5 px-4 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors duration-150 disabled:opacity-50"
             >
               <X className="w-4 h-4" /> Decline
             </button>
             <button
-              onClick={() => handleResponse('accepted')}
+              onClick={() => handleResponse(true)}
               disabled={processing}
               className="flex-1 inline-flex justify-center items-center gap-2 py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-md shadow-emerald-600/20 transition-colors duration-150 disabled:opacity-50"
             >

@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { getJobBoard, isMissingFunctionError } from './matching'
 
 // ============ PRO DASHBOARD ENHANCED HELPERS ============
 // These helpers fetch bookings with JOINED customer + address data
@@ -35,6 +36,11 @@ export interface ProBookingWithDetails {
   // when the pro marks a booking complete.
   address_latitude: number | null
   address_longitude: number | null
+  // Job Board only: miles from the pro's last known location (null if unknown)
+  distance_miles?: number | null
+  // Migration 32: fence gate width bucket + steep slopes (null on older bookings)
+  gate_access?: string | null
+  steep_slope?: boolean | null
 }
 
 /**
@@ -42,6 +48,41 @@ export interface ProBookingWithDetails {
  * Returns jobs that any pro can accept.
  */
 export async function getAvailableJobsWithDetails(): Promise<{
+  data: ProBookingWithDetails[]
+  error: Error | null
+}> {
+  // Preferred path: the Job Board database function (migration 31). It
+  // filters to the pro's area, includes jobs no standby pro took
+  // ('searching_failed'), adds distance, and only reveals the general area
+  // (city/state/ZIP) until the job is claimed.
+  const board = await getJobBoard()
+  if (!board.error) {
+    return {
+      data: board.data.map((r) => ({
+        ...r,
+        customer_id: '',
+        provider_id: null,
+        platform_fee_amount: null,
+        completed_at: null,
+        customer_name: null,
+        customer_email: null,
+        customer_phone: null,
+        customer_avatar_url: null,
+        address_line: null,
+        address_latitude: null,
+        address_longitude: null,
+      })) as ProBookingWithDetails[],
+      error: null,
+    }
+  }
+  if (!isMissingFunctionError(board.error)) {
+    console.warn('Job board lookup failed, falling back to legacy query:', board.error?.message)
+  }
+  return getAvailableJobsLegacy()
+}
+
+/** Legacy available-jobs query (used until migration 31 is applied). */
+async function getAvailableJobsLegacy(): Promise<{
   data: ProBookingWithDetails[]
   error: Error | null
 }> {

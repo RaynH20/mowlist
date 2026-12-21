@@ -1,3 +1,7 @@
+-- ⚠️  SUPERSEDED — DO NOT RUN. Use 31_matching_flow.sql instead (it includes
+-- everything this file was meant to do, without its bugs). If this file is run
+-- AFTER 31, re-run 31 to restore the correct trigger.
+
 -- SQL Migration: Auto-match trigger for new bookings on MowList
 -- This script automates the dispatching loop. When a booking status is set to 'pushed_to_radar',
 -- it triggers a lookup of the closest standby pro and writes to the 'pending_offers' table.

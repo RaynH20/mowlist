@@ -1,5 +1,6 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth-context'
+import { getRedirectFromState } from './lib/authRedirect'
 import './App.css'
 
 // Shared Components
@@ -124,6 +125,7 @@ function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode;
 // Route that redirects authenticated users
 function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
+  const location = useLocation()
 
   if (loading) {
     return (
@@ -137,7 +139,9 @@ function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
     // Redirect to appropriate dashboard based on role
     if (user.role === 'provider') return <Navigate to="/pro" replace />
     if (user.role === 'admin') return <Navigate to="/admin/users" replace />
-    return <Navigate to="/dashboard" replace />
+    // Customers who were sent here mid-booking go back to where they were
+    // (e.g. /book?zip=...) rather than the dashboard.
+    return <Navigate to={getRedirectFromState(location.state) || '/dashboard'} replace />
   }
 
   return <>{children}</>

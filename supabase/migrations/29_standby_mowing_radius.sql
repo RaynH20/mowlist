@@ -1,3 +1,7 @@
+-- ⚠️  SUPERSEDED — DO NOT RUN. Use 31_matching_flow.sql instead (it includes
+-- everything this file was meant to do, without its bugs). If this file is run
+-- AFTER 31, re-run 31 to restore the correct trigger.
+
 -- 1. Ensure PostGIS (geographic calculations extension) is active
 CREATE EXTENSION IF NOT EXISTS postgis;
 

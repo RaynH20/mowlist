@@ -15,6 +15,7 @@ import RateYourProSection from './RateYourProSection'
 import ErrorBoundary from './ErrorBoundary'
 import { markBookingAsReviewed } from '../lib/api'
 import { cancelBooking } from '../lib/stripeCustomer'
+import { cancelMatching, isWaitingForPro, isMissingFunctionError } from '../lib/matching'
 import { reportError } from '../lib/errorReporting'
 import { Link } from 'react-router-dom'
 
@@ -40,6 +41,9 @@ const STATUS_BADGE: Record<string, { bg: string; text: string; label?: string }>
   cancelled:           { bg: 'bg-slate-100', text: 'text-slate-500' },
   disputed:            { bg: 'bg-red-100', text: 'text-red-700' },
   refunded:            { bg: 'bg-slate-200', text: 'text-slate-700' },
+  pushed_to_radar:     { bg: 'bg-amber-100', text: 'text-amber-800', label: 'Finding your pro' },
+  matching_pending:    { bg: 'bg-amber-100', text: 'text-amber-800', label: 'Finding your pro' },
+  searching_failed:    { bg: 'bg-orange-100', text: 'text-orange-700', label: 'Posted to local pros' },
 }
 
 /**
@@ -66,11 +70,12 @@ export default function CustomerJobCard({
   const badgeLabel = badge.label || formatBookingStatus(booking.booking_status)
   const proName = (booking as any).provider_name || null
   const proImage = (booking as any).provider_image_url || null
+  const proEquipment: string = (booking as any).provider_equipment_line || ''
   const isPendingReview = booking.booking_status === 'pending_review'
   const isDisputed = booking.booking_status === 'disputed'
   const isCompleted = booking.booking_status === 'completed'
   const isCancelled = booking.booking_status === 'cancelled'
-  const canCancel = ['requested', 'booked', 'provider_assigned'].includes(booking.booking_status)
+  const canCancel = isWaitingForPro(booking.booking_status) || ['booked', 'provider_assigned'].includes(booking.booking_status)
   const wasMissed = !!(booking as any).missed_at && booking.booking_status === 'requested'
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [cancelling, setCancelling] = useState(false)
@@ -80,7 +85,16 @@ export default function CustomerJobCard({
     setCancelling(true)
     setCancelError(null)
     try {
-      await cancelBooking(booking.id)
+      // Still looking for a pro: no card hold exists yet, and the matching
+      // function also withdraws any open offers. Once a pro has accepted,
+      // the edge function cancels and releases the card hold.
+      let done = false
+      if (isWaitingForPro(booking.booking_status)) {
+        const { status, error } = await cancelMatching(booking.id)
+        if (!error && status === 'cancelled') done = true
+        else if (error && !isMissingFunctionError(error)) throw error
+      }
+      if (!done) await cancelBooking(booking.id)
       setConfirmCancel(false)
       onAction?.()
     } catch (err: any) {
@@ -126,6 +140,12 @@ export default function CustomerJobCard({
     cancelled:        'border-l-slate-300',
     disputed:         'border-l-red-500',
     refunded:         'border-l-slate-400',
+    // Auto-match statuses — still "waiting for a pro", so warm orange/amber
+    // like 'requested': amber while a live offer is out, lighter orange once
+    // it's been posted to the Job Board.
+    pushed_to_radar:  'border-l-amber-500',
+    matching_pending: 'border-l-amber-500',
+    searching_failed: 'border-l-orange-400',
   }
   const statusBorder = STATUS_BORDER[booking.booking_status] || 'border-l-slate-300'
 
@@ -161,6 +181,9 @@ export default function CustomerJobCard({
           <p className="font-medium text-slate-900 text-sm truncate">
             {proName || 'Awaiting Pro'}
           </p>
+          {proName && proEquipment && (
+            <p className="text-[11px] text-slate-400 truncate">{proEquipment}</p>
+          )}
           <p className="text-xs text-slate-500 truncate flex items-center gap-1 mt-0.5">
             <Clock size={11} className="flex-shrink-0" />
             <span>{formatDate(booking.scheduled_date)}</span>

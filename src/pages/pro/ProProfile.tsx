@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   User, Save, Loader2, CheckCircle, Camera, Phone, FileText,
-  MapPin, Briefcase, Plus, X, Award, Info, ChevronDown, Lock, Shield, Clock, ExternalLink
+  MapPin, Briefcase, Plus, X, Award, Info, ChevronDown, Lock, Shield, Clock, ExternalLink, Wrench
 } from 'lucide-react'
 import { useAuth } from '../../lib/auth-context'
 import { getProviderProfile, updateProviderProfile } from '../../lib/api'
@@ -10,6 +10,7 @@ import {
   getProSkills, setProSkill, removeProSkill,
 } from '../../lib/proDashboard'
 import { supabase } from '../../lib/supabase'
+import { EQUIPMENT_OPTIONS, isRiderMower, formatEquipmentLine, isMissingColumnError } from '../../lib/equipment'
 
 interface ProSkill {
   service_key: string
@@ -54,6 +55,14 @@ export default function ProProfile() {
   const [editingExperience, setEditingExperience] = useState<string | null>(null)
   const [experienceInput, setExperienceInput] = useState('')
 
+  // Equipment (migration 32). Saved separately from the profile so that if the
+  // migration hasn't been run yet, only this card is affected.
+  const emptyEquipment = { equipment: [] as string[], maxDeck: '', hasTrailer: null as boolean | null }
+  const [equip, setEquip] = useState(emptyEquipment)
+  const [originalEquip, setOriginalEquip] = useState(emptyEquipment)
+  const [equipUnavailable, setEquipUnavailable] = useState(false)
+  const [savingEquip, setSavingEquip] = useState(false)
+
   useEffect(() => {
     if (user) fetchAll()
   }, [user])
@@ -92,6 +101,26 @@ export default function ProProfile() {
       // Skills
       const { data: skillsData } = await getProSkills(user.id)
       setSkills(skillsData || [])
+
+      // Equipment
+      const { data: equipData, error: equipError } = await (supabase as any)
+        .from('provider_profiles')
+        .select('equipment, max_deck_inches, has_trailer')
+        .eq('user_id', user.id)
+        .maybeSingle()
+      if (equipError) {
+        setEquipUnavailable(isMissingColumnError(equipError))
+        if (!isMissingColumnError(equipError)) console.error('Error loading equipment:', equipError)
+      } else {
+        const loaded = {
+          equipment: Array.isArray(equipData?.equipment) ? equipData.equipment : [],
+          maxDeck: equipData?.max_deck_inches ? String(equipData.max_deck_inches) : '',
+          hasTrailer: equipData?.has_trailer ?? null,
+        }
+        setEquip(loaded)
+        setOriginalEquip(loaded)
+        setEquipUnavailable(false)
+      }
     } catch (error) {
       console.error('Error loading profile:', error)
     } finally {
@@ -137,6 +166,52 @@ export default function ProProfile() {
       showToast('error', `Couldn't save: ${error.message}`)
     } finally {
       setSaving(false)
+    }
+  }
+
+  const equipChanged = JSON.stringify(equip) !== JSON.stringify(originalEquip)
+  const hasRider = equip.equipment.some(isRiderMower)
+  const hasAnyMower = equip.equipment.some((id) => EQUIPMENT_OPTIONS.find((e) => e.id === id)?.isMower)
+  const deckNumber = equip.maxDeck.trim() === '' ? null : parseInt(equip.maxDeck, 10)
+  const deckInvalid = hasRider && deckNumber !== null && (!Number.isFinite(deckNumber) || deckNumber < 10 || deckNumber > 120)
+
+  const toggleEquipment = (id: string) => {
+    setEquip((prev) => {
+      const has = prev.equipment.includes(id)
+      const next = has ? prev.equipment.filter((x) => x !== id) : [...prev.equipment, id]
+      // Keep catalog order so the saved list is tidy.
+      const ordered = EQUIPMENT_OPTIONS.map((e) => e.id as string).filter((x) => next.includes(x))
+      return { ...prev, equipment: ordered }
+    })
+  }
+
+  const handleSaveEquipment = async () => {
+    if (!user || deckInvalid) return
+    setSavingEquip(true)
+    try {
+      const { error } = await (supabase as any)
+        .from('provider_profiles')
+        .update({
+          equipment: equip.equipment,
+          // Deck size only matters for riding / zero-turn mowers.
+          max_deck_inches: hasRider ? deckNumber : null,
+          has_trailer: equip.hasTrailer,
+        })
+        .eq('user_id', user.id)
+      if (error) throw error
+      const saved = { ...equip, maxDeck: hasRider ? equip.maxDeck.trim() : '' }
+      setEquip(saved)
+      setOriginalEquip(saved)
+      showToast('success', 'Equipment saved!')
+    } catch (error: any) {
+      if (isMissingColumnError(error)) {
+        setEquipUnavailable(true)
+        showToast('error', "Equipment can't be saved yet — the database update hasn't been installed.")
+      } else {
+        showToast('error', `Couldn't save equipment: ${error.message}`)
+      }
+    } finally {
+      setSavingEquip(false)
     }
   }
 
@@ -448,6 +523,111 @@ export default function ProProfile() {
               ))}
             </div>
           </details>
+        )}
+      </div>
+
+      {/* Equipment — used to match pros with jobs they can actually do */}
+      <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-5 mb-4">
+        <h2 className="font-semibold text-slate-900 flex items-center gap-2 mb-1">
+          <Wrench size={18} /> Your equipment
+        </h2>
+        <p className="text-sm text-slate-500 mb-4">
+          We use this to send you jobs you can actually do — like skipping riding-mower
+          pros for yards behind a narrow gate. Customers see a short summary.
+        </p>
+
+        {equipUnavailable ? (
+          <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800">
+            Equipment settings are coming soon. Check back shortly.
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {EQUIPMENT_OPTIONS.map((opt) => {
+                const checked = equip.equipment.includes(opt.id)
+                return (
+                  <label
+                    key={opt.id}
+                    className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition-colors ${
+                      checked ? 'border-[#22C55E] bg-green-50' : 'border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleEquipment(opt.id)}
+                      className="w-5 h-5 accent-[#22C55E] flex-shrink-0"
+                    />
+                    <span className="text-lg leading-none flex-shrink-0">{opt.icon}</span>
+                    <span className="text-sm font-medium text-slate-800">{opt.label}</span>
+                  </label>
+                )
+              })}
+            </div>
+
+            {hasRider && (
+              <div className="mt-4">
+                <label className="text-xs font-medium text-slate-500 mb-1.5 block">
+                  Widest mower deck (inches) <span className="text-slate-400 font-normal">— optional</span>
+                </label>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={10}
+                  max={120}
+                  value={equip.maxDeck}
+                  onChange={(e) => setEquip({ ...equip, maxDeck: e.target.value.replace(/\D/g, '').slice(0, 3) })}
+                  placeholder="e.g. 42"
+                  className="w-32 px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                />
+                <p className="text-xs text-slate-400 mt-1">
+                  Your riding / zero-turn deck width. Add it to get yards with a 36–48 in gate (deck 46 in or less).
+                </p>
+                {deckInvalid && <p className="text-xs text-red-600 mt-1">Enter a deck width between 10 and 120 inches.</p>}
+              </div>
+            )}
+
+            <div className="mt-4">
+              <p className="text-xs font-medium text-slate-500 mb-1.5">Do you have a trailer?</p>
+              <div className="flex gap-2">
+                {[{ v: true, label: 'Yes' }, { v: false, label: 'No' }].map((o) => (
+                  <button
+                    key={o.label}
+                    type="button"
+                    onClick={() => setEquip({ ...equip, hasTrailer: equip.hasTrailer === o.v ? null : o.v })}
+                    className={`px-5 py-2 rounded-lg border text-sm font-medium transition-colors ${
+                      equip.hasTrailer === o.v ? 'border-[#22C55E] bg-green-50 text-green-700' : 'border-slate-200 text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {equip.equipment.length > 0 && !hasAnyMower && (
+              <p className="mt-4 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+                Add at least one mower, or you won't be matched with mowing jobs.
+              </p>
+            )}
+
+            {equip.equipment.length > 0 && (
+              <p className="mt-4 text-xs text-slate-500">
+                Customers see: <span className="font-medium text-slate-700">{formatEquipmentLine(equip.equipment, hasRider ? deckNumber : null, equip.hasTrailer)}</span>
+              </p>
+            )}
+
+            {equipChanged && (
+              <button
+                onClick={handleSaveEquipment}
+                disabled={savingEquip || deckInvalid}
+                className="w-full mt-4 bg-[#22C55E] text-white py-3 rounded-xl font-semibold hover:bg-[#16A34A] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {savingEquip ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
+                Save equipment
+              </button>
+            )}
+          </>
         )}
       </div>
 

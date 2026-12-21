@@ -5,6 +5,7 @@ import { Elements, CardElement, useElements, useStripe } from '@stripe/react-str
 import { ChevronLeft, CreditCard, Lock, Shield, AlertCircle, Loader2, Trash2, Check, Clock } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
 import { supabase } from '../lib/supabase'
+import { isWaitingForPro } from '../lib/matching'
 import { calculateAddonTotal, hydrateAddons } from '../lib/addons'
 import { reportError } from '../lib/errorReporting'
 import {
@@ -283,7 +284,7 @@ function CheckoutForm() {
   // Safety check: if paying for an existing booking that hasn't been
   // accepted by a pro yet, redirect to the pending page so we don't
   // accidentally charge MowList's main account.
-  if (isPayingExisting && existingBooking && existingBooking.booking_status === 'requested') {
+  if (isPayingExisting && existingBooking && isWaitingForPro(existingBooking.booking_status)) {
     return (
       <div className="min-h-screen bg-slate-50 p-4 flex items-center justify-center">
         <div className="bg-white rounded-xl p-6 max-w-md border border-amber-200">

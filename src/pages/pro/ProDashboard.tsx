@@ -17,7 +17,6 @@ import { formatBookingStatus, serviceTypeLabel, yardSizeLabel, serviceFrequencyL
 import StarRating from '../../components/StarRating'
 import ReviewsList from '../../components/ReviewsList'
 import { StandbyToggle } from "../../components/pro/StandbyToggle";
-import { ProOfferModal } from "../../components/pro/ProOfferModal";
 
 export default function ProDashboard() {
   const { user } = useAuth()
