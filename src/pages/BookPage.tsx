@@ -17,7 +17,7 @@ type SelectedAddon = { id: string; name: string; price: number; icon: string }
 // use current catalog prices rather than whatever was stored.
 function addonsFromIds(ids: string[]): SelectedAddon[] {
   return ids
-    .map((id) => ADDON_BY_ID[id])
+    .map((id) => ADDON_CATALOG.find((a) => a.id === id))
     .filter(Boolean)
     .map((a) => ({ id: a.id, name: a.name, price: a.price, icon: a.icon }))
 }
@@ -269,9 +269,7 @@ export default function BookPage() {
   const frequencies = [
     { id: 'one-time', name: 'One-Time', description: 'A single visit' },
     { id: 'weekly', name: 'Weekly', description: 'Every week' },
-    { id: 'biweekly', name: 'Bi-Weekly', description: 'Every two weeks' },
-    { id: 'monthly', name: 'Monthly', description: 'Once a month' },
-    { id: 'custom', name: 'Custom Plan', description: "Let's discuss your needs" },
+    { id: 'biweekly', name: 'Every 2 Weeks', description: 'Every two weeks' },
   ]
 
   const timeSlots = [
@@ -644,7 +642,6 @@ export default function BookPage() {
                     const p = getBasePrice(y.id, formData.frequency)
                     return { id: y.id as string, title: `${y.label} Yard`, desc: `${y.sqft} sq ft`, price: p !== null ? `$${p}` : '' }
                   }),
-                  { id: 'custom', title: 'Custom Quote', desc: 'Acreage, commercial, or unusual properties', price: 'Free Quote' },
                 ].map((size) => (
                   <button
                     key={size.id}

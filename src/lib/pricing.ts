@@ -11,7 +11,7 @@
 import { calculateAddonTotal } from './addons'
 
 export type YardSizeId = 'small' | 'medium' | 'large'
-export type FrequencyId = 'one-time' | 'weekly' | 'biweekly' | 'monthly'
+export type FrequencyId = 'one-time' | 'weekly' | 'biweekly'
 
 export interface YardSizeInfo {
   id: YardSizeId
@@ -36,15 +36,19 @@ export const YARD_SIZES: YardSizeInfo[] = [
 export const FREQUENCIES: FrequencyInfo[] = [
   { id: 'one-time', label: 'One-Time', unit: '/visit' },
   { id: 'weekly', label: 'Weekly', unit: '/visit' },
-  { id: 'biweekly', label: 'Bi-Weekly', unit: '/visit' },
-  { id: 'monthly', label: 'Monthly', unit: '/visit' },
+  { id: 'biweekly', label: 'Every 2 Weeks', unit: '/visit' },
 ]
 
 // Base lawn-mowing price per visit, by yard size and frequency.
+// Pricing logic (Dec 2026): set so the pro's 85% beats the local cash rate
+// (~$30/week for a small Wilkes-Barre yard). Every-2-weeks costs more per
+// visit than weekly (longer grass); one-time costs most (no repeat business,
+// usually overgrown). Monthly was dropped: in NEPA it means overgrown grass
+// at the lowest price, which pros decline.
 export const BASE_PRICES: Record<YardSizeId, Record<FrequencyId, number>> = {
-  small: { weekly: 31, biweekly: 33, monthly: 28, 'one-time': 45 },
-  medium: { weekly: 41, biweekly: 43, monthly: 38, 'one-time': 55 },
-  large: { weekly: 61, biweekly: 62, monthly: 56, 'one-time': 85 },
+  small: { weekly: 35, biweekly: 42, 'one-time': 55 },
+  medium: { weekly: 45, biweekly: 52, 'one-time': 65 },
+  large: { weekly: 60, biweekly: 70, 'one-time': 85 },
 }
 
 export function isYardSizeId(value: unknown): value is YardSizeId {
@@ -52,7 +56,7 @@ export function isYardSizeId(value: unknown): value is YardSizeId {
 }
 
 export function isFrequencyId(value: unknown): value is FrequencyId {
-  return value === 'one-time' || value === 'weekly' || value === 'biweekly' || value === 'monthly'
+  return value === 'one-time' || value === 'weekly' || value === 'biweekly'
 }
 
 /** Base lawn-mowing price per visit, or null for sizes/frequencies we can't price instantly (e.g. custom quote). */
