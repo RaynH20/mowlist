@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { CheckCircle, Plus } from 'lucide-react'
+import { BASE_PRICES, YARD_SIZES, getStartingPrice } from '../lib/pricing'
 
 export default function PricingPage() {
   // Plans are LAWN MOWING ONLY. Edge trimming, driveway blow-off, hedge
@@ -9,7 +10,7 @@ export default function PricingPage() {
     {
       name: 'One-Time',
       description: 'Perfect for occasional service or a quick cleanup',
-      price: 'from $45',
+      price: `from $${getStartingPrice('one-time')}`,
       priceUnit: '/visit',
       features: [
         'Professional lawn mowing',
@@ -23,7 +24,7 @@ export default function PricingPage() {
     {
       name: 'Weekly',
       description: 'Best for consistent lawn care',
-      price: 'from $31',
+      price: `from $${getStartingPrice('weekly')}`,
       priceUnit: '/week',
       features: [
         'Professional lawn mowing every week',
@@ -39,7 +40,7 @@ export default function PricingPage() {
     {
       name: 'Bi-Weekly',
       description: 'Great for growing seasons',
-      price: 'from $33',
+      price: `from $${getStartingPrice('biweekly')}`,
       priceUnit: '/visit',
       features: [
         'Professional lawn mowing every two weeks',
@@ -54,7 +55,7 @@ export default function PricingPage() {
     {
       name: 'Monthly',
       description: 'Lowest maintenance, for slow-growing lawns',
-      price: 'from $28',
+      price: `from $${getStartingPrice('monthly')}`,
       priceUnit: '/visit',
       features: [
         'Professional lawn mowing once a month',
@@ -69,11 +70,15 @@ export default function PricingPage() {
   ]
 
   // Base prices are LAWN MOWING ONLY. Add-on prices are added on top.
-  const yardSizes = [
-    { size: 'Small', sqft: '< 5,000', weekly: '$31', biweekly: '$33', monthly: '$28', oneTime: '$45' },
-    { size: 'Medium', sqft: '5,000 - 10,000', weekly: '$41', biweekly: '$43', monthly: '$38', oneTime: '$55' },
-    { size: 'Large', sqft: '10,000+', weekly: '$61', biweekly: '$62', monthly: '$56', oneTime: '$85' },
-  ]
+  // Numbers come from src/lib/pricing.ts (shared with the /book instant quote).
+  const yardSizes = YARD_SIZES.map((y) => ({
+    size: y.label,
+    sqft: y.sqft,
+    weekly: `$${BASE_PRICES[y.id].weekly}`,
+    biweekly: `$${BASE_PRICES[y.id].biweekly}`,
+    monthly: `$${BASE_PRICES[y.id].monthly}`,
+    oneTime: `$${BASE_PRICES[y.id]['one-time']}`,
+  }))
 
   // Optional services — added to any plan for an extra fee.
   const addOns = [
