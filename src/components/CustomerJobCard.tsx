@@ -182,7 +182,7 @@ export default function CustomerJobCard({
         {/* Right: price + status badge */}
         <div className="text-right flex-shrink-0">
           <div className="text-sm font-semibold text-slate-900 tabular-nums">
-            ${(booking.estimated_price || 0).toFixed(0)}
+            ${Number((booking as any).final_price ?? (Number(booking.estimated_price || 0) + Number((booking as any).surcharge_amount || 0))).toFixed(0)}
           </div>
           <span
             className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-full mt-0.5 ${badge.bg} ${badge.text}`}

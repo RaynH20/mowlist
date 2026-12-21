@@ -248,7 +248,7 @@ export default function ReviewAndApproveSection({
               <h3 className="text-lg font-semibold text-slate-900">Approve and release payment?</h3>
             </div>
             <p className="text-sm text-slate-600 mb-1">
-              This will release <strong>${chargeTotal.toFixed(2)}</strong>{surcharge > 0 && <> (includes the ${surcharge.toFixed(2)} overgrown surcharge)</>}
+              This will release <strong>${chargeTotal.toFixed(2)}</strong>{surcharge > 0 && <> (includes the ${surcharge.toFixed(2)} overgrown surcharge)</>}{' '}
               to <strong>{proName}</strong>.
             </p>
             <p className="text-sm text-slate-500 mb-5">

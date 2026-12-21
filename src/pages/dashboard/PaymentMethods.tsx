@@ -309,7 +309,8 @@ export default function PaymentMethods() {
                   const isPaid = payStatus === 'captured' || payStatus === 'succeeded'
                   const isRefunded = payStatus === 'refunded'
                   const isFailed = payStatus === 'failed'
-                  const amount = booking.estimated_price || 0
+                  // What was actually charged (incl. any overgrown surcharge), else the booked price.
+                  const amount = Number((booking as any).final_price ?? (Number(booking.estimated_price || 0) + Number((booking as any).surcharge_amount || 0)))
                   const date = booking.scheduled_date ? parseLocalDate(booking.scheduled_date) : null
                   return (
                     <Link
