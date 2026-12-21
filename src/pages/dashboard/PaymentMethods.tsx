@@ -14,6 +14,7 @@ import {
   type CustomerBookingDetails,
   type CustomerPaymentDetails,
 } from '../../lib/customerDashboard'
+import { parseLocalDate } from '../../lib/dates'
 import ProAvatar from '../../components/ProAvatar'
 export default function PaymentMethods() {
   const { user } = useAuth()
@@ -264,7 +265,7 @@ export default function PaymentMethods() {
                           </span>
                         )}
                         {payment.booking?.scheduled_date && (
-                          <span>· service {new Date(payment.booking.scheduled_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                          <span>· service {parseLocalDate(payment.booking.scheduled_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
                         )}
                       </div>
                     </div>
@@ -309,7 +310,7 @@ export default function PaymentMethods() {
                   const isRefunded = payStatus === 'refunded'
                   const isFailed = payStatus === 'failed'
                   const amount = booking.estimated_price || 0
-                  const date = booking.scheduled_date ? new Date(booking.scheduled_date) : null
+                  const date = booking.scheduled_date ? parseLocalDate(booking.scheduled_date) : null
                   return (
                     <Link
                       key={booking.id}

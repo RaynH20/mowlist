@@ -7,6 +7,7 @@ import {
 import { useAuth } from '../../lib/auth-context'
 import { getProAssignedJobsWithDetails, type ProBookingWithDetails } from '../../lib/proDashboard'
 import { serviceTypeLabel, yardSizeLabel } from '../../lib/labels'
+import { parseLocalDate } from '../../lib/dates'
 import JobPhotoGallery from '../../components/JobPhotoGallery'
 
 type StatusFilter = 'all' | 'active' | 'completed'
@@ -63,7 +64,7 @@ export default function ProSchedule() {
   const formatDate = (dateStr: string | null) => {
     if (!dateStr || dateStr === 'Unscheduled') return dateStr || 'Unscheduled'
     try {
-      const d = new Date(dateStr)
+      const d = parseLocalDate(dateStr)
       const today = new Date()
       today.setHours(0, 0, 0, 0)
       const tomorrow = new Date(today)
@@ -83,7 +84,7 @@ export default function ProSchedule() {
   const isToday = (dateStr: string | null) => {
     if (!dateStr) return false
     try {
-      const d = new Date(dateStr)
+      const d = parseLocalDate(dateStr)
       const today = new Date()
       return d.getFullYear() === today.getFullYear() &&
              d.getMonth() === today.getMonth() &&

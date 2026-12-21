@@ -24,6 +24,7 @@ import ProStatusStepper from '../../components/ProStatusStepper'
 import AddonBadges from '../../components/AddonBadges'
 import { hydrateAddons } from '../../lib/addons'
 import { useProLocation } from '../../hooks/useProLocation'
+import { parseLocalDate } from '../../lib/dates'
 import { checkGeofence } from '../../lib/geo'
 
 export default function ProJobs() {
@@ -185,7 +186,7 @@ export default function ProJobs() {
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return 'TBD'
     try {
-      const d = new Date(dateStr)
+      const d = parseLocalDate(dateStr)
       return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
     } catch {
       return dateStr

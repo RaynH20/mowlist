@@ -224,6 +224,8 @@ function AppRoutes() {
             <Route path="disputes" element={<AdminDisputes />} />
             <Route path="analytics" element={<AdminAnalytics />} />
           </Route>
+          {/* Any unknown address: show a real page instead of a blank screen */}
+          <Route path="*" element={<><Header /><div className="pt-32 pb-24 text-center px-4"><h1 className="text-3xl font-bold text-slate-900 mb-3">Page not found</h1><p className="text-slate-600 mb-6">That link doesn't go anywhere.</p><a href="/" className="inline-block bg-[#22C55E] text-white px-6 py-3 rounded-lg font-semibold">Go to the home page</a></div><Footer /></>} />
         </Routes>
       </div>
     </Router>

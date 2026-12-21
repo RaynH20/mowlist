@@ -6,6 +6,7 @@ import {
 import { useAuth } from '../../lib/auth-context'
 import { getProEarningsBreakdown, type ProBookingWithDetails } from '../../lib/proDashboard'
 import { serviceTypeLabel, yardSizeLabel } from '../../lib/labels'
+import { parseLocalDate } from '../../lib/dates'
 import JobPhotoGallery from '../../components/JobPhotoGallery'
 
 export default function ProEarnings() {
@@ -43,7 +44,7 @@ export default function ProEarnings() {
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return '—'
     try {
-      const d = new Date(dateStr)
+      const d = parseLocalDate(dateStr)
       return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     } catch {
       return dateStr
