@@ -104,29 +104,84 @@ serve(async (req) => {
 
   try {
     const {
-      amount,
       booking_id,
       customer_email,
       customer_name,
-      user_id,
       save_card,
       payment_method_id,
     } = await req.json()
 
-    if (!amount || typeof amount !== 'number' || amount <= 0) {
-      throw new Error('amount is required and must be a positive number')
-    }
     if (!booking_id) {
       throw new Error('booking_id is required')
     }
-    if (!user_id) {
-      throw new Error('user_id is required')
+
+    // ── Who is paying? Take it from the signed-in session, never the body. ──
+    // The client used to send user_id and amount itself, so anyone could pay
+    // $1 for a $65 booking, or charge against another user's Stripe customer.
+    const authHeader = req.headers.get('Authorization') || ''
+    const token = authHeader.replace(/^Bearer\s+/i, '')
+    const { data: authData, error: authErr } = await supabaseAdmin.auth.getUser(token)
+    if (authErr || !authData?.user) {
+      return new Response(
+        JSON.stringify({ error: 'Please sign in again to pay.' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+    const user_id = authData.user.id
+
+    // ── The booking must exist, belong to this customer, and be payable. ──
+    // Paying for a booking_id that doesn't exist is how a customer could be
+    // charged with no booking behind it.
+    const { data: booking, error: bookingErr } = await supabaseAdmin
+      .from('bookings')
+      .select('id, customer_id, booking_status, payment_status, estimated_price, payment_intent_id')
+      .eq('id', booking_id)
+      .maybeSingle()
+
+    if (bookingErr || !booking) {
+      throw new Error('Booking not found. Please start your booking again.')
+    }
+    if (booking.customer_id !== user_id) {
+      throw new Error('This booking belongs to a different account.')
+    }
+    const PAYABLE_STATUSES = ['booked', 'provider_assigned', 'on_the_way', 'arrived', 'in_progress']
+    if (!PAYABLE_STATUSES.includes(booking.booking_status)) {
+      throw new Error(
+        booking.booking_status === 'requested'
+          ? "A pro hasn't accepted this booking yet."
+          : 'This booking can no longer be paid for.'
+      )
+    }
+    if (!['pending', 'failed'].includes(booking.payment_status ?? 'pending')) {
+      throw new Error('This booking is already paid.')
     }
 
+    // If an earlier attempt already authorized the card (e.g. a double tap,
+    // or the webhook hasn't updated payment_status yet), don't hold it twice.
+    if (booking.payment_intent_id) {
+      const prevResp = await fetch(
+        `https://api.stripe.com/v1/payment_intents/${booking.payment_intent_id}`,
+        { headers: { 'Authorization': `Bearer ${STRIPE_SECRET_KEY}` } }
+      )
+      if (prevResp.ok) {
+        const prev = await prevResp.json()
+        if (['requires_capture', 'succeeded', 'processing'].includes(prev.status)) {
+          throw new Error('This booking is already paid.')
+        }
+      }
+    }
+
+    // The price comes from the booking row, not the browser.
+    const amount = Number(booking.estimated_price)
+    if (!amount || amount <= 0) {
+      throw new Error('This booking has no price set. Please contact support.')
+    }
     const amountInCents = Math.round(amount * 100)
 
+    const email = customer_email || authData.user.email || ''
+
     // Get or create the Stripe Customer
-    const stripeCustomerId = await getOrCreateCustomer(user_id, customer_email, customer_name)
+    const stripeCustomerId = await getOrCreateCustomer(user_id, email, customer_name)
 
     // Check if there's a pro with Stripe Connect set up for this booking
     const proConnectAccountId = await getProConnectAccount(booking_id)
@@ -173,7 +228,7 @@ serve(async (req) => {
 
     params.append('metadata[booking_id]', booking_id)
     params.append('metadata[mowlist_user_id]', user_id)
-    if (customer_email) params.append('receipt_email', customer_email)
+    if (email) params.append('receipt_email', email)
     if (customer_name) params.append('metadata[customer_name]', customer_name)
     if (proConnectAccountId) {
       params.append('metadata[pro_connect_account]', proConnectAccountId)

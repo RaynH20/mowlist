@@ -1,5 +1,47 @@
 # MowList Production Launch Checklist
 
+## Go-live order (updated 2026-12-21, branch fix/launch-blockers)
+
+Do these in order. Steps 1–4 are safe to do in test mode first.
+
+1. **Run the migration** `supabase/migrations/2026-12-21_client_errors.sql`
+   in Supabase → SQL Editor. Errors will then show up in
+   Table Editor → `client_errors`.
+2. **Set the webhook secret (test mode first).** Stripe → Developers →
+   Webhooks → your endpoint → "Signing secret" → copy it into
+   Supabase → Edge Functions → Secrets as `STRIPE_WEBHOOK_SECRET`.
+   ⚠️ After this branch deploys, the webhook REJECTS every event until this
+   secret is set — that is on purpose.
+   Make sure the endpoint sends `payment_intent.amount_capturable_updated`.
+3. **Redeploy two edge functions:** `create-payment-intent` and
+   `stripe-webhook`.
+4. **Merge the branch to main** so Vercel deploys the checkout changes.
+5. **Test in test mode:** book a job as a customer, accept as the pro,
+   pay with 4242 4242 4242 4242, approve the job. Confirm in Stripe you see
+   the authorization, then the capture, then the transfer to the pro.
+6. **Switch to live mode** (only after step 5 passes):
+   - Stripe → toggle off "Test mode" → Developers → API keys.
+   - Vercel env `VITE_STRIPE_PUBLISHABLE_KEY` → the `pk_live_…` key, redeploy.
+   - Supabase secret `STRIPE_SECRET_KEY` → the `sk_live_…` key.
+   - Create the webhook endpoint again in LIVE mode (same URL, same events)
+     and put its new signing secret in `STRIPE_WEBHOOK_SECRET`.
+   - Pros must redo Stripe Connect onboarding in live mode.
+7. **Real-money test:** one small real booking with your own card, approve
+   it, then refund it from Stripe.
+
+## What changed on fix/launch-blockers
+
+- Payment amount now comes from the booking in the database, not the browser.
+- The paying user comes from the login session, not the browser.
+- You can only pay for a booking that exists, is yours, and a pro accepted.
+- No double holds on the same booking.
+- Checkout without a booking redirects to /book (this removed the old
+  "pay first, create booking after" path and its $2.99 fee).
+- Webhook refuses unsigned events.
+- Browser crashes and failed payments are logged to `client_errors`.
+
+---
+
 ## Pre-launch (do these BEFORE going live)
 
 ### 1. Stripe Webhook (5 min)

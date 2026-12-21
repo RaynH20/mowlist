@@ -25,8 +25,10 @@ const corsHeaders = {
  */
 async function verifyStripeSignature(body: string, sigHeader: string): Promise<boolean> {
   if (!STRIPE_WEBHOOK_SECRET) {
-    console.warn('STRIPE_WEBHOOK_SECRET not set, skipping verification')
-    return true // Allow in dev; should fail in prod
+    // Never trust an unsigned event: without the secret, anyone could POST a
+    // fake "payment succeeded" and mark bookings paid.
+    console.error('CRITICAL: STRIPE_WEBHOOK_SECRET not set — rejecting webhook')
+    return false
   }
 
   try {

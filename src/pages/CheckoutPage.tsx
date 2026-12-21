@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react'
-import { Link, useSearchParams, useNavigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useSearchParams, useNavigate, useLocation } from 'react-router-dom'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements, CardElement, useElements, useStripe } from '@stripe/react-stripe-js'
 import { ChevronLeft, CreditCard, Lock, Shield, AlertCircle, Loader2, Trash2, Check, Clock } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
 import { supabase } from '../lib/supabase'
-import { createAddress, createBooking } from '../lib/api'
-import { geocodeAddress } from '../lib/geocode'
 import { calculateAddonTotal, hydrateAddons } from '../lib/addons'
+import { reportError } from '../lib/errorReporting'
 import {
   createPaymentIntent,
   listPaymentMethods,
@@ -180,10 +179,9 @@ function CheckoutForm() {
     setIsProcessing(true)
     try {
       // Create PaymentIntent via Edge Function
+      // The server reads the price and the customer from the booking itself.
       const intentParams: any = {
-        amount: total,
         booking_id: bookingId,
-        user_id: user.id,
         customer_email: email,
         customer_name: name,
       }
@@ -236,72 +234,6 @@ function CheckoutForm() {
         paymentIntent?.status === 'processing'
 
       if (authorized) {
-        // If this is a brand-new booking (legacy flow with passedFormData),
-        // create the address and booking now that payment succeeded.
-        // If this is an existing booking (the pro already accepted), the
-        // booking is already in the database and we just need to navigate
-        // to the confirmation page.
-        if (passedFormData && !isPayingExisting) {
-          try {
-            // Geocode for live tracking + geofence checks
-            const geocoded = await geocodeAddress(
-              passedFormData.address,
-              passedFormData.city || '',
-              passedFormData.state || '',
-              passedFormData.zipCode
-            )
-            const { data: address } = await createAddress({
-              user_id: user.id,
-              street_1: passedFormData.address,
-              zip_code: passedFormData.zipCode,
-              city: passedFormData.city || 'Unknown',
-              state: passedFormData.state || 'TX',
-              country: 'USA',
-              latitude: geocoded?.latitude ?? null,
-              longitude: geocoded?.longitude ?? null,
-              geocoded_at: geocoded ? new Date().toISOString() : null,
-              geocode_source: geocoded?.source ?? null,
-            } as any)
-            if (address) {
-              // yard_size_category has a CHECK constraint that only allows
-              // small / standard / large / custom_quote — 'medium' is not a
-              // valid value and silently failed the whole insert.
-              const sizeMap: Record<string, string> = {
-                small: 'small',
-                medium: 'standard',
-                large: 'large',
-                standard: 'standard',
-                'custom-quote': 'custom_quote',
-              }
-              const freqMap: Record<string, string> = {
-                'one-time': 'one_time',
-                weekly: 'weekly',
-                biweekly: 'biweekly',
-                monthly: 'monthly',
-              }
-              await createBooking({
-                customer_id: user.id,
-                address_id: address.id,
-                yard_size_category: (sizeMap[lawnSize] || 'standard') as any,
-                service_type: 'lawn_mowing',
-                service_frequency: (freqMap[passedFormData.frequency] || 'one_time') as any,
-                scheduled_date: passedFormData.date || null,
-                scheduled_time_window: passedFormData.time || null,
-                estimated_price: total,
-                booking_status: 'booked',
-                // 'paid' is not an allowed payment_status (the CHECK allows
-                // pending / authorized / captured / failed / refunded /
-                // partially_refunded). The card is authorized at this point;
-                // capture happens after the customer approves the work.
-                payment_status: 'authorized',
-                notes: passedFormData.specialInstructions || null,
-              })
-            }
-          } catch (dbErr: any) {
-            console.error('Failed to create booking after payment:', dbErr)
-          }
-        }
-
         navigate('/booking-confirmation', {
           state: {
             bookingId,
@@ -318,9 +250,17 @@ function CheckoutForm() {
         throw new Error(`Payment status: ${paymentIntent?.status}`)
       }
     } catch (err: any) {
+      reportError(err, 'checkout', { booking_id: bookingId, saved_card: !!selectedCardId })
       setPaymentError(err.message || 'Payment failed. Please try again.')
       setIsProcessing(false)
     }
+  }
+
+  // Every payment must belong to a booking that already exists. Without a
+  // booking_id this page used to charge the card first and try to create the
+  // booking afterwards — if that failed, the customer paid for nothing.
+  if (!isPayingExisting) {
+    return <Navigate to="/book" replace />
   }
 
   if (!stripePromise) {

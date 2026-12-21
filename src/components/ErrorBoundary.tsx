@@ -1,5 +1,6 @@
 import { Component, ErrorInfo, ReactNode } from 'react'
 import { AlertCircle, RefreshCw } from 'lucide-react'
+import { reportError } from '../lib/errorReporting'
 
 interface Props {
   children: ReactNode
@@ -32,6 +33,10 @@ export class ErrorBoundary extends Component<Props, State> {
   componentDidCatch(error: Error, info: ErrorInfo) {
     // Log to console for debugging — never crash the parent
     console.error(`ErrorBoundary${this.props.name ? ` (${this.props.name})` : ''} caught:`, error, info)
+    reportError(error, 'render', {
+      boundary: this.props.name ?? 'root',
+      componentStack: info.componentStack?.slice(0, 2000) ?? null,
+    })
   }
 
   handleReset = () => {

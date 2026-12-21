@@ -37,10 +37,8 @@ async function callEdgeFunction<T>(name: string, body: any): Promise<T> {
 }
 
 export interface CreatePaymentIntentParams {
-  amount: number
   booking_id: string
-  user_id: string
-  customer_email: string
+  customer_email?: string
   customer_name?: string
   save_card?: boolean
   payment_method_id?: string
