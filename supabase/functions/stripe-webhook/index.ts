@@ -168,7 +168,7 @@ serve(async (req) => {
         const platformFee = platformFeeCents / 100
         const proPayout = (pi.amount - platformFeeCents) / 100
 
-        await supabaseAdmin.from('payments').upsert(
+        const { error: dbErr1 } = await supabaseAdmin.from('payments').upsert(
           {
             booking_id: bookingId,
             customer_id: userId,
@@ -186,6 +186,7 @@ serve(async (req) => {
           },
           { onConflict: 'stripe_payment_intent_id' }
         )
+        if (dbErr1) throw new Error(`payments upsert failed: ${dbErr1.message}`)
 
         if (bookingId) {
           await supabaseAdmin
@@ -248,7 +249,7 @@ serve(async (req) => {
         const proPayout = (receivedCents - platformFeeCents) / 100
 
         // Update or insert payment record
-        await supabaseAdmin.from('payments').upsert(
+        const { error: dbErr2 } = await supabaseAdmin.from('payments').upsert(
           {
             booking_id: bookingId,
             customer_id: userId,
@@ -270,6 +271,7 @@ serve(async (req) => {
           },
           { onConflict: 'stripe_payment_intent_id' }
         )
+        if (dbErr2) throw new Error(`payments upsert failed: ${dbErr2.message}`)
 
         // Update booking: payment status, flip to 'booked', and save the pro's
         // payout amount on the booking itself (the pro earnings page reads
@@ -346,7 +348,7 @@ serve(async (req) => {
         const pi = event.data.object
         const bookingId = pi.metadata?.booking_id
 
-        await supabaseAdmin.from('payments').upsert(
+        const { error: dbErr3 } = await supabaseAdmin.from('payments').upsert(
           {
             booking_id: bookingId,
             customer_id: pi.metadata?.mowlist_user_id,
@@ -359,6 +361,7 @@ serve(async (req) => {
           },
           { onConflict: 'stripe_payment_intent_id' }
         )
+        if (dbErr3) throw new Error(`payments upsert failed: ${dbErr3.message}`)
 
         if (bookingId) {
           await supabaseAdmin
