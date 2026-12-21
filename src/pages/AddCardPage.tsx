@@ -192,9 +192,12 @@ function AddCardForm() {
               <p className="text-xs text-slate-500 flex items-center gap-1">
                 <Lock size={12} /> Secured by Stripe. We never see your card details.
               </p>
-              <p className="text-xs text-slate-400">
-                Test card: <span className="font-mono">4242 4242 4242 4242</span> · any future date · any CVC
-              </p>
+              {/* Only in Stripe test mode — never show a test card to real customers */}
+              {String(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '').startsWith('pk_test_') && (
+                <p className="text-xs text-slate-400">
+                  Test card: <span className="font-mono">4242 4242 4242 4242</span> · any future date · any CVC
+                </p>
+              )}
               <p className="text-xs text-slate-400 flex items-center gap-1">
                 <Shield size={12} /> 256-bit SSL encryption
               </p>

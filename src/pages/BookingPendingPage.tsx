@@ -29,8 +29,8 @@ interface PendingBooking {
 
 const YARD_SIZE_LABELS: Record<string, string> = {
   small: 'Small Yard',
-  standard: 'Medium Yard',
-  medium: 'Medium Yard',
+  standard: 'Standard Yard',
+  medium: 'Standard Yard',
   large: 'Large Yard',
   custom_quote: 'Custom Quote',
 }
