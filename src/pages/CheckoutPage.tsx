@@ -77,7 +77,7 @@ function CheckoutForm() {
   }
   const serviceLabels: Record<string, string> = {
     small: 'Small Yard',
-    medium: 'Medium Yard',
+    medium: 'Standard Yard',
     large: 'Large Yard',
     custom: 'Custom Quote',
   }
@@ -496,9 +496,12 @@ function CheckoutForm() {
                 <p className="text-xs text-slate-500 mt-3 flex items-center gap-1">
                   <Lock size={12} /> Secured by Stripe. We never see your card details.
                 </p>
-                <p className="text-xs text-slate-400 mt-1">
-                  Test card: <span className="font-mono">4242 4242 4242 4242</span> · any future date · any CVC
-                </p>
+                {/* Only in Stripe test mode — never show a test card to real customers */}
+                {String(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '').startsWith('pk_test_') && (
+                  <p className="text-xs text-slate-400 mt-1">
+                    Test card: <span className="font-mono">4242 4242 4242 4242</span> · any future date · any CVC
+                  </p>
+                )}
               </div>
 
               {paymentError && (
