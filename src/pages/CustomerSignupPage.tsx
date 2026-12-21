@@ -1,8 +1,9 @@
 import { useState, useMemo } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Mail, Lock, Eye, EyeOff, User, Phone, AlertCircle, Check, X, Scissors, MapPin } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
 import type { UserRole } from '../lib/database.types'
+import { getRedirectFromState } from '../lib/authRedirect'
 
 export default function CustomerSignupPage() {
   const [showPassword, setShowPassword] = useState(false)
@@ -18,6 +19,9 @@ export default function CustomerSignupPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
+  const location = useLocation()
+  // Where to send the customer after signup (e.g. back to /book with their quote).
+  const redirectTo = getRedirectFromState(location.state)
   const { signUp } = useAuth()
 
   // Password validation rules
@@ -64,8 +68,9 @@ export default function CustomerSignupPage() {
       setError(error.message)
       setLoading(false)
     } else {
-      // Redirect to dashboard after successful signup (per blueprint architecture)
-      navigate('/dashboard')
+      // Return to the page that sent them here (e.g. /book mid-quote);
+      // otherwise go to the dashboard (per blueprint architecture).
+      navigate(redirectTo || '/dashboard', { replace: !!redirectTo })
     }
   }
 
@@ -290,7 +295,7 @@ export default function CustomerSignupPage() {
           <div className="mt-4 p-4 bg-slate-50 rounded-lg">
             <p className="text-center text-slate-600 text-sm">
               Already have an account?{' '}
-              <Link to="/login/customer" className="text-[#22C55E] font-semibold hover:underline">
+              <Link to="/login/customer" state={redirectTo ? { from: redirectTo } : undefined} className="text-[#22C55E] font-semibold hover:underline">
                 Sign in
               </Link>
             </p>
