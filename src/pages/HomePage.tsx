@@ -13,8 +13,10 @@ export default function HomePage() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
-    if (zipCode.trim()) {
-      navigate(`/book?zip=${zipCode}`)
+    // Keep only digits so the ZIP lands cleanly in /book's prefilled field.
+    const zip = zipCode.replace(/\D/g, '').slice(0, 5)
+    if (zip) {
+      navigate(`/book?zip=${encodeURIComponent(zip)}`)
     } else {
       navigate('/book')
     }

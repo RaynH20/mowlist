@@ -7,12 +7,51 @@ import { createAddress, createBooking } from '../lib/api'
 import { ADDON_CATALOG, ADDON_BY_ID, calculateAddonTotal, calculatePlatformFee, calculateProPayout, isAddonAvailableFor } from '../lib/addons'
 import { geocodeAddress } from '../lib/geocode'
 import { getCustomerFavorites, type Favorite } from '../lib/api'
+import { YARD_SIZES, getBasePrice, calculateQuoteTotal } from '../lib/pricing'
+import { lookupZip } from '../lib/serviceAreas'
+import { loadBookingDraft, saveBookingDraft, clearBookingDraft, type BookingDraft } from '../lib/bookingDraft'
+
+type SelectedAddon = { id: string; name: string; price: number; icon: string }
+
+// Rebuild add-on selections from the catalog by id, so restored drafts always
+// use current catalog prices rather than whatever was stored.
+function addonsFromIds(ids: string[]): SelectedAddon[] {
+  return ids
+    .map((id) => ADDON_BY_ID[id])
+    .filter(Boolean)
+    .map((a) => ({ id: a.id, name: a.name, price: a.price, icon: a.icon }))
+}
+
+// Pick up a saved quote (from before a signup/login round-trip). If the URL
+// carries a different ZIP (a fresh search from the homepage), keep only the
+// quote choices and drop the address/schedule that belonged to the old ZIP.
+function resolveInitialDraft(urlZip: string): BookingDraft | null {
+  const draft = loadBookingDraft()
+  if (!draft) return null
+  if (urlZip && draft.zipCode && urlZip !== draft.zipCode) {
+    return {
+      ...draft,
+      zipCode: urlZip,
+      address: '',
+      city: '',
+      state: '',
+      date: '',
+      time: '',
+      specialInstructions: '',
+      instructionTags: [],
+      step: 1,
+    }
+  }
+  return { ...draft, zipCode: urlZip || draft.zipCode }
+}
 
 export default function BookPage() {
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
-  const initialZip = searchParams.get('zip') || ''
+  const initialZip = (searchParams.get('zip') || '').replace(/\D/g, '').slice(0, 5)
   const { user, loading: authLoading } = useAuth()
+  // Saved quote from before signup/login, read once on mount.
+  const [initialDraft] = useState(() => resolveInitialDraft(initialZip))
 
   // State for saved address
   const [savedAddress, setSavedAddress] = useState<{ id: string; street_1: string; city: string; state: string; zip_code: string } | null>(null)
@@ -20,7 +59,9 @@ export default function BookPage() {
   // Set synchronously as soon as the customer edits any address field. A ref is
   // intentional here: an in-flight default-address request must see the lock
   // immediately, before React has committed the corresponding state update.
-  const hasManuallyEditedAddress = useRef(false)
+  // A restored draft address counts as a manual edit so the saved default
+  // address doesn't overwrite what the visitor typed before signing up.
+  const hasManuallyEditedAddress = useRef(!!initialDraft?.address)
 
   // Favorited pros (shown at top of /book for returning customers)
   const [favorites, setFavorites] = useState<Favorite[]>([])
@@ -146,15 +187,11 @@ export default function BookPage() {
     checkSession()
   }, [user])
 
-  // Redirect to login if not authenticated
-  useEffect(() => {
-    if (!authLoading && !user) {
-      navigate('/signup/customer', { state: { from: '/book' } })
-    }
-  }, [user, authLoading, navigate])
+  // Logged-out visitors can build a full quote here. They're only asked to
+  // sign up / log in at the Account step (see step 5 below).
 
-  const [step, setStep] = useState(1)
-  const [isCustomQuote, setIsCustomQuote] = useState(false)
+  const [step, setStep] = useState(() => initialDraft?.step ?? 1)
+  const [isCustomQuote, setIsCustomQuote] = useState(() => initialDraft?.lawnSize === 'custom')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -164,22 +201,22 @@ export default function BookPage() {
   const [submittedQuoteSummary, setSubmittedQuoteSummary] = useState<{ propertyType: string; address: string; zipCode: string; contactMethod: string; contactValue: string } | null>(null)
 
   const [formData, setFormData] = useState({
-    address: '',
-    zipCode: initialZip,
-    city: '',
-    state: '',
-    lawnSize: 'medium',
+    address: initialDraft?.address ?? '',
+    zipCode: initialDraft?.zipCode ?? initialZip,
+    city: initialDraft?.city ?? '',
+    state: initialDraft?.state ?? '',
+    lawnSize: initialDraft?.lawnSize || 'medium',
     serviceType: 'recurring',
-    frequency: 'weekly',
-    date: '',
-    time: '',
+    frequency: initialDraft?.frequency || 'weekly',
+    date: initialDraft?.date ?? '',
+    time: initialDraft?.time ?? '',
     name: user?.email?.split('@')[0] || '',
     email: user?.email || '',
     phone: '',
     // Special Instructions fields
-    specialInstructions: '',
+    specialInstructions: initialDraft?.specialInstructions ?? '',
     instructionPhotos: [] as string[],
-    instructionTags: [] as string[],
+    instructionTags: initialDraft?.instructionTags ?? ([] as string[]),
     // Quote-specific fields
     propertyType: 'residential',
     propertyTypeOther: '',
@@ -189,14 +226,51 @@ export default function BookPage() {
     preferredTiming: 'flexible',
     photos: [] as string[],
     // Add-ons (lawn mowing only)
-    selectedAddons: [] as Array<{ id: string; name: string; price: number; icon: string }>,
+    selectedAddons: addonsFromIds(initialDraft?.addonIds ?? []),
   })
 
+  // Keep the quote in sessionStorage so it survives the signup/login trip.
+  useEffect(() => {
+    saveBookingDraft({
+      zipCode: formData.zipCode,
+      lawnSize: formData.lawnSize,
+      frequency: formData.frequency,
+      addonIds: formData.selectedAddons.map((a) => a.id),
+      date: formData.date,
+      time: formData.time,
+      address: formData.address,
+      city: formData.city,
+      state: formData.state,
+      specialInstructions: formData.specialInstructions,
+      instructionTags: formData.instructionTags,
+      step,
+    })
+  }, [
+    formData.zipCode, formData.lawnSize, formData.frequency, formData.selectedAddons,
+    formData.date, formData.time, formData.address, formData.city, formData.state,
+    formData.specialInstructions, formData.instructionTags, step,
+  ])
+
+  // Mirror the ZIP into the URL (?zip=) so refreshes and the signup/login
+  // "send me back" link land on the same ZIP.
+  useEffect(() => {
+    const zip = formData.zipCode.trim()
+    if ((searchParams.get('zip') || '') === zip) return
+    const next = new URLSearchParams(searchParams)
+    if (zip) next.set('zip', zip)
+    else next.delete('zip')
+    setSearchParams(next, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.zipCode])
+
+  const zipDigits = formData.zipCode.replace(/\D/g, '')
+  const zipCoverage = zipDigits.length === 5 ? lookupZip(zipDigits) : null
+
   const frequencies = [
-    { id: 'one-time', name: 'One-Time', description: 'Single service visit' },
-    { id: 'weekly', name: 'Weekly', description: 'Every week - save 10%' },
-    { id: 'biweekly', name: 'Bi-Weekly', description: 'Every two weeks - save 5%' },
-    { id: 'monthly', name: 'Monthly', description: 'Once per month' },
+    { id: 'one-time', name: 'One-Time', description: 'A single visit' },
+    { id: 'weekly', name: 'Weekly', description: 'Every week' },
+    { id: 'biweekly', name: 'Bi-Weekly', description: 'Every two weeks' },
+    { id: 'monthly', name: 'Monthly', description: 'Once a month' },
     { id: 'custom', name: 'Custom Plan', description: "Let's discuss your needs" },
   ]
 
@@ -303,13 +377,46 @@ export default function BookPage() {
     }
   }
 
-  const calculatePrice = () => {
-    let base = formData.lawnSize === 'small' ? 35 : formData.lawnSize === 'medium' ? 45 : formData.lawnSize === 'large' ? 65 : 0
-    if (formData.frequency === 'weekly') base = base * 0.9
-    if (formData.frequency === 'biweekly') base = base * 0.95
-    const baseRounded = Math.round(base)
-    const addonTotal = calculateAddonTotal(formData.selectedAddons)
-    return baseRounded + addonTotal
+  // Prices come from src/lib/pricing.ts (same table as the Pricing page);
+  // add-on prices come from src/lib/addons.ts.
+  const calculatePrice = () =>
+    calculateQuoteTotal(formData.lawnSize, formData.frequency, formData.selectedAddons) ?? 0
+
+  const toggleAddon = (addonId: string) => {
+    setFormData(prev => {
+      const has = prev.selectedAddons.some(a => a.id === addonId)
+      const ids = has
+        ? prev.selectedAddons.filter(a => a.id !== addonId).map(a => a.id)
+        : [...prev.selectedAddons.map(a => a.id), addonId]
+      // Rebuild in catalog order with catalog prices.
+      return { ...prev, selectedAddons: addonsFromIds(ADDON_CATALOG.map(a => a.id).filter(id => ids.includes(id))) }
+    })
+  }
+
+  // Send a logged-out visitor to signup/login, remembering exactly where to
+  // bring them back (including the ?zip= query string). Their quote is
+  // already saved in sessionStorage by the effect above; save once more
+  // synchronously so nothing is lost if navigation happens first.
+  const goToAuth = (path: '/signup/customer' | '/login/customer') => {
+    saveBookingDraft({
+      zipCode: formData.zipCode,
+      lawnSize: formData.lawnSize,
+      frequency: formData.frequency,
+      addonIds: formData.selectedAddons.map((a) => a.id),
+      date: formData.date,
+      time: formData.time,
+      address: formData.address,
+      city: formData.city,
+      state: formData.state,
+      specialInstructions: formData.specialInstructions,
+      instructionTags: formData.instructionTags,
+      step,
+    })
+    const params = new URLSearchParams(searchParams)
+    const zip = formData.zipCode.trim()
+    if (zip) params.set('zip', zip)
+    const qs = params.toString()
+    navigate(path, { state: { from: `/book${qs ? `?${qs}` : ''}` } })
   }
 
   const mapYardSizeToSchema = (size: string): 'small' | 'standard' | 'large' | 'custom_quote' => {
@@ -401,6 +508,7 @@ export default function BookPage() {
         throw bookingError || new Error('Failed to create booking.')
       }
 
+      clearBookingDraft()
       navigate(`/booking-pending/${newBooking.id}`)
     } catch (err: any) {
       console.error('Booking submission error:', err)
@@ -413,15 +521,15 @@ export default function BookPage() {
   const getSteps = () => {
     if (isCustomQuote) {
       return [
-        { number: 1, title: 'Address', realStep: 1 },
-        { number: 2, title: 'Service', realStep: 2 },
+        { number: 1, title: 'Service', realStep: 1 },
+        { number: 2, title: 'Address', realStep: 2 },
         { number: 3, title: 'Details', realStep: 5 },
         { number: 4, title: 'Confirm', realStep: 8 },
       ]
     }
     return [
-      { number: 1, title: 'Address', realStep: 1 },
-      { number: 2, title: 'Service', realStep: 2 },
+      { number: 1, title: 'Quote', realStep: 1 },
+      { number: 2, title: 'Address', realStep: 2 },
       { number: 3, title: 'Schedule', realStep: 3 },
       { number: 4, title: 'Instructions', realStep: 4 },
       { number: 5, title: 'Account', realStep: 5 },
@@ -440,8 +548,6 @@ export default function BookPage() {
       </div>
     )
   }
-
-  if (!user) return null
 
   return (
     <div className="relative pt-20 pb-12 bg-slate-50 min-h-screen">
@@ -490,8 +596,170 @@ export default function BookPage() {
             </div>
           )}
 
-          {/* STEP 1: Address */}
+          {/* STEP 1: Instant Quote — no account needed */}
           {step === 1 && (
+            <div>
+              <h2 className="text-xl font-bold text-slate-900 mb-1">Get your instant price</h2>
+              <p className="text-slate-400 text-xs mb-4">No account needed to see your price.</p>
+
+              {/* ZIP + coverage note */}
+              <div className="mb-5">
+                <label className="block text-xs font-semibold text-slate-500 mb-1">Zip Code</label>
+                <div className="relative">
+                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={5}
+                    value={formData.zipCode}
+                    onChange={(e) => updateAddressField('zipCode', e.target.value.replace(/\D/g, '').slice(0, 5))}
+                    className="w-full pl-9 pr-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
+                    placeholder="75201"
+                  />
+                </div>
+                {zipCoverage && zipCoverage.status === 'live' && (
+                  <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-xl text-green-700 text-xs flex items-start gap-2">
+                    <Check size={14} className="flex-shrink-0 mt-0.5" />
+                    <span>Great news — local pros are mowing{zipCoverage.city ? ` in ${zipCoverage.city}` : ' in your area'} now.</span>
+                  </div>
+                )}
+                {zipCoverage && zipCoverage.status === 'launching' && (
+                  <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-xl text-[#1E40AF] text-xs flex items-start gap-2">
+                    <Star size={14} className="flex-shrink-0 mt-0.5" />
+                    <span>We're launching{zipCoverage.city ? ` in ${zipCoverage.city}` : ' here'} soon — book now to be first in line.</span>
+                  </div>
+                )}
+                {zipCoverage && zipCoverage.status === 'coming_soon' && (
+                  <div className="mt-2 p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-600 text-xs flex items-start gap-2">
+                    <MapPin size={14} className="flex-shrink-0 mt-0.5" />
+                    <span>We're not in {zipCoverage.stateName || 'your area'} yet, but we're growing fast. Here's what you'd pay — we'll reach out as soon as pros are available near you.</span>
+                  </div>
+                )}
+              </div>
+
+              <h3 className="font-bold text-slate-900 mb-3 text-sm">Yard Size</h3>
+              <div className="grid grid-cols-1 gap-3 mb-6">
+                {[
+                  ...YARD_SIZES.map((y) => {
+                    const p = getBasePrice(y.id, formData.frequency)
+                    return { id: y.id as string, title: `${y.label} Yard`, desc: `${y.sqft} sq ft`, price: p !== null ? `$${p}` : '' }
+                  }),
+                  { id: 'custom', title: 'Custom Quote', desc: 'Acreage, commercial, or unusual properties', price: 'Free Quote' },
+                ].map((size) => (
+                  <button
+                    key={size.id}
+                    onClick={() => handleLawnSizeChange(size.id)}
+                    className={`flex justify-between items-center p-4 border text-left rounded-xl transition-all ${
+                      formData.lawnSize === size.id ? 'border-[#22C55E] bg-green-50/50 ring-2 ring-green-100' : 'border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <div>
+                      <div className="font-semibold text-slate-900 text-sm">{size.title}</div>
+                      <div className="text-slate-400 text-xs mt-0.5">{size.desc}</div>
+                    </div>
+                    <div className="font-bold text-[#22C55E] text-sm">{size.price}</div>
+                  </button>
+                ))}
+              </div>
+
+              {!isCustomQuote && (
+                <div className="mb-6">
+                  <h3 className="font-bold text-slate-900 mb-3 text-sm">Select Service Frequency</h3>
+                  <div className="grid grid-cols-1 gap-2">
+                    {frequencies.slice(0, 4).map((f) => {
+                      const p = getBasePrice(formData.lawnSize, f.id)
+                      return (
+                        <button
+                          key={f.id}
+                          onClick={() => updateForm('frequency', f.id)}
+                          className={`p-3 border text-left rounded-xl transition-all flex justify-between items-center ${
+                            formData.frequency === f.id ? 'border-[#22C55E] bg-green-50/50' : 'border-slate-200'
+                          }`}
+                        >
+                          <div>
+                            <div className="font-semibold text-slate-800 text-xs">{f.name}</div>
+                            <div className="text-slate-400 text-[11px] mt-0.5">{f.description}</div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {p !== null && <span className="text-xs font-semibold text-slate-600">${p}/visit</span>}
+                            {formData.frequency === f.id && <Check size={14} className="text-[#22C55E]" />}
+                          </div>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {!isCustomQuote && isAddonAvailableFor('lawn_mowing') && (
+                <div className="mb-6">
+                  <h3 className="font-bold text-slate-900 mb-1 text-sm">Add-ons <span className="text-slate-400 font-normal text-xs">(optional)</span></h3>
+                  <p className="text-slate-400 text-[11px] mb-3">Added to each visit.</p>
+                  <div className="grid grid-cols-1 gap-2">
+                    {ADDON_CATALOG.map((a) => {
+                      const selected = formData.selectedAddons.some((s) => s.id === a.id)
+                      return (
+                        <button
+                          key={a.id}
+                          onClick={() => toggleAddon(a.id)}
+                          className={`p-3 border text-left rounded-xl transition-all flex justify-between items-center gap-3 ${
+                            selected ? 'border-[#22C55E] bg-green-50/50' : 'border-slate-200 hover:border-slate-300'
+                          }`}
+                        >
+                          <div className="flex items-start gap-2 min-w-0">
+                            <span className="text-base leading-none mt-0.5">{a.icon}</span>
+                            <div className="min-w-0">
+                              <div className="font-semibold text-slate-800 text-xs">{a.name}</div>
+                              <div className="text-slate-400 text-[11px] mt-0.5">{a.description}</div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 flex-shrink-0">
+                            <span className="text-xs font-semibold text-slate-600">+${a.price}</span>
+                            {selected ? <Check size={14} className="text-[#22C55E]" /> : <Plus size={14} className="text-slate-400" />}
+                          </div>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Live total */}
+              {!isCustomQuote ? (
+                <div className="mb-6 p-4 rounded-xl bg-green-50 border border-green-200">
+                  <div className="flex justify-between text-xs text-slate-600">
+                    <span>Lawn mowing ({YARD_SIZES.find((y) => y.id === formData.lawnSize)?.label ?? ''} yard, {frequencies.find((f) => f.id === formData.frequency)?.name ?? ''})</span>
+                    <span>${getBasePrice(formData.lawnSize, formData.frequency) ?? 0}</span>
+                  </div>
+                  {formData.selectedAddons.map((a) => (
+                    <div key={a.id} className="flex justify-between text-xs text-slate-600 mt-1">
+                      <span>{a.name}</span>
+                      <span>+${a.price}</span>
+                    </div>
+                  ))}
+                  <div className="flex justify-between items-baseline mt-3 pt-3 border-t border-green-200">
+                    <span className="font-bold text-slate-800 text-sm">Your price</span>
+                    <span className="font-extrabold text-[#22C55E] text-xl">${calculatePrice()}<span className="text-xs font-semibold text-slate-500">/visit</span></span>
+                  </div>
+                </div>
+              ) : (
+                <div className="mb-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                  We'll review your property and send you a free custom quote.
+                </div>
+              )}
+
+              <button
+                onClick={nextStep}
+                disabled={zipDigits.length !== 5}
+                className="w-full bg-[#22C55E] hover:bg-green-600 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-1 text-sm"
+              >
+                Continue <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+
+          {/* STEP 2: Address */}
+          {step === 2 && (
             <div>
               <h2 className="text-xl font-bold text-slate-900 mb-4">Where is your property?</h2>
               <div className="space-y-4">
@@ -537,74 +805,18 @@ export default function BookPage() {
                     placeholder="75201"
                   />
                 </div>
-                <button
-                  onClick={nextStep}
-                  disabled={!formData.address || !formData.zipCode}
-                  className="w-full bg-[#22C55E] hover:bg-green-600 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-1 mt-6 text-sm"
-                >
-                  Continue <ChevronRight size={16} />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 2: Service Selection */}
-          {step === 2 && (
-            <div>
-              <h2 className="text-xl font-bold text-slate-900 mb-4">Choose Your Yard Size</h2>
-              <div className="grid grid-cols-1 gap-3 mb-6">
-                {[
-                  { id: 'small', title: 'Small Yard', desc: 'Up to 3,000 sq ft (Townhomes/Courtyards)', price: '$35' },
-                  { id: 'medium', title: 'Standard Yard', desc: '3,000 - 8,000 sq ft (Typical suburban lawn)', price: '$45' },
-                  { id: 'large', title: 'Large Yard', desc: '8,000 - 15,000 sq ft (Quarter-acre+ lot)', price: '$65' },
-                  { id: 'custom', title: 'Custom Quote', desc: 'Over 15,000 sq ft or highly complex acreage', price: 'Free Quote' },
-                ].map((size) => (
-                  <button
-                    key={size.id}
-                    onClick={() => handleLawnSizeChange(size.id)}
-                    className={`flex justify-between items-center p-4 border text-left rounded-xl transition-all ${
-                      formData.lawnSize === size.id ? 'border-[#22C55E] bg-green-50/50 ring-2 ring-green-100' : 'border-slate-200 hover:border-slate-300'
-                    }`}
-                  >
-                    <div>
-                      <div className="font-semibold text-slate-900 text-sm">{size.title}</div>
-                      <div className="text-slate-400 text-xs mt-0.5">{size.desc}</div>
-                    </div>
-                    <div className="font-bold text-[#22C55E] text-sm">{size.price}</div>
+                <div className="flex gap-3 mt-6">
+                  <button onClick={prevStep} className="flex-1 border border-slate-200 text-slate-600 font-semibold py-3 rounded-xl hover:bg-slate-50 transition-all text-sm">
+                    Back
                   </button>
-                ))}
-              </div>
-
-              {!isCustomQuote && (
-                <div className="mb-6">
-                  <h3 className="font-bold text-slate-900 mb-3 text-sm">Select Service Frequency</h3>
-                  <div className="grid grid-cols-1 gap-2">
-                    {frequencies.slice(0, 4).map((f) => (
-                      <button
-                        key={f.id}
-                        onClick={() => updateForm('frequency', f.id)}
-                        className={`p-3 border text-left rounded-xl transition-all flex justify-between items-center ${
-                          formData.frequency === f.id ? 'border-[#22C55E] bg-green-50/50' : 'border-slate-200'
-                        }`}
-                      >
-                        <div>
-                          <div className="font-semibold text-slate-800 text-xs">{f.name}</div>
-                          <div className="text-slate-400 text-[11px] mt-0.5">{f.description}</div>
-                        </div>
-                        {formData.frequency === f.id && <Check size={14} className="text-[#22C55E]" />}
-                      </button>
-                    ))}
-                  </div>
+                  <button
+                    onClick={nextStep}
+                    disabled={!formData.address || !formData.zipCode}
+                    className="flex-1 bg-[#22C55E] hover:bg-green-600 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-all text-sm"
+                  >
+                    Continue
+                  </button>
                 </div>
-              )}
-
-              <div className="flex gap-3">
-                <button onClick={prevStep} className="flex-1 border border-slate-200 text-slate-600 font-semibold py-3 rounded-xl hover:bg-slate-50 transition-all text-sm">
-                  Back
-                </button>
-                <button onClick={nextStep} className="flex-1 bg-[#22C55E] hover:bg-green-600 text-white font-semibold py-3 rounded-xl transition-all text-sm">
-                  Continue
-                </button>
               </div>
             </div>
           )}
@@ -699,8 +911,65 @@ export default function BookPage() {
             </div>
           )}
 
+          {/* ACCOUNT GATE: logged-out visitors reaching the Account step are
+              asked to sign up or log in. Their quote is saved and restored
+              when they come back to /book. */}
+          {!user && step >= 5 && (
+            <div>
+              <div className="text-center mb-5">
+                <div className="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Lock className="text-[#22C55E]" size={22} />
+                </div>
+                <h2 className="text-xl font-bold text-slate-900">Almost done!</h2>
+                <p className="text-slate-400 text-xs mt-1">Create a free account (or log in) to book. We'll keep your quote right where you left it.</p>
+              </div>
+
+              <div className="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+                {isCustomQuote ? (
+                  <div className="flex justify-between"><span>Service</span><span className="font-semibold text-slate-800">Custom quote</span></div>
+                ) : (
+                  <>
+                    <div className="flex justify-between"><span>Yard</span><span className="font-semibold text-slate-800">{YARD_SIZES.find((y) => y.id === formData.lawnSize)?.label ?? ''} yard</span></div>
+                    <div className="flex justify-between"><span>Frequency</span><span className="font-semibold text-slate-800">{frequencies.find((f) => f.id === formData.frequency)?.name ?? ''}</span></div>
+                    {formData.selectedAddons.length > 0 && (
+                      <div className="flex justify-between"><span>Add-ons</span><span className="font-semibold text-slate-800 text-right">{formData.selectedAddons.map((a) => a.name).join(', ')}</span></div>
+                    )}
+                  </>
+                )}
+                {formData.zipCode && (
+                  <div className="flex justify-between"><span>ZIP</span><span className="font-semibold text-slate-800">{formData.zipCode}</span></div>
+                )}
+                {formData.date && (
+                  <div className="flex justify-between"><span>Date</span><span className="font-semibold text-slate-800">{formData.date}</span></div>
+                )}
+                {!isCustomQuote && (
+                  <div className="flex justify-between pt-2 mt-2 border-t border-slate-200 text-sm">
+                    <span className="font-bold text-slate-800">Your price</span>
+                    <span className="font-extrabold text-[#22C55E]">${calculatePrice()}/visit</span>
+                  </div>
+                )}
+              </div>
+
+              <button
+                onClick={() => goToAuth('/signup/customer')}
+                className="w-full bg-[#22C55E] hover:bg-green-600 text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-1 text-sm"
+              >
+                Create account & continue <ChevronRight size={16} />
+              </button>
+              <button
+                onClick={() => goToAuth('/login/customer')}
+                className="w-full mt-3 border border-slate-200 text-slate-600 font-semibold py-3 rounded-xl hover:bg-slate-50 transition-all text-sm"
+              >
+                I already have an account — Log in
+              </button>
+              <button onClick={() => setStep(isCustomQuote ? 2 : 4)} className="w-full text-slate-400 hover:text-slate-500 text-xs font-semibold py-2 mt-2 transition-all">
+                Back
+              </button>
+            </div>
+          )}
+
           {/* STEP 5: Contact Details / Account */}
-          {step === 5 && (
+          {step === 5 && user && (
             <div>
               <h2 className="text-xl font-bold text-slate-900 mb-4">Contact Information</h2>
               <div className="space-y-4">
@@ -738,7 +1007,7 @@ export default function BookPage() {
           )}
 
           {/* STEP 6: Review Booking Details */}
-          {step === 6 && (
+          {step === 6 && user && (
             <div>
               <h2 className="text-xl font-bold text-slate-900 mb-4">Review Your Service Plan</h2>
               <div className="space-y-4 text-xs text-slate-600 mb-6">
@@ -748,12 +1017,20 @@ export default function BookPage() {
                 </div>
                 <div className="flex justify-between py-2 border-b border-slate-100">
                   <span className="font-semibold text-slate-500">Yard Size</span>
-                  <span className="font-bold text-slate-800">{formData.lawnSize === 'small' ? 'Small' : formData.lawnSize === 'medium' ? 'Standard' : 'Large'} Yard</span>
+                  <span className="font-bold text-slate-800">{YARD_SIZES.find((y) => y.id === formData.lawnSize)?.label ?? 'Custom'} Yard</span>
                 </div>
                 <div className="flex justify-between py-2 border-b border-slate-100">
                   <span className="font-semibold text-slate-500">Frequency</span>
-                  <span className="font-bold text-slate-800">{formData.frequency === 'weekly' ? 'Weekly (Save 10%)' : formData.frequency === 'biweekly' ? 'Bi-Weekly (Save 5%)' : 'One-Time'}</span>
+                  <span className="font-bold text-slate-800">{frequencies.find((f) => f.id === formData.frequency)?.name ?? 'One-Time'}</span>
                 </div>
+                {formData.selectedAddons.length > 0 && (
+                  <div className="flex justify-between py-2 border-b border-slate-100">
+                    <span className="font-semibold text-slate-500">Add-ons</span>
+                    <span className="font-bold text-slate-800 text-right">
+                      {formData.selectedAddons.map((a) => `${a.name} (+$${a.price})`).join(', ')}
+                    </span>
+                  </div>
+                )}
                 <div className="flex justify-between py-2 border-b border-slate-100">
                   <span className="font-semibold text-slate-500">Address</span>
                   <span className="font-bold text-slate-800 text-right">{formData.address}, {formData.city}</span>
@@ -784,7 +1061,7 @@ export default function BookPage() {
           )}
 
           {/* STEP 7: Credit Card Authorization & Submit */}
-          {step === 7 && (
+          {step === 7 && user && (
             <div>
               <div className="text-center mb-6">
                 <div className="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-3">
