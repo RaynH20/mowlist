@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { Check, Calendar, MapPin, CreditCard, Download, Clock, Home, ArrowRight, Shield, Lock } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import AddonBadges from '../components/AddonBadges'
+import { parseLocalDate } from '../lib/dates'
 
 interface BookingConfirmationState {
   bookingId: string
@@ -18,14 +19,35 @@ export default function BookingConfirmationPage() {
   const location = useLocation()
   const state = location.state as BookingConfirmationState | null
 
-  const fullBookingId = state?.bookingId || 'ML-' + Math.random().toString(36).substr(2, 9).toUpperCase()
-  // Show a short, friendly booking reference (last 8 chars) for the UI
-  const bookingId = fullBookingId.length > 12 ? `#${fullBookingId.slice(-8).toUpperCase()}` : fullBookingId
-  const service = state?.service || 'Lawn Mowing'
-  const lawnSize = state?.lawnSize || 'Medium Yard'
-  const price = state?.price || 45
-  const date = state?.date || new Date().toLocaleDateString()
-  const selectedAddons = state?.selectedAddons || null
+  const fullBookingId = state?.bookingId || ''
+  const bookingId = fullBookingId ? `#${fullBookingId.slice(-8).toUpperCase()}` : ''
+
+  // Load the real booking. This page used to show placeholders ("Service
+  // Address", today's date, a default $45) instead of the actual job.
+  const [booking, setBooking] = useState<any>(null)
+  useEffect(() => {
+    if (!fullBookingId) return
+    supabase
+      .from('bookings')
+      .select('*, addresses(street_1, city, state, zip_code)')
+      .eq('id', fullBookingId)
+      .maybeSingle()
+      .then(({ data }) => { if (data) setBooking(data) })
+  }, [fullBookingId])
+
+  const YARD_LABELS: Record<string, string> = { small: 'Small Yard', medium: 'Standard Yard', large: 'Large Yard' }
+  const service = 'Lawn Mowing'
+  const lawnSize = YARD_LABELS[booking?.yard_size_category] || state?.lawnSize || ''
+  const price = Number(booking?.estimated_price ?? state?.price ?? 0)
+  const surchargeCap = Number(booking?.overgrown_surcharge_max ?? 0)
+  const holdTotal = price + surchargeCap
+  const date = booking?.scheduled_date
+    ? parseLocalDate(booking.scheduled_date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) +
+      (booking.scheduled_time_window ? ` · ${booking.scheduled_time_window}` : '')
+    : '—'
+  const addr = booking?.addresses
+  const addressLine = addr ? `${addr.street_1}, ${addr.city}, ${addr.state} ${addr.zip_code || ''}`.trim() : '—'
+  const selectedAddons = booking?.selected_addons || state?.selectedAddons || null
 
   const [stripeReceiptUrl, setStripeReceiptUrl] = useState<string | null>(null)
 
@@ -86,25 +108,25 @@ export default function BookingConfirmationPage() {
           <div class="details">
             <div>
               <strong>Authorized For:</strong><br/>
-              Customer Account ID: ${state?.bookingId ? 'Verified Customer' : 'Guest Booking'}
+              ${addressLine}
             </div>
             <div>
-              <strong>Authorization Date:</strong><br/>
+              <strong>Scheduled:</strong><br/>
               ${date}
             </div>
           </div>
           <h3>Service Details</h3>
           <div class="item">
-            <span>Base Service (${service} - ${lawnSize})</span>
-            <span>$${price}</span>
+            <span>${service} (${lawnSize})</span>
+            <span>$${price.toFixed(2)}</span>
           </div>
           <div class="item">
-            <span>Stripe Pre-Auth Fee (Authorization Only)</span>
-            <span>$0.00</span>
+            <span>Overgrown-lawn fee (only if it applies)</span>
+            <span>up to $${surchargeCap.toFixed(2)}</span>
           </div>
           <div class="item total">
-            <span>Total Pre-Authorized Amount</span>
-            <span>$${price}.00</span>
+            <span>Held on card (not charged)</span>
+            <span>$${holdTotal.toFixed(2)}</span>
           </div>
           <p style="color: #64748b; font-size: 12px; margin-top: 40px; text-align: center;">
             This is a pre-authorization receipt. Funds are held securely by Stripe and will only be captured when the job is fully completed by your assigned lawn care pro.
@@ -162,7 +184,7 @@ export default function BookingConfirmationPage() {
                 </div>
                 <div>
                   <div className="text-xs font-semibold text-slate-400">Service Location</div>
-                  <div className="font-bold text-slate-800 mt-0.5 truncate max-w-[200px]">Service Address</div>
+                  <div className="font-bold text-slate-800 mt-0.5">{addressLine}</div>
                 </div>
               </div>
 
@@ -172,7 +194,7 @@ export default function BookingConfirmationPage() {
                 </div>
                 <div>
                   <div className="text-xs font-semibold text-slate-400">Payment Status</div>
-                  <div className="font-bold text-slate-800 mt-0.5">Pre-authorized via Stripe</div>
+                  <div className="font-bold text-slate-800 mt-0.5">Card held, not charged</div>
                 </div>
               </div>
 
@@ -181,8 +203,8 @@ export default function BookingConfirmationPage() {
                   <Clock size={18} />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-slate-400">Provider Match</div>
-                  <div className="font-bold text-slate-800 mt-0.5">Instant Standby Dispatch</div>
+                  <div className="text-xs font-semibold text-slate-400">When you're charged</div>
+                  <div className="font-bold text-slate-800 mt-0.5">After you approve the work</div>
                 </div>
               </div>
             </div>
@@ -191,16 +213,22 @@ export default function BookingConfirmationPage() {
               <h3 className="font-bold text-slate-900 text-sm">Service Summary</h3>
               <div className="flex justify-between items-center text-xs text-slate-600">
                 <span>{service} ({lawnSize})</span>
-                <span className="font-bold text-slate-800">${price}.00</span>
+                <span className="font-bold text-slate-800">${price.toFixed(2)}</span>
               </div>
+              {surchargeCap > 0 && (
+                <div className="flex justify-between items-center text-xs text-slate-600">
+                  <span>Overgrown-lawn fee (only if grass is over 9")</span>
+                  <span className="font-bold text-slate-800">up to ${surchargeCap.toFixed(2)}</span>
+                </div>
+              )}
               {selectedAddons && (
                 <div className="pt-2">
                   <AddonBadges selectedAddons={selectedAddons} />
                 </div>
               )}
               <div className="flex justify-between items-center text-sm pt-4 border-t border-slate-100 font-bold">
-                <span className="text-slate-900">Total Pre-Authorized</span>
-                <span className="text-[#22C55E] text-base">${price}.00</span>
+                <span className="text-slate-900">Held on your card</span>
+                <span className="text-[#22C55E] text-base">${holdTotal.toFixed(2)}</span>
               </div>
             </div>
           </div>
@@ -212,7 +240,7 @@ export default function BookingConfirmationPage() {
           <div>
             <div className="text-xs font-bold text-green-800">Funds Held Securely</div>
             <div className="text-[11px] text-green-700/80 mt-0.5">
-              MowList keeps card pre-authorizations on hold. Your provider is only paid once the service is completed to our perfect yard guarantee standard.
+              Nothing is charged yet. After the mow you'll see before and after photos. You're charged ${price.toFixed(2)} when you approve (or 24 hours later if you don't report a problem), and the rest of the hold is released.
             </div>
           </div>
         </div>
