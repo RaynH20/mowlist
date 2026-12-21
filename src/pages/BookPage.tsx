@@ -10,6 +10,7 @@ import { getCustomerFavorites, type Favorite } from '../lib/api'
 import { YARD_SIZES, getBasePrice, calculateQuoteTotal } from '../lib/pricing'
 import { lookupZip } from '../lib/serviceAreas'
 import { loadBookingDraft, saveBookingDraft, clearBookingDraft, type BookingDraft } from '../lib/bookingDraft'
+import { GATE_WIDTH_OPTIONS, isGateAccess, describeGateForCustomer, isMissingColumnError } from '../lib/equipment'
 
 type SelectedAddon = { id: string; name: string; price: number; icon: string }
 
@@ -39,6 +40,9 @@ function resolveInitialDraft(urlZip: string): BookingDraft | null {
       time: '',
       specialInstructions: '',
       instructionTags: [],
+      // Gate/slope describe the old property, so ask again for the new one.
+      gateAccess: '',
+      steepSlope: false,
       step: 1,
     }
   }
@@ -227,6 +231,10 @@ export default function BookPage() {
     photos: [] as string[],
     // Add-ons (lawn mowing only)
     selectedAddons: addonsFromIds(initialDraft?.addonIds ?? []),
+    // Equipment matching: fence gate + slopes.
+    // gateAccess: '' = not answered, 'none', 'yes' = picked Yes but no width yet, or a width id.
+    gateAccess: initialDraft?.gateAccess ?? '',
+    steepSlope: initialDraft?.steepSlope ?? false,
   })
 
   // Keep the quote in sessionStorage so it survives the signup/login trip.
@@ -243,12 +251,14 @@ export default function BookPage() {
       state: formData.state,
       specialInstructions: formData.specialInstructions,
       instructionTags: formData.instructionTags,
+      gateAccess: formData.gateAccess,
+      steepSlope: formData.steepSlope,
       step,
     })
   }, [
     formData.zipCode, formData.lawnSize, formData.frequency, formData.selectedAddons,
     formData.date, formData.time, formData.address, formData.city, formData.state,
-    formData.specialInstructions, formData.instructionTags, step,
+    formData.specialInstructions, formData.instructionTags, formData.gateAccess, formData.steepSlope, step,
   ])
 
   // Mirror the ZIP into the URL (?zip=) so refreshes and the signup/login
@@ -284,6 +294,14 @@ export default function BookPage() {
     '4:00 PM',
     '5:00 PM',
   ]
+
+  // What we save on the booking. "Yes" without a width counts as "Not sure".
+  const gateAccessForBooking = (): string | null => {
+    if (formData.gateAccess === 'yes') return 'not_sure'
+    return isGateAccess(formData.gateAccess) ? formData.gateAccess : null
+  }
+  const gateAnswered = formData.gateAccess !== '' && formData.gateAccess !== 'yes'
+  const gateYes = formData.gateAccess !== '' && formData.gateAccess !== 'none'
 
   const updateForm = (field: string, value: string | string[]) => {
     setFormData(prev => ({ ...prev, [field]: value }))
@@ -408,6 +426,8 @@ export default function BookPage() {
       state: formData.state,
       specialInstructions: formData.specialInstructions,
       instructionTags: formData.instructionTags,
+      gateAccess: formData.gateAccess,
+      steepSlope: formData.steepSlope,
       step,
     })
     const params = new URLSearchParams(searchParams)
@@ -475,7 +495,7 @@ export default function BookPage() {
       }
 
       const total = calculatePrice()
-      const { data: newBooking, error: bookingError } = await createBooking({
+      const bookingPayload: Record<string, any> = {
         customer_id: user.id,
         address_id: addressId,
         yard_size_category: mapYardSizeToSchema(formData.lawnSize),
@@ -501,7 +521,17 @@ export default function BookPage() {
           (formData.specialInstructions || '').trim()
         ].filter(Boolean).join('\n\n') || null,
         selected_addons: formData.selectedAddons,
-        }) as any
+        // Equipment matching (migration 32)
+        gate_access: gateAccessForBooking(),
+        steep_slope: formData.steepSlope || formData.instructionTags.includes('hills_slopes'),
+      }
+      let { data: newBooking, error: bookingError } = await createBooking(bookingPayload as any)
+      if (bookingError && isMissingColumnError(bookingError)) {
+        // Migration 32 not run yet — book without the gate/slope fields rather
+        // than failing the customer's booking.
+        const { gate_access: _g, steep_slope: _s, ...withoutEquipmentFields } = bookingPayload
+        ;({ data: newBooking, error: bookingError } = await createBooking(withoutEquipmentFields as any))
+      }
       if (bookingError || !newBooking) {
         throw bookingError || new Error('Failed to create booking.')
       }
@@ -660,6 +690,71 @@ export default function BookPage() {
               </div>
 
               {!isCustomQuote && (
+                <div className="mb-6 p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+                  <h3 className="font-bold text-slate-900 mb-1 text-sm">Is any part of the lawn behind a fence gate?</h3>
+                  <p className="text-slate-400 text-[11px] mb-3">Helps us send a pro with a mower that fits.</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[{ id: 'none', label: 'No' }, { id: 'yes', label: 'Yes' }].map((o) => {
+                      const selected = o.id === 'none' ? formData.gateAccess === 'none' : gateYes
+                      return (
+                        <button
+                          key={o.id}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => updateForm('gateAccess', o.id === 'none' ? 'none' : (gateYes ? formData.gateAccess : 'yes'))}
+                          className={`py-2.5 border rounded-xl text-xs font-semibold transition-all ${
+                            selected ? 'border-[#22C55E] bg-green-50 text-[#16A34A] ring-2 ring-green-100' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                          }`}
+                        >
+                          {o.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  {gateYes && (
+                    <div className="mt-3">
+                      <p className="text-xs font-semibold text-slate-600 mb-2">About how wide is the narrowest gate?</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {GATE_WIDTH_OPTIONS.map((o) => (
+                          <button
+                            key={o.id}
+                            type="button"
+                            aria-pressed={formData.gateAccess === o.id}
+                            onClick={() => updateForm('gateAccess', o.id)}
+                            className={`py-2.5 border rounded-xl text-xs font-semibold transition-all ${
+                              formData.gateAccess === o.id ? 'border-[#22C55E] bg-green-50 text-[#16A34A] ring-2 ring-green-100' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                            }`}
+                          >
+                            {o.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-4 flex items-center justify-between gap-3">
+                    <span className="text-xs font-semibold text-slate-600">Steep slopes? <span className="text-slate-400 font-normal">(optional)</span></span>
+                    <div className="flex gap-2">
+                      {[{ v: false, label: 'No' }, { v: true, label: 'Yes' }].map((o) => (
+                        <button
+                          key={o.label}
+                          type="button"
+                          aria-pressed={formData.steepSlope === o.v}
+                          onClick={() => setFormData((prev) => ({ ...prev, steepSlope: o.v }))}
+                          className={`px-4 py-2 border rounded-xl text-xs font-semibold transition-all ${
+                            formData.steepSlope === o.v ? 'border-[#22C55E] bg-green-50 text-[#16A34A]' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                          }`}
+                        >
+                          {o.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {!isCustomQuote && (
                 <div className="mb-6">
                   <h3 className="font-bold text-slate-900 mb-3 text-sm">Select Service Frequency</h3>
                   <div className="grid grid-cols-1 gap-2">
@@ -747,11 +842,16 @@ export default function BookPage() {
 
               <button
                 onClick={nextStep}
-                disabled={zipDigits.length !== 5}
+                disabled={zipDigits.length !== 5 || (!isCustomQuote && !gateAnswered)}
                 className="w-full bg-[#22C55E] hover:bg-green-600 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-1 text-sm"
               >
                 Continue <ChevronRight size={16} />
               </button>
+              {!isCustomQuote && !gateAnswered && zipDigits.length === 5 && (
+                <p className="text-center text-[11px] text-slate-400 mt-2">
+                  {formData.gateAccess === 'yes' ? 'Pick a gate width (or "Not sure") to continue.' : 'Answer the gate question above to continue.'}
+                </p>
+              )}
             </div>
           )}
 
@@ -1028,6 +1128,12 @@ export default function BookPage() {
                     </span>
                   </div>
                 )}
+                <div className="flex justify-between py-2 border-b border-slate-100">
+                  <span className="font-semibold text-slate-500">Yard access</span>
+                  <span className="font-bold text-slate-800 text-right">
+                    {describeGateForCustomer(gateAccessForBooking())}{formData.steepSlope ? ' · Steep slopes' : ''}
+                  </span>
+                </div>
                 <div className="flex justify-between py-2 border-b border-slate-100">
                   <span className="font-semibold text-slate-500">Address</span>
                   <span className="font-bold text-slate-800 text-right">{formData.address}, {formData.city}</span>

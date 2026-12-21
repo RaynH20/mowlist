@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
-import { Check, X, Clock, MapPin, DollarSign, Loader2, Calendar, Navigation } from 'lucide-react'
+import { Check, X, Clock, MapPin, DollarSign, Loader2, Calendar, Navigation, AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   getMyActiveOffer,
@@ -13,6 +13,7 @@ import {
   type ActiveOffer,
 } from '../../lib/matching'
 import { yardSizeLabel, serviceTypeLabel } from '../../lib/labels'
+import { formatGateSlope } from '../../lib/equipment'
 
 const OFFER_WINDOW_SECONDS = 60
 const POLL_MS = 8000
@@ -162,6 +163,7 @@ export function ProOfferModal() {
 
   const distance = formatDistance(offer.distance_miles)
   const area = [offer.city, [offer.state, offer.zip_code].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+  const access = formatGateSlope(offer.gate_access, offer.steep_slope)
 
   return (
     <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 z-[9999] animate-fade-in">
@@ -227,6 +229,13 @@ export function ProOfferModal() {
                 </p>
               </div>
             </div>
+
+            {access && (
+              <div className="flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+                <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                <span className="text-sm font-semibold">{access}</span>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">

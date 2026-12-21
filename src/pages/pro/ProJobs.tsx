@@ -25,6 +25,7 @@ import AddonBadges from '../../components/AddonBadges'
 import { hydrateAddons, calculateProPayout } from '../../lib/addons'
 import { claimBooking, formatDistance, isMissingFunctionError, PRO_JOBS_CHANGED_EVENT } from '../../lib/matching'
 import { useProLocation } from '../../hooks/useProLocation'
+import { formatGateSlope } from '../../lib/equipment'
 import { checkGeofence } from '../../lib/geo'
 
 export default function ProJobs() {
@@ -106,6 +107,12 @@ export default function ProJobs() {
     if (claim.error) {
       setActionInProgress(null)
       showToast('error', `Couldn't claim job: ${claim.error.message}`)
+      return
+    }
+    if (claim.result === 'not_a_fit') {
+      setActionInProgress(null)
+      showToast('error', "This job needs equipment that isn't on your profile (e.g. a smaller mower for a narrow gate). Update your equipment in My Profile if that's wrong.", 7000)
+      setAvailableJobs(availableJobs.filter(j => j.id !== job.id))
       return
     }
     if (claim.result !== 'claimed') {
@@ -491,6 +498,7 @@ function AvailableJobCard({
   const payout = job.provider_payout_amount ?? calculateProPayout(job.estimated_price)
   const isRecurring = job.service_frequency && job.service_frequency !== 'one_time'
   const distanceLabel = formatDistance(job.distance_miles)
+  const accessLabel = formatGateSlope(job.gate_access, job.steep_slope)
   // Same left-border status colors as ProJobCard / CustomerJobCard.
   const statusBorder = job.booking_status === 'searching_failed' ? 'border-l-orange-400' : 'border-l-orange-500'
 
@@ -558,6 +566,11 @@ function AvailableJobCard({
           {distanceLabel && (
             <span className="bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
               <MapPin size={12} /> {distanceLabel}
+            </span>
+          )}
+          {accessLabel && (
+            <span className="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full text-xs font-semibold">
+              {accessLabel}
             </span>
           )}
         </div>

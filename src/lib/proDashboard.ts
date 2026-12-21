@@ -38,6 +38,9 @@ export interface ProBookingWithDetails {
   address_longitude: number | null
   // Job Board only: miles from the pro's last known location (null if unknown)
   distance_miles?: number | null
+  // Migration 32: fence gate width bucket + steep slopes (null on older bookings)
+  gate_access?: string | null
+  steep_slope?: boolean | null
 }
 
 /**

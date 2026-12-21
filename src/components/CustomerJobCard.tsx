@@ -66,6 +66,7 @@ export default function CustomerJobCard({
   const badgeLabel = badge.label || formatBookingStatus(booking.booking_status)
   const proName = (booking as any).provider_name || null
   const proImage = (booking as any).provider_image_url || null
+  const proEquipment: string = (booking as any).provider_equipment_line || ''
   const isPendingReview = booking.booking_status === 'pending_review'
   const isDisputed = booking.booking_status === 'disputed'
   const isCompleted = booking.booking_status === 'completed'
@@ -143,6 +144,9 @@ export default function CustomerJobCard({
           <p className="font-medium text-slate-900 text-sm truncate">
             {proName || 'Awaiting Pro'}
           </p>
+          {proName && proEquipment && (
+            <p className="text-[11px] text-slate-400 truncate">{proEquipment}</p>
+          )}
           <p className="text-xs text-slate-500 truncate flex items-center gap-1 mt-0.5">
             <Clock size={11} className="flex-shrink-0" />
             <span>{formatDate(booking.scheduled_date)}</span>

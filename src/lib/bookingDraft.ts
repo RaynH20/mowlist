@@ -22,6 +22,9 @@ export interface BookingDraft {
   state: string
   specialInstructions: string
   instructionTags: string[]
+  /** Fence gate answer: '' (not answered), 'none', 'yes' (width not picked yet), or a width id */
+  gateAccess: string
+  steepSlope: boolean
   step: number
   savedAt: number
 }
@@ -54,6 +57,8 @@ export function loadBookingDraft(): BookingDraft | null {
       state: str(d.state),
       specialInstructions: str(d.specialInstructions),
       instructionTags: isStringArray(d.instructionTags) ? d.instructionTags : [],
+      gateAccess: str(d.gateAccess),
+      steepSlope: d.steepSlope === true,
       step: typeof d.step === 'number' && d.step >= 1 ? Math.floor(d.step) : 1,
       savedAt: d.savedAt,
     }

@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth-context'
 import { supabase } from '../lib/supabase'
 import { Loader2, Clock, CheckCircle, MapPin, Calendar, Scissors, AlertCircle, ArrowRight } from 'lucide-react'
 import AddonBadges from '../components/AddonBadges'
+import { fetchProEquipment, formatEquipmentLine } from '../lib/equipment'
 import { RadarMatching, type RadarPhase } from '../components/booking/RadarMatching'
 import {
   isWaitingForPro,
@@ -72,6 +73,8 @@ export default function BookingPendingPage() {
   // Auto-match ("radar") overlay state
   const [radarPhase, setRadarPhase] = useState<RadarPhase | null>(null)
   const [cancelling, setCancelling] = useState(false)
+  // Pro's equipment summary, e.g. "Zero-turn 52in · Push mower · Trimmer"
+  const [proEquipmentLine, setProEquipmentLine] = useState('')
   const pushTriedRef = useRef(false)
 
   // Fetch the booking. Re-runs when pollTick changes (every 20s while pending).
@@ -127,6 +130,19 @@ export default function BookingPendingPage() {
     fetchBooking()
     return () => { cancelled = true }
   }, [bookingId, user, pollTick])
+
+  // Look up the assigned pro's equipment once per pro (optional decoration).
+  const assignedProId = booking?.provider_id || null
+  useEffect(() => {
+    if (!assignedProId) { setProEquipmentLine(''); return }
+    let cancelled = false
+    fetchProEquipment([assignedProId]).then((map) => {
+      if (cancelled) return
+      const e = map.get(assignedProId)
+      setProEquipmentLine(e ? formatEquipmentLine(e.equipment, e.max_deck_inches, e.has_trailer) : '')
+    })
+    return () => { cancelled = true }
+  }, [assignedProId])
 
   // Put a fresh request on the "radar" so the closest standby pro gets a
   // 60-second offer (database does the matching — migration 31). If that
@@ -319,6 +335,9 @@ export default function BookingPendingPage() {
                   ? 'We\'re matching you with a vetted local pro'
                   : `${booking.pro?.display_name || 'Your pro'} accepted the job`}
               </p>
+              {!isRequested && proEquipmentLine && (
+                <p className="text-[11px] text-slate-500 mt-0.5">🧰 {proEquipmentLine}</p>
+              )}
             </div>
           </div>
 

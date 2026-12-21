@@ -2,6 +2,7 @@ import { supabase } from './supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, Tables } from './database.generated.types'
 import type { Address, Booking } from './database.types'
+import { fetchProEquipment, formatEquipmentLine } from './equipment'
 
 type ProductionBooking = Tables<'bookings'>
 type ProductionPayment = Tables<'payments'>
@@ -15,6 +16,8 @@ export type CustomerBookingDetails = Booking & {
   address: Address | null
   provider_name: string | null
   provider_image_url: string | null
+  /** Short equipment summary for the pro, e.g. "Zero-turn 52in · Push mower" ('' if none listed) */
+  provider_equipment_line?: string
 }
 
 export type CustomerPaymentDetails = ProductionPayment & {
@@ -87,6 +90,9 @@ export async function getCustomerDashboardData(
       }
     }
 
+    // Equipment summary — separate, optional lookup (see fetchProEquipment).
+    const equipmentById = await fetchProEquipment(providerIds)
+
     const addressesById = new Map(
       (addressesResult.data || []).map((address) => [address.id, asLegacyAddress(address)]),
     )
@@ -98,6 +104,10 @@ export async function getCustomerDashboardData(
         address: addressesById.get(row.address_id) || null,
         provider_name: provider?.display_name || null,
         provider_image_url: provider?.profile_image_url || null,
+        provider_equipment_line: (() => {
+          const e = row.provider_id ? equipmentById.get(row.provider_id) : undefined
+          return e ? formatEquipmentLine(e.equipment, e.max_deck_inches, e.has_trailer) : ''
+        })(),
       }
     })
 

@@ -49,6 +49,9 @@ export interface ActiveOffer {
   state: string | null
   zip_code: string | null
   selected_addons: any[] | null
+  /** Migration 32: fence gate width bucket ('none' | 'under_36' | '36_48' | 'over_48' | 'not_sure') */
+  gate_access?: string | null
+  steep_slope?: boolean | null
 }
 
 export interface JobBoardRow {
@@ -70,6 +73,9 @@ export interface JobBoardRow {
   address_state: string | null
   address_zip: string | null
   distance_miles: number | null
+  /** Migration 32 */
+  gate_access?: string | null
+  steep_slope?: boolean | null
 }
 
 /** Customer: put a fresh booking on the radar. Returns the new status. */
@@ -128,7 +134,7 @@ export async function getJobBoard(): Promise<{ data: JobBoardRow[]; error: any }
   return { data: rows as JobBoardRow[], error: null }
 }
 
-/** Pro: one-tap atomic claim. Returns 'claimed' or 'already_claimed'. */
+/** Pro: one-tap atomic claim. Returns 'claimed', 'already_claimed', or 'not_a_fit' (migration 32: equipment can't do this job). */
 export async function claimBooking(bookingId: string): Promise<{ result: string | null; error: any }> {
   const { data, error } = await supabase.rpc('claim_booking', { p_booking_id: bookingId })
   return { result: (data as string) ?? null, error }
