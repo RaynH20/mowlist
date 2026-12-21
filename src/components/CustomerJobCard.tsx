@@ -37,6 +37,9 @@ const STATUS_BADGE: Record<string, { bg: string; text: string; label?: string }>
   cancelled:           { bg: 'bg-slate-100', text: 'text-slate-500' },
   disputed:            { bg: 'bg-red-100', text: 'text-red-700' },
   refunded:            { bg: 'bg-slate-200', text: 'text-slate-700' },
+  pushed_to_radar:     { bg: 'bg-amber-100', text: 'text-amber-800', label: 'Finding your pro' },
+  matching_pending:    { bg: 'bg-amber-100', text: 'text-amber-800', label: 'Finding your pro' },
+  searching_failed:    { bg: 'bg-orange-100', text: 'text-orange-700', label: 'Posted to local pros' },
 }
 
 /**
@@ -99,6 +102,12 @@ export default function CustomerJobCard({
     cancelled:        'border-l-slate-300',
     disputed:         'border-l-red-500',
     refunded:         'border-l-slate-400',
+    // Auto-match statuses — still "waiting for a pro", so warm orange/amber
+    // like 'requested': amber while a live offer is out, lighter orange once
+    // it's been posted to the Job Board.
+    pushed_to_radar:  'border-l-amber-500',
+    matching_pending: 'border-l-amber-500',
+    searching_failed: 'border-l-orange-400',
   }
   const statusBorder = STATUS_BORDER[booking.booking_status] || 'border-l-slate-300'
 

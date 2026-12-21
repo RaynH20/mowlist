@@ -56,6 +56,9 @@ export const BOOKING_STATUS_LABELS: Record<string, string> = {
   cancelled: 'Cancelled',
   disputed: 'Disputed',
   refunded: 'Refunded',
+  pushed_to_radar: 'Finding a pro',
+  matching_pending: 'Finding a pro',
+  searching_failed: 'Posted to local pros',
 }
 
 export function formatBookingStatus(value: string | null | undefined): string {

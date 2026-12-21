@@ -3,6 +3,8 @@ import { Briefcase, Calendar, DollarSign, MapPin, User, LogOut, Home, Menu, X, S
 import { useState, useEffect } from 'react'
 import { useAuth } from '../lib/auth-context'
 import { supabase } from '../lib/supabase'
+import { ProOfferModal } from '../components/pro/ProOfferModal'
+import { Toaster } from 'sonner'
 
 export default function ProLayout() {
   const location = useLocation()
@@ -155,6 +157,11 @@ export default function ProLayout() {
       <main className="md:ml-64 pb-20 md:pb-0">
         <Outlet />
       </main>
+
+      {/* Live 60-second job offers for pros on standby — shows on any pro page */}
+      <ProOfferModal />
+      {/* Pop-up notices used by the standby toggle + job offers */}
+      <Toaster position="top-center" richColors />
 
       {/* Mobile Bottom Navigation - quick access to main pages */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-50">

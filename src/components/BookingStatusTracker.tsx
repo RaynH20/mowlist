@@ -29,6 +29,8 @@ function getStatusIndex(status: BookingStatus): number {
   if (status === 'cancelled') return -1
   if (status === 'disputed') return -1
   if (status === 'refunded') return -1
+  // Auto-match statuses are all still the "Requested" step
+  if (status === 'pushed_to_radar' || status === 'matching_pending' || status === 'searching_failed') return 0
   if (status === 'provider_assigned') return 1 // treat same as "booked"
   if (status === 'in_progress') return 4
   if (status === 'pending_review') return 5

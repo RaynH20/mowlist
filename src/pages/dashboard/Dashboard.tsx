@@ -35,6 +35,9 @@ const STATUS_LABELS: Record<string, string> = {
   cancelled: 'Cancelled',
   disputed: 'Disputed',
   refunded: 'Refunded',
+  pushed_to_radar: 'Finding a Pro',
+  matching_pending: 'Finding a Pro',
+  searching_failed: 'Posted to Pros',
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -48,6 +51,9 @@ const STATUS_COLORS: Record<string, string> = {
   cancelled: 'bg-red-100 text-red-700',
   disputed: 'bg-orange-100 text-orange-700',
   refunded: 'bg-slate-100 text-slate-700',
+  pushed_to_radar: 'bg-amber-100 text-amber-800',
+  matching_pending: 'bg-amber-100 text-amber-800',
+  searching_failed: 'bg-orange-100 text-orange-700',
 }
 
 function formatDate(iso: string | null): string {

@@ -74,7 +74,7 @@ export function StandbyToggle() {
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
-        const { latitude, longitude, accuracy } = position.coords;
+        const { latitude, longitude } = position.coords;
 
         try {
           if (!user?.id) return;
@@ -92,19 +92,9 @@ export function StandbyToggle() {
 
           if (profileError) throw profileError;
 
-          // B. Write to pro_location_pings table for real-time tracking history
-          const { error: pingError } = await supabase
-            .from("pro_location_pings")
-            .insert({
-              provider_id: user.id,
-              lat: latitude,
-              lng: longitude,
-              accuracy_meters: accuracy || 10,
-              recorded_at: new Date().toISOString(),
-            });
-
-          if (pingError) throw pingError;
-
+          // (Live-tracking pings for an active job are written separately by
+          // useProLocation. pro_location_pings.provider_id is the provider
+          // profile id, not the auth user id, so we don't write it here.)
           console.log(`[Location Heartbeat] Lat: ${latitude}, Lng: ${longitude}`);
         } catch (dbError: any) {
           console.error("Error writing location coordinates to Supabase:", dbError);
@@ -218,7 +208,7 @@ export function StandbyToggle() {
       {trackingActive && (
         <span className="text-[10px] text-slate-500 font-medium px-2 flex items-center gap-1">
           <Navigation className="h-3 w-3 animate-bounce text-emerald-600" />
-          Broadcasting live location to Wilkes-Barre dispatch...
+          Sharing your location so nearby customers' jobs can find you
         </span>
       )}
     </div>

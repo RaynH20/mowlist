@@ -22,7 +22,8 @@ import PerServicePhotoUploader from '../../components/PerServicePhotoUploader'
 import ProJobCard from '../../components/ProJobCard'
 import ProStatusStepper from '../../components/ProStatusStepper'
 import AddonBadges from '../../components/AddonBadges'
-import { hydrateAddons } from '../../lib/addons'
+import { hydrateAddons, calculateProPayout } from '../../lib/addons'
+import { claimBooking, formatDistance, isMissingFunctionError, PRO_JOBS_CHANGED_EVENT } from '../../lib/matching'
 import { useProLocation } from '../../hooks/useProLocation'
 import { checkGeofence } from '../../lib/geo'
 
@@ -44,6 +45,13 @@ export default function ProJobs() {
 
   useEffect(() => {
     if (user) fetchJobs()
+  }, [user])
+
+  // Refresh when a standby offer is accepted from the pop-up (ProOfferModal).
+  useEffect(() => {
+    const onChanged = () => { if (user) fetchJobs() }
+    window.addEventListener(PRO_JOBS_CHANGED_EVENT, onChanged)
+    return () => window.removeEventListener(PRO_JOBS_CHANGED_EVENT, onChanged)
   }, [user])
 
   const fetchJobs = async () => {
@@ -80,15 +88,36 @@ export default function ProJobs() {
   const handleAccept = async (job: ProBookingWithDetails) => {
     if (!user) return
     setActionInProgress(job.id)
-    const { data, error } = await acceptJob(user.id, job.id)
-    setActionInProgress(null)
-    if (error) {
-      showToast('error', `Couldn't accept job: ${error.message}`)
+    // One-tap claim: atomic on the server, so two pros can't both get it.
+    const claim = await claimBooking(job.id)
+    if (claim.error && isMissingFunctionError(claim.error)) {
+      // Migration 31 not applied yet — use the old accept path.
+      const { error } = await acceptJob(user.id, job.id)
+      setActionInProgress(null)
+      if (error) {
+        showToast('error', `Couldn't accept job: ${error.message}`)
+        return
+      }
+      showToast('success', `Accepted ${job.customer_name || 'job'}!`)
+      setAvailableJobs(availableJobs.filter(j => j.id !== job.id))
+      setAssignedJobs([...assignedJobs, { ...job, booking_status: 'provider_assigned' }])
       return
     }
-    showToast('success', `Accepted ${job.customer_name || 'job'}!`)
-    setAvailableJobs(availableJobs.filter(j => j.id !== job.id))
-    setAssignedJobs([...assignedJobs, { ...job, booking_status: 'provider_assigned' }])
+    if (claim.error) {
+      setActionInProgress(null)
+      showToast('error', `Couldn't claim job: ${claim.error.message}`)
+      return
+    }
+    if (claim.result !== 'claimed') {
+      setActionInProgress(null)
+      showToast('error', 'Another pro just claimed this job.')
+      setAvailableJobs(availableJobs.filter(j => j.id !== job.id))
+      return
+    }
+    showToast('success', 'Job claimed! It\'s in My Upcoming Jobs.')
+    // Re-fetch so the claimed job shows the full address + customer details.
+    await fetchJobs()
+    setActionInProgress(null)
   }
 
   const handleDecline = async (job: ProBookingWithDetails) => {
@@ -387,7 +416,7 @@ const openJobs = availableJobs;
       {/* Available Jobs — main thing the pro should see, at the top */}
       <div className="mb-8">
         <h2 className="text-lg font-semibold text-slate-900 mb-4">
-          Available Jobs {!isAvailable && <span className="text-sm font-normal text-slate-500">(paused)</span>}
+          Job Board {!isAvailable && <span className="text-sm font-normal text-slate-500">(paused)</span>}
         </h2>
         {openJobs.length === 0 ? (
           <div className="text-center py-12 bg-white rounded-xl border border-slate-100">
@@ -459,11 +488,14 @@ function AvailableJobCard({
   formatDate: (d: string | null) => string
   formatAddress: (j: ProBookingWithDetails) => string
 }) {
-  const payout = job.provider_payout_amount ?? (job.estimated_price * 0.8)
+  const payout = job.provider_payout_amount ?? calculateProPayout(job.estimated_price)
   const isRecurring = job.service_frequency && job.service_frequency !== 'one_time'
+  const distanceLabel = formatDistance(job.distance_miles)
+  // Same left-border status colors as ProJobCard / CustomerJobCard.
+  const statusBorder = job.booking_status === 'searching_failed' ? 'border-l-orange-400' : 'border-l-orange-500'
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <div className={`bg-white rounded-2xl shadow-sm border border-slate-100 border-l-4 ${statusBorder} overflow-hidden`}>
       {/* Card Header - Payout Emphasized */}
       <div className="bg-gradient-to-r from-green-500 to-emerald-600 p-4">
         <div className="flex items-center justify-between">
@@ -497,7 +529,7 @@ function AvailableJobCard({
               </div>
             )}
             <div>
-              <h3 className="text-lg font-semibold text-slate-900">{job.customer_name || 'Customer'}</h3>
+              <h3 className="text-lg font-semibold text-slate-900">{job.customer_name || 'New lawn job'}</h3>
               <div className="flex items-center gap-1 text-slate-500 text-sm mt-1">
                 <MapPin size={14} />
                 {formatAddress(job)}
@@ -523,6 +555,11 @@ function AvailableJobCard({
           <span className="bg-green-50 text-green-700 px-3 py-1 rounded-full text-xs font-medium">
             {formatDate(job.scheduled_date)} · {job.scheduled_time_window || 'Time TBD'}
           </span>
+          {distanceLabel && (
+            <span className="bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
+              <MapPin size={12} /> {distanceLabel}
+            </span>
+          )}
         </div>
 
         {/* Add-ons the customer selected (lawn mowing only) */}
@@ -581,7 +618,7 @@ function AvailableJobCard({
             className="flex-1 bg-[#22C55E] text-white py-3 rounded-xl font-semibold hover:bg-[#16A34A] transition-colors flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
           >
             {actionInProgress ? <Loader2 size={18} className="animate-spin" /> : <Check size={18} />}
-            Accept
+            Claim
           </button>
           <button
             onClick={onDecline}
