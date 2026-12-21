@@ -24,60 +24,53 @@ export interface Addon {
   description: string
 }
 
+// Bookable add-ons (launch list, Dec 2026). Driveway/walkway blow-off is
+// INCLUDED in every mow, so it is not an add-on. Weed control and
+// fertilization were removed: applying pesticides for hire in PA needs a
+// state license most mowing pros don't have.
 export const ADDON_CATALOG: Addon[] = [
   {
     id: 'edging',
     name: 'Edging',
-    price: 15,
+    price: 10,
     icon: '✂️',
     description: 'Crisp edge trimming along walks, driveways, and beds',
   },
   {
-    id: 'leaf_blowing',
-    name: 'Leaf Blowing',
-    price: 20,
-    icon: '🍂',
-    description: 'Blow off driveways, walkways, and patio after mowing',
+    id: 'bagging',
+    name: 'Bag Clippings',
+    price: 10,
+    icon: '🛍️',
+    description: 'Clippings bagged and hauled off instead of left on the lawn',
   },
   {
     id: 'hedge_trimming',
     name: 'Hedge Trimming',
-    price: 45,
+    price: 40,
     icon: '🌳',
-    description: 'Shape and trim hedges, shrubs, and small bushes',
+    description: 'Shape and trim small to medium hedges and shrubs',
   },
   {
-    id: 'fertilization',
-    name: 'Fertilization',
-    price: 55,
-    icon: '🌾',
-    description: 'Seasonal fertilizer application for greener, thicker grass',
-  },
-  {
-    id: 'weed_control',
-    name: 'Weed Control',
-    price: 35,
-    icon: '🌿',
-    description: 'Spot treatment of broadleaf weeds in lawn and beds',
-  },
-  {
-    id: 'aeration',
-    name: 'Lawn Aeration',
-    price: 65,
-    icon: '💨',
-    description: 'Core aeration to relieve soil compaction and boost root growth',
-  },
-  {
-    id: 'mulching',
-    name: 'Mulching',
-    price: 75,
-    icon: '🪴',
-    description: 'Refresh mulch in beds and around trees (up to 3 cubic yards)',
+    id: 'leaf_cleanup',
+    name: 'Leaf Cleanup',
+    price: 50,
+    icon: '🍂',
+    description: 'Light fall leaf cleanup of lawn and beds (heavy cleanups may need a quote)',
   },
 ]
 
+// Retired add-ons. Not bookable anymore, but kept so older bookings that
+// include them still display correctly.
+const LEGACY_ADDONS: Addon[] = [
+  { id: 'leaf_blowing', name: 'Leaf Blowing', price: 20, icon: '🍂', description: 'Blow off driveways, walkways, and patio after mowing' },
+  { id: 'fertilization', name: 'Fertilization', price: 55, icon: '🌾', description: 'Seasonal fertilizer application' },
+  { id: 'weed_control', name: 'Weed Control', price: 35, icon: '🌿', description: 'Spot treatment of broadleaf weeds' },
+  { id: 'aeration', name: 'Lawn Aeration', price: 65, icon: '💨', description: 'Core aeration' },
+  { id: 'mulching', name: 'Mulching', price: 75, icon: '🪴', description: 'Refresh mulch in beds' },
+]
+
 // Quick lookup by id
-export const ADDON_BY_ID: Record<string, Addon> = ADDON_CATALOG.reduce(
+export const ADDON_BY_ID: Record<string, Addon> = [...ADDON_CATALOG, ...LEGACY_ADDONS].reduce(
   (acc, a) => ({ ...acc, [a.id]: a }),
   {}
 )
@@ -98,12 +91,18 @@ export function calculateAddonTotal(selectedAddons: any[] | null | undefined): n
   return selectedAddons.reduce((sum, a) => sum + (Number(a?.price) || 0), 0)
 }
 
-// Format selected addons for display: hydrate stored addons with current catalog
-// (in case an addon's price changes after the booking was created).
+// Format selected addons for display: fill in name/icon from the catalog,
+// but keep the price stored on the booking (what the customer was charged),
+// so later price changes never rewrite old bookings.
 export function hydrateAddons(stored: any[] | null | undefined): Addon[] {
   if (!Array.isArray(stored)) return []
   return stored
-    .map((a) => ADDON_BY_ID[a?.id])
+    .map((a) => {
+      const base = ADDON_BY_ID[a?.id]
+      if (!base) return null
+      const storedPrice = Number(a?.price)
+      return { ...base, price: Number.isFinite(storedPrice) && storedPrice > 0 ? storedPrice : base.price }
+    })
     .filter(Boolean) as Addon[]
 }
 

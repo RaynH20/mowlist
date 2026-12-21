@@ -1,15 +1,16 @@
 import { Link } from 'react-router-dom'
 import { CheckCircle, Plus } from 'lucide-react'
+import { BASE_PRICES, YARD_SIZES, getStartingPrice } from '../lib/pricing'
+import { ADDON_CATALOG } from '../lib/addons'
 
 export default function PricingPage() {
-  // Plans are LAWN MOWING ONLY. Edge trimming, driveway blow-off, hedge
-  // trimming, and leaf removal are listed as add-ons below — not bundled
-  // into the base price.
+  // Plans are LAWN MOWING ONLY (driveway/walkway blow-off included).
+  // Edging, bagging, hedges and leaf cleanup are add-ons below.
   const plans = [
     {
       name: 'One-Time',
       description: 'Perfect for occasional service or a quick cleanup',
-      price: 'from $45',
+      price: `from $${getStartingPrice('one-time')}`,
       priceUnit: '/visit',
       features: [
         'Professional lawn mowing',
@@ -23,7 +24,7 @@ export default function PricingPage() {
     {
       name: 'Weekly',
       description: 'Best for consistent lawn care',
-      price: 'from $31',
+      price: `from $${getStartingPrice('weekly')}`,
       priceUnit: '/week',
       features: [
         'Professional lawn mowing every week',
@@ -37,9 +38,9 @@ export default function PricingPage() {
       highlighted: true,
     },
     {
-      name: 'Bi-Weekly',
+      name: 'Every 2 Weeks',
       description: 'Great for growing seasons',
-      price: 'from $33',
+      price: `from $${getStartingPrice('biweekly')}`,
       priceUnit: '/visit',
       features: [
         'Professional lawn mowing every two weeks',
@@ -51,38 +52,21 @@ export default function PricingPage() {
       cta: 'Get Started',
       highlighted: false,
     },
-    {
-      name: 'Monthly',
-      description: 'Lowest maintenance, for slow-growing lawns',
-      price: 'from $28',
-      priceUnit: '/visit',
-      features: [
-        'Professional lawn mowing once a month',
-        'Same pro when available',
-        'Skip anytime',
-        'Easy rescheduling',
-        'Priority support',
-      ],
-      cta: 'Get Started',
-      highlighted: false,
-    },
   ]
 
   // Base prices are LAWN MOWING ONLY. Add-on prices are added on top.
-  const yardSizes = [
-    { size: 'Small', sqft: '< 5,000', weekly: '$31', biweekly: '$33', monthly: '$28', oneTime: '$45' },
-    { size: 'Medium', sqft: '5,000 - 10,000', weekly: '$41', biweekly: '$43', monthly: '$38', oneTime: '$55' },
-    { size: 'Large', sqft: '10,000+', weekly: '$61', biweekly: '$62', monthly: '$56', oneTime: '$85' },
-  ]
+  // Numbers come from src/lib/pricing.ts (shared with the /book instant quote).
+  const yardSizes = YARD_SIZES.map((y) => ({
+    size: y.label,
+    sqft: y.sqft,
+    weekly: `$${BASE_PRICES[y.id].weekly}`,
+    biweekly: `$${BASE_PRICES[y.id].biweekly}`,
+    oneTime: `$${BASE_PRICES[y.id]['one-time']}`,
+  }))
 
   // Optional services — added to any plan for an extra fee.
-  const addOns = [
-    { name: 'Edge trimming', price: '+$8', desc: 'Clean, crisp edges along walkways, driveways, and beds.' },
-    { name: 'Driveway & sidewalk blow-off', price: '+$5', desc: 'Hard surfaces cleared of clippings after every mow.' },
-    { name: 'Hedge trimming', price: 'from +$25', desc: 'Shape and clean up small to medium hedges.' },
-    { name: 'Leaf removal', price: 'from +$35', desc: 'Seasonal cleanup of fallen leaves from lawn and beds.' },
-    { name: 'Fertilization', price: 'from +$45', desc: 'Seasonal feed for greener, thicker grass. (Coming soon)' },
-  ]
+  // Comes from src/lib/addons.ts so it always matches what /book charges.
+  const addOns = ADDON_CATALOG.map((a) => ({ name: a.name, price: `+$${a.price}`, desc: a.description }))
 
   return (
     <div className="pt-24 pb-16 bg-white">
@@ -98,7 +82,7 @@ export default function PricingPage() {
 
         {/* Pricing Plans — 4 across on desktop */}
         <div className="py-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
             {plans.map((plan, index) => (
               <div
                 key={index}
@@ -157,8 +141,7 @@ export default function PricingPage() {
                   <tr>
                     <th className="text-left p-4 font-semibold text-slate-900">Yard Size</th>
                     <th className="text-left p-4 font-semibold text-slate-900">Weekly</th>
-                    <th className="text-left p-4 font-semibold text-slate-900">Bi-Weekly</th>
-                    <th className="text-left p-4 font-semibold text-slate-900">Monthly</th>
+                    <th className="text-left p-4 font-semibold text-slate-900">Every 2 Weeks</th>
                     <th className="text-left p-4 font-semibold text-slate-900">One-Time</th>
                   </tr>
                 </thead>
@@ -171,7 +154,6 @@ export default function PricingPage() {
                       </td>
                       <td className="p-4 text-[#22C55E] font-semibold">{yard.weekly}</td>
                       <td className="p-4 text-[#22C55E] font-semibold">{yard.biweekly}</td>
-                      <td className="p-4 text-[#22C55E] font-semibold">{yard.monthly}</td>
                       <td className="p-4 text-[#22C55E] font-semibold">{yard.oneTime}</td>
                     </tr>
                   ))}
@@ -190,7 +172,7 @@ export default function PricingPage() {
               You can mix and match per visit.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-6xl mx-auto">
             {addOns.map((addon, index) => (
               <div
                 key={index}
@@ -216,7 +198,7 @@ export default function PricingPage() {
             <div className="space-y-4">
               <div className="bg-slate-50 rounded-xl p-6">
                 <h3 className="font-semibold text-slate-900 mb-2">What's included in the base price?</h3>
-                <p className="text-slate-600">Professional lawn mowing and basic grass-clipping blow-off of hard surfaces. Edge trimming, hedge work, leaf removal, and other extras are listed above as add-ons.</p>
+                <p className="text-slate-600">Professional lawn mowing, plus clippings blown off your driveway and walkways — every visit, no extra charge. Edging, bagging, hedge trimming, and leaf cleanup are optional add-ons listed above.</p>
               </div>
               <div className="bg-slate-50 rounded-xl p-6">
                 <h3 className="font-semibold text-slate-900 mb-2">Do I need to be home?</h3>
@@ -228,7 +210,7 @@ export default function PricingPage() {
               </div>
               <div className="bg-slate-50 rounded-xl p-6">
                 <h3 className="font-semibold text-slate-900 mb-2">What about really big or weird yards?</h3>
-                <p className="text-slate-600">Properties over 12,000 sq ft or with unusual features typically run $80-$150+ per visit. Use our custom quote form and we'll get back to you with a fair price.</p>
+                <p className="text-slate-600">Lawns well over 10,000 sq ft, acreage, or commercial properties need a custom price. Contact us and we'll get back to you with a fair quote.</p>
               </div>
             </div>
           </div>

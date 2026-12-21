@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Mail, Lock, Eye, EyeOff, Shield, Scissors, AlertCircle, X, ArrowRight } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
+import { getRedirectFromState } from '../lib/authRedirect'
 
 // sessionStorage key for the error so it survives component remounts.
 // (The Sign In button is being clicked 3+ times in rapid succession, which
@@ -36,6 +37,9 @@ export default function CustomerLoginPage() {
   const [loading, setLoading] = useState(false)
   const submittingRef = useRef(false)
   const navigate = useNavigate()
+  const location = useLocation()
+  // Where to send the customer after login (e.g. back to /book with their quote).
+  const redirectTo = getRedirectFromState(location.state)
   const { signIn } = useAuth()
 
   // Scroll to top when error first appears
@@ -79,7 +83,7 @@ export default function CustomerLoginPage() {
       // Successful login - clear any error
       writeError(null)
       sessionStorage.removeItem(DISMISSED_KEY)
-      navigate('/dashboard')
+      navigate(redirectTo || '/dashboard', { replace: !!redirectTo })
     }
 
     setLoading(false)
@@ -211,7 +215,7 @@ export default function CustomerLoginPage() {
           <div className="mt-6 pt-6 border-t border-slate-100">
             <p className="text-center text-slate-600">
               Don't have an account?{' '}
-              <Link to="/signup/customer" className="text-[#22C55E] font-semibold hover:underline">
+              <Link to="/signup/customer" state={redirectTo ? { from: redirectTo } : undefined} className="text-[#22C55E] font-semibold hover:underline">
                 Create one
               </Link>
             </p>

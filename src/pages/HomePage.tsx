@@ -13,8 +13,10 @@ export default function HomePage() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
-    if (zipCode.trim()) {
-      navigate(`/book?zip=${zipCode}`)
+    // Keep only digits so the ZIP lands cleanly in /book's prefilled field.
+    const zip = zipCode.replace(/\D/g, '').slice(0, 5)
+    if (zip) {
+      navigate(`/book?zip=${encodeURIComponent(zip)}`)
     } else {
       navigate('/book')
     }
@@ -23,7 +25,7 @@ export default function HomePage() {
   const faqs = [
     {
       q: 'How much does it cost?',
-      a: 'Pricing depends on your lawn size and frequency. Lawn mowing only starts at $35 for a one-time visit of a small yard, or $31/week for weekly service. Add edge trimming (+$8), driveway blow-off (+$5), or hedge trimming (+$25) at checkout. You see the full price upfront — no surprise fees.',
+      a: 'Pricing depends on your lawn size and frequency. Weekly mowing for a small yard is $35 a visit, every-2-weeks is $42, and a one-time mow is $55. Driveway blow-off is always included. Add edging (+$10), bagging (+$10), or hedge trimming (+$40) at checkout. You see the full price upfront — no surprise fees.',
     },
     {
       q: 'How do I know the pros are trustworthy?',
@@ -278,7 +280,7 @@ export default function HomePage() {
               <ul className="space-y-3">
                 {[
                   'Fresh mow with sharp blades (no torn tips)',
-                  'Edges trimmed along walkways and beds',
+                  'Even, striped cut across the whole lawn',
                   'Hard surfaces blown clean',
                   'Grass clippings removed from beds and curbs',
                 ].map((item, i) => (
@@ -413,9 +415,9 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-10">
             {[
-              { name: 'One-time', price: '$45', unit: 'visit', desc: 'Perfect for a quick cleanup', highlight: false },
-              { name: 'Weekly', price: '$31', unit: '/week', desc: 'Most popular — save every visit', highlight: true },
-              { name: 'Monthly', price: '$28', unit: '/visit', desc: 'For slow-growing lawns', highlight: false },
+              { name: 'One-time', price: '$55', unit: '/visit', desc: 'Perfect for a quick cleanup', highlight: false },
+              { name: 'Weekly', price: '$35', unit: '/visit', desc: 'Most popular — save every visit', highlight: true },
+              { name: 'Every 2 weeks', price: '$42', unit: '/visit', desc: 'For slower-growing lawns', highlight: false },
             ].map((plan, i) => (
               <div
                 key={i}

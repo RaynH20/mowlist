@@ -47,7 +47,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/book" className="text-blue-200 hover:text-[#22C55E] transition-colors">
-                  Bi-Weekly Service
+                  Every-2-Weeks Service
                 </Link>
               </li>
               <li>
