@@ -459,7 +459,8 @@ function AvailableJobCard({
   formatDate: (d: string | null) => string
   formatAddress: (j: ProBookingWithDetails) => string
 }) {
-  const payout = job.provider_payout_amount ?? (job.estimated_price * 0.8)
+  // 85% of the price — matches PRO_PAYOUT_RATE / capture-payment (15% fee).
+  const payout = job.provider_payout_amount ?? Math.round(job.estimated_price * 85) / 100
   const isRecurring = job.service_frequency && job.service_frequency !== 'one_time'
 
   return (

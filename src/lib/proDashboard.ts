@@ -54,6 +54,8 @@ export async function getAvailableJobsWithDetails(): Promise<{
       .select('*')
       .is('provider_id', null)
       .eq('booking_status', 'requested')
+      // Hide jobs whose date already passed — nobody can do those.
+      .or(`scheduled_date.is.null,scheduled_date.gte.${new Date().toLocaleDateString('en-CA')}`)
       .order('scheduled_date', { ascending: true })
 
     if (bookingsErr) throw bookingsErr
