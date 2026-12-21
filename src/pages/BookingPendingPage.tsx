@@ -173,7 +173,10 @@ export default function BookingPendingPage() {
   }
 
   const isRequested = booking.booking_status === 'requested'
-  const isProAccepted = booking.booking_status === 'provider_assigned'
+  const alreadyPaid = ['authorized', 'captured'].includes(booking.payment_status)
+  // A job re-sent to a new pro after a no-show is already paid for (card
+  // hold still in place) — don't ask the customer to pay twice.
+  const isProAccepted = booking.booking_status === 'provider_assigned' && !alreadyPaid
 
   return (
     <div className="pt-24 pb-16 bg-slate-50 min-h-screen">

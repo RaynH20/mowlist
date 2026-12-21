@@ -119,3 +119,17 @@ export function calculateProPayout(totalPrice: number): number {
 export function calculatePlatformFee(totalPrice: number): number {
   return Math.round(totalPrice * PLATFORM_FEE_RATE * 100) / 100
 }
+
+// ============================================
+// Overgrown-lawn surcharge
+// ============================================
+// If grass is over OVERGROWN_HEIGHT_INCHES when the pro arrives, the mow costs
+// 50% more (mowing only — add-ons aren't affected). The customer agrees to
+// this at booking, the card hold covers it, and the pro must take a before
+// photo to apply it. The customer can dispute it like any other job.
+export const OVERGROWN_HEIGHT_INCHES = 9
+export const OVERGROWN_SURCHARGE_RATE = 0.5
+
+export function calculateOvergrownCap(mowingBase: number): number {
+  return Math.round(mowingBase * OVERGROWN_SURCHARGE_RATE * 100) / 100
+}

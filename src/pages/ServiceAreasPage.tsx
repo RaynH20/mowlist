@@ -5,7 +5,7 @@ import {
   Mail, Bell, Users, Briefcase, TrendingUp, Megaphone, Download, Share2
 } from 'lucide-react'
 import {
-  ALL_STATES, ACTIVE_CITIES, UPCOMING_METROS, lookupZip,
+  ALL_STATES, ACTIVE_CITIES, UPCOMING_METROS, lookupZip, citySlug,
   type ServiceStatus,
 } from '../lib/serviceAreas'
 
@@ -306,9 +306,10 @@ export default function ServiceAreasPage() {
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               {ACTIVE_CITIES.filter(c => c.status === 'launching').map((c, i) => (
-                <div
+                <Link
                   key={i}
-                  className="bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200 rounded-xl p-4 hover:shadow-md transition-shadow"
+                  to={`/lawn-mowing/${citySlug(c)}`}
+                  className="block bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200 rounded-xl p-4 hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-center gap-1.5 mb-1">
                     <Rocket size={14} className="text-amber-600" />
@@ -316,7 +317,7 @@ export default function ServiceAreasPage() {
                   </div>
                   <div className="font-bold text-slate-900">{c.city}</div>
                   <div className="text-xs text-slate-500">{c.stateCode}</div>
-                </div>
+                </Link>
               ))}
             </div>
           </div>

@@ -23,51 +23,37 @@ export default function CancellationPage() {
             </p>
           </section>
 
-          {/* Cancellation Windows */}
+          {/* Cancellation Windows — must match cancel-booking edge function */}
           <section>
-            <h2 className="text-xl font-bold text-slate-900 mb-4">Cancellation Windows</h2>
+            <h2 className="text-xl font-bold text-slate-900 mb-4">When You Can Cancel</h2>
             <div className="space-y-4">
-              {/* More than 24 hours */}
               <div className="flex items-start gap-4 p-4 bg-green-50 rounded-xl border border-green-100">
                 <CheckCircle className="text-green-600 mt-1 flex-shrink-0" size={24} />
                 <div>
-                  <h3 className="font-semibold text-green-900">More than 24 hours before service</h3>
-                  <p className="text-green-700 mt-1">Full refund - No cancellation fee</p>
-                  <p className="text-sm text-green-600 mt-2">Cancel anytime and receive a full refund to your original payment method.</p>
+                  <h3 className="font-semibold text-green-900">Before your pro is on the way</h3>
+                  <p className="text-green-700 mt-1">Free, one tap</p>
+                  <p className="text-sm text-green-600 mt-2">Cancel from the job in My Services. Your card is only held, never charged, so the hold is released right away.</p>
                 </div>
               </div>
-
-              {/* Less than 24 hours */}
               <div className="flex items-start gap-4 p-4 bg-amber-50 rounded-xl border border-amber-100">
                 <AlertCircle className="text-amber-600 mt-1 flex-shrink-0" size={24} />
                 <div>
-                  <h3 className="font-semibold text-amber-900">Less than 24 hours before service</h3>
-                  <p className="text-amber-700 mt-1">50% cancellation fee</p>
-                  <p className="text-sm text-amber-600 mt-2">A 50% fee applies because the provider has reserved this time slot.</p>
-                </div>
-              </div>
-
-              {/* Same day */}
-              <div className="flex items-start gap-4 p-4 bg-red-50 rounded-xl border border-red-100">
-                <Clock className="text-red-600 mt-1 flex-shrink-0" size={24} />
-                <div>
-                  <h3 className="font-semibold text-red-900">Same day cancellation or no-show</h3>
-                  <p className="text-red-700 mt-1">No refund - Full charge</p>
-                  <p className="text-sm text-red-600 mt-2">The provider has allocated time and resources. No refund is available.</p>
+                  <h3 className="font-semibold text-amber-900">After your pro is on the way</h3>
+                  <p className="text-amber-700 mt-1">Contact us</p>
+                  <p className="text-sm text-amber-600 mt-2">Your pro has already started driving to you, so cancellation isn't available in the app. Tap "Get help" on the job and we'll work it out with you and your pro.</p>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* Provider No-Show */}
+          {/* Provider No-Show — must match recover_no_show_bookings() */}
           <section>
-            <h2 className="text-xl font-bold text-slate-900 mb-4">Provider No-Show</h2>
+            <h2 className="text-xl font-bold text-slate-900 mb-4">If Your Pro Doesn't Show Up</h2>
             <div className="flex items-start gap-4 p-4 bg-blue-50 rounded-xl border border-blue-100">
-              <AlertCircle className="text-blue-600 mt-1 flex-shrink-0" size={24} />
+              <Clock className="text-blue-600 mt-1 flex-shrink-0" size={24} />
               <div>
-                <h3 className="font-semibold text-blue-900">If Your Provider Doesn't Show Up</h3>
-                <p className="text-blue-700 mt-1">Full refund + $20 credit</p>
-                <p className="text-sm text-blue-600 mt-2">If a provider doesn't show up within 30 minutes of the scheduled window, you'll receive a full refund plus a $20 credit toward your next booking.</p>
+                <h3 className="font-semibold text-blue-900">We find you another pro</h3>
+                <p className="text-sm text-blue-600 mt-2">If your pro misses the scheduled date, we automatically send your job to other local pros for the earliest opening. You're never charged for a visit that didn't happen, and you can still cancel free.</p>
               </div>
             </div>
           </section>

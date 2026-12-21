@@ -56,6 +56,8 @@ export default function ReviewAndApproveSection({
   }, [])
 
   const autoCaptureAt = escrow?.auto_capture_at ? new Date(escrow.auto_capture_at).getTime() : null
+  const surcharge = Number((booking as any).surcharge_amount || 0)
+  const chargeTotal = Number(booking.estimated_price || 0) + surcharge
   const msRemaining = autoCaptureAt ? autoCaptureAt - now : 0
   const hoursRemaining = Math.max(0, msRemaining / 3_600_000)
   const minutesRemaining = Math.max(0, Math.floor((msRemaining % 3_600_000) / 60_000))
@@ -134,6 +136,12 @@ export default function ReviewAndApproveSection({
               <p className="text-sm text-amber-800 mt-0.5">
                 {proName} marked the job as done. Your payment is held in escrow — review the photos, then approve or dispute.
               </p>
+              {surcharge > 0 && (
+                <p className="text-sm text-amber-900 mt-2 font-medium">
+                  {proName} added the overgrown-lawn surcharge (+${surcharge.toFixed(2)}). Check the before photo. If the
+                  grass wasn't over 9 inches, dispute it and you won't be charged for it.
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -240,7 +248,7 @@ export default function ReviewAndApproveSection({
               <h3 className="text-lg font-semibold text-slate-900">Approve and release payment?</h3>
             </div>
             <p className="text-sm text-slate-600 mb-1">
-              This will release the <strong>${escrow?.amount ?? booking.estimated_price}</strong> held in escrow
+              This will release <strong>${chargeTotal.toFixed(2)}</strong>{surcharge > 0 && <> (includes the ${surcharge.toFixed(2)} overgrown surcharge)</>}
               to <strong>{proName}</strong>.
             </p>
             <p className="text-sm text-slate-500 mb-5">

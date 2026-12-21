@@ -98,7 +98,7 @@ function CheckoutForm() {
       .from('bookings')
       .select(`
         id, booking_status, estimated_price, scheduled_date, scheduled_time_window,
-        yard_size_category, service_frequency, address_id, selected_addons,
+        yard_size_category, service_frequency, address_id, selected_addons, overgrown_surcharge_max,
         address:addresses(street_1, city, state, zip_code),
         pro:provider_profiles(display_name)
       `)
@@ -122,6 +122,9 @@ function CheckoutForm() {
   const total = isPayingExisting && existingBooking
     ? Number(existingBooking.estimated_price)
     : basePrice + serviceFee
+  const surchargeCap = isPayingExisting && existingBooking
+    ? Number(existingBooking.overgrown_surcharge_max || 0)
+    : 0
 
   // Add-ons the customer picked at booking time. BookPage already rolled their
   // price into estimated_price, so the charge has always been correct — but
@@ -519,10 +522,19 @@ function CheckoutForm() {
                   </>
                 ) : (
                   <>
-                    <Lock size={20} /> Pay ${total.toFixed(2)}
+                    <Lock size={20} /> Hold ${(total + surchargeCap).toFixed(2)} on card
                   </>
                 )}
               </button>
+
+              <p className="text-xs text-slate-600 text-center leading-relaxed">
+                You're not charged now. You're charged ${total.toFixed(2)} only after you approve the finished work
+                {surchargeCap > 0 && (
+                  <> (plus ${surchargeCap.toFixed(2)} only if the lawn is over 9 inches and the pro photographs it)</>
+                )}
+                . Cancel free until your pro is on the way.{' '}
+                <Link to="/guarantee" className="font-semibold text-[#16A34A] underline">MowList Guarantee</Link>
+              </p>
 
               <div className="flex items-center justify-center gap-2 text-xs text-slate-500">
                 <Shield size={12} /> 256-bit SSL encryption
@@ -606,7 +618,7 @@ function CheckoutForm() {
                   </div>
                 )}
                 <p className="text-xs text-slate-500 mt-4">
-                  Your pro will be paid weekly via direct deposit. MowList takes a small platform fee to keep the lights on.
+                  No booking fees. Your pro is paid after you approve the work.
                 </p>
               </div>
             </div>

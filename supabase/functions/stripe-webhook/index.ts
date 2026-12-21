@@ -194,8 +194,9 @@ serve(async (req) => {
             .update({
               payment_intent_id: pi.id,
               payment_status: 'authorized',
-              platform_fee: platformFee,
-              provider_payout_amount: proPayout,
+              // platform_fee / provider_payout_amount are NOT written here:
+              // the hold can include the overgrown-surcharge cap, so it isn't
+              // the final price. capture-payment records the real split.
             })
             .eq('id', bookingId)
         }
@@ -234,10 +235,18 @@ serve(async (req) => {
         // `application_fee_amount` on the PaymentIntent — it used to be read
         // straight off the PI, which meant platform_fee was always $0 and the
         // pro's payout was recorded as the full ticket price.
-        const totalAmount = pi.amount / 100
-        const platformFeeCents = Math.round(pi.amount * PLATFORM_FEE_PERCENT / 100)
+        // Use what was actually captured (can be less than the hold) and the
+        // pro's real rate (10% founding / 15% standard).
+        const receivedCents: number = pi.amount_received ?? pi.amount
+        let feePercent = PLATFORM_FEE_PERCENT
+        if (bookingId) {
+          const { data: feeData } = await supabaseAdmin.rpc('booking_fee_percent', { p_booking_id: bookingId })
+          feePercent = Number(feeData ?? PLATFORM_FEE_PERCENT) || PLATFORM_FEE_PERCENT
+        }
+        const totalAmount = receivedCents / 100
+        const platformFeeCents = Math.round(receivedCents * feePercent / 100)
         const platformFee = platformFeeCents / 100
-        const proPayout = (pi.amount - platformFeeCents) / 100
+        const proPayout = (receivedCents - platformFeeCents) / 100
 
         // Update or insert payment record
         await supabaseAdmin.from('payments').upsert(
@@ -276,6 +285,7 @@ serve(async (req) => {
             .update({
               payment_status: 'captured',
               payment_captured_at: new Date().toISOString(),
+              final_price: totalAmount,
               platform_fee: platformFee,
               provider_payout_amount: proPayout,
             })

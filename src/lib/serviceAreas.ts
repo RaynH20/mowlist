@@ -315,3 +315,18 @@ function inferStateFromZip(zip: string): { code: string; name: string } | null {
 
   return null
 }
+
+// ============================================
+// City landing pages (/lawn-mowing/:citySlug)
+// ============================================
+export function citySlug(c: { city: string; stateCode: string }): string {
+  return `${c.city}-${c.stateCode}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+}
+
+/** Cities that get their own landing page: the Northeast PA launch area. */
+export const LANDING_PAGE_CITIES: CityInfo[] = ACTIVE_CITIES.filter((c) => c.stateCode === 'PA')
+
+export function findLandingCity(slug: string | undefined): CityInfo | undefined {
+  if (!slug) return undefined
+  return LANDING_PAGE_CITIES.find((c) => citySlug(c) === slug.toLowerCase())
+}

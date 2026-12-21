@@ -4,7 +4,7 @@ import { Check, ChevronRight, MapPin, Calendar, CreditCard, Clock, Home, Refresh
 import { useAuth } from '../lib/auth-context'
 import { supabase } from '../lib/supabase'
 import { createAddress, createBooking } from '../lib/api'
-import { ADDON_CATALOG, ADDON_BY_ID, calculateAddonTotal, calculatePlatformFee, calculateProPayout, isAddonAvailableFor } from '../lib/addons'
+import { ADDON_CATALOG, ADDON_BY_ID, calculateAddonTotal, calculatePlatformFee, calculateProPayout, isAddonAvailableFor, calculateOvergrownCap, OVERGROWN_HEIGHT_INCHES } from '../lib/addons'
 import { geocodeAddress } from '../lib/geocode'
 import { getCustomerFavorites, type Favorite } from '../lib/api'
 
@@ -303,14 +303,21 @@ export default function BookPage() {
     }
   }
 
-  const calculatePrice = () => {
+  // Mowing only (after the frequency discount), without add-ons.
+  const calculateMowingBase = () => {
     let base = formData.lawnSize === 'small' ? 35 : formData.lawnSize === 'medium' ? 45 : formData.lawnSize === 'large' ? 65 : 0
     if (formData.frequency === 'weekly') base = base * 0.9
     if (formData.frequency === 'biweekly') base = base * 0.95
-    const baseRounded = Math.round(base)
-    const addonTotal = calculateAddonTotal(formData.selectedAddons)
-    return baseRounded + addonTotal
+    return Math.round(base)
   }
+
+  const calculatePrice = () => {
+    const addonTotal = calculateAddonTotal(formData.selectedAddons)
+    return calculateMowingBase() + addonTotal
+  }
+
+  const overgrownCap = calculateOvergrownCap(calculateMowingBase())
+  const [acceptedSurchargeTerms, setAcceptedSurchargeTerms] = useState(false)
 
   const mapYardSizeToSchema = (size: string): 'small' | 'standard' | 'large' | 'custom_quote' => {
     if (size === 'medium') return 'standard'
@@ -396,6 +403,8 @@ export default function BookPage() {
           (formData.specialInstructions || '').trim()
         ].filter(Boolean).join('\n\n') || null,
         selected_addons: formData.selectedAddons,
+        overgrown_surcharge_max: overgrownCap,
+        surcharge_terms_accepted_at: acceptedSurchargeTerms ? new Date().toISOString() : null,
         }) as any
       if (bookingError || !newBooking) {
         throw bookingError || new Error('Failed to create booking.')
@@ -763,8 +772,8 @@ export default function BookPage() {
                   <span className="font-bold text-[#22C55E]">{formData.date || 'Earliest Available'}</span>
                 </div>
                 <div className="flex justify-between py-2 border-b border-slate-100">
-                  <span className="font-semibold text-slate-500">Stripe Authorization</span>
-                  <span className="font-bold text-slate-800">Pre-auth only (no charge until done)</span>
+                  <span className="font-semibold text-slate-500">When you pay</span>
+                  <span className="font-bold text-slate-800 text-right">Card held, charged only after you approve the work</span>
                 </div>
                 <div className="flex justify-between py-3 border-t border-slate-100 mt-2 text-sm">
                   <span className="font-bold text-slate-800">Total Price</span>
@@ -772,79 +781,82 @@ export default function BookPage() {
                 </div>
               </div>
 
+              {/* Overgrown-lawn surcharge — disclosed up front, never a surprise */}
+              <label className="flex items-start gap-3 p-3 mb-4 rounded-xl border border-amber-200 bg-amber-50 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={acceptedSurchargeTerms}
+                  onChange={(e) => setAcceptedSurchargeTerms(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-[#22C55E] flex-shrink-0"
+                />
+                <span className="text-xs text-amber-900 leading-relaxed">
+                  <span className="font-bold">Overgrown lawn?</span> If your grass is over {OVERGROWN_HEIGHT_INCHES} inches when the pro arrives,
+                  the mow costs <span className="font-bold">+${overgrownCap.toFixed(0)}</span> (50% of the mowing price).
+                  The pro must photograph it first, and you can dispute it before you're charged.
+                  Your card hold will include this amount; you're only charged if it applies.
+                </span>
+              </label>
+
+              <div className="flex items-center gap-2 mb-4 text-xs text-slate-600">
+                <Shield size={14} className="text-[#22C55E] flex-shrink-0" />
+                <span>
+                  Covered by the <Link to="/guarantee" className="font-semibold text-[#16A34A] underline">MowList Guarantee</Link>: not right? We'll redo it free or refund you.
+                </span>
+              </div>
+
               <div className="flex gap-3">
                 <button onClick={prevStep} className="flex-1 border border-slate-200 text-slate-600 font-semibold py-3 rounded-xl hover:bg-slate-50 transition-all text-sm">
                   Back
                 </button>
-                <button onClick={nextStep} className="flex-1 bg-[#22C55E] hover:bg-green-600 text-white font-semibold py-3 rounded-xl transition-all text-sm">
+                <button
+                  onClick={nextStep}
+                  disabled={!acceptedSurchargeTerms}
+                  className="flex-1 bg-[#22C55E] hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition-all text-sm"
+                >
                   Confirm Booking
                 </button>
               </div>
             </div>
           )}
 
-          {/* STEP 7: Credit Card Authorization & Submit */}
+          {/* STEP 7: Send the request. No card is taken here — the customer
+              adds their card after a pro accepts (CheckoutPage), and it's only
+              held, not charged, until they approve the finished work. */}
           {step === 7 && (
             <div>
               <div className="text-center mb-6">
                 <div className="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <CreditCard className="text-[#22C55E]" size={24} />
+                  <Check className="text-[#22C55E]" size={24} />
                 </div>
-                <h2 className="text-lg font-bold text-slate-900">Pre-Authorize Booking</h2>
-                <p className="text-slate-400 text-xs mt-1">Funds are reserved safely by Stripe. We do not charge your card until the provider marks the service completed.</p>
+                <h2 className="text-lg font-bold text-slate-900">Send your request</h2>
+                <p className="text-slate-500 text-xs mt-1">You won't pay anything yet.</p>
               </div>
 
-              <div className="space-y-4">
-                <div className="p-3 border border-slate-200 rounded-xl bg-slate-50 flex items-center gap-3">
-                  <Lock className="text-slate-400" size={16} />
-                  <span className="text-[11px] font-semibold text-slate-500">Stripe Secure 256-bit AES Encryption</span>
-                </div>
+              <ol className="space-y-3 text-xs text-slate-600 mb-6">
+                <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-green-100 text-[#16A34A] font-bold flex items-center justify-center flex-shrink-0">1</span><span>We send your job to vetted local pros.</span></li>
+                <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-green-100 text-[#16A34A] font-bold flex items-center justify-center flex-shrink-0">2</span><span>When a pro accepts, you add your card. It's <span className="font-semibold">held, not charged</span>.</span></li>
+                <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-green-100 text-[#16A34A] font-bold flex items-center justify-center flex-shrink-0">3</span><span>After the mow, you see before and after photos. You're charged only when you approve, or 24 hours later if you don't flag a problem.</span></li>
+                <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-green-100 text-[#16A34A] font-bold flex items-center justify-center flex-shrink-0">4</span><span>Cancel free anytime before your pro is on the way.</span></li>
+              </ol>
 
-                <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-3">
-                  <input
-                    type="text"
-                    placeholder="Card Number"
-                    value="•••• •••• •••• 4242"
-                    disabled
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono text-slate-500"
-                  />
-                  <div className="grid grid-cols-2 gap-2">
-                    <input
-                      type="text"
-                      placeholder="MM/YY"
-                      value="12/28"
-                      disabled
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono text-slate-500"
-                    />
-                    <input
-                      type="text"
-                      placeholder="CVC"
-                      value="•••"
-                      disabled
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono text-slate-500"
-                    />
-                  </div>
-                </div>
+              <button
+                onClick={handleSubmitBooking}
+                disabled={loading || !acceptedSurchargeTerms}
+                className="w-full bg-[#22C55E] hover:bg-green-600 disabled:opacity-50 text-white font-bold py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 text-sm"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="animate-spin" size={16} />
+                    Sending...
+                  </>
+                ) : (
+                  `Send request · $${calculatePrice()}`
+                )}
+              </button>
 
-                <button
-                  onClick={handleSubmitBooking}
-                  disabled={loading}
-                  className="w-full bg-[#22C55E] hover:bg-green-600 disabled:opacity-50 text-white font-bold py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 mt-4 text-sm"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="animate-spin" size={16} />
-                      Pre-Authorizing...
-                    </>
-                  ) : (
-                    `Authorize & Book $${calculatePrice()}`
-                  )}
-                </button>
-
-                <button onClick={prevStep} className="w-full text-slate-400 hover:text-slate-500 text-xs font-semibold py-2 transition-all">
-                  Back to Review
-                </button>
-              </div>
+              <button onClick={prevStep} className="w-full text-slate-400 hover:text-slate-500 text-xs font-semibold py-2 transition-all">
+                Back to Review
+              </button>
             </div>
           )}
         </div>

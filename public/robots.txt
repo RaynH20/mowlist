@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /pro
+Disallow: /admin
+Disallow: /checkout
+
+Sitemap: https://mowlist.com/sitemap.xml

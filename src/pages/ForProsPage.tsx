@@ -5,8 +5,8 @@ export default function ForProsPage() {
   const benefits = [
     {
       icon: DollarSign,
-      title: 'Earn More',
-      description: 'Set your own prices and keep more of what you earn.',
+      title: 'Keep 85%',
+      description: 'No lead fees, no subscriptions, no per-job insurance fees. Founding pros keep 90% their first season.',
     },
     {
       icon: Calendar,
@@ -15,8 +15,8 @@ export default function ForProsPage() {
     },
     {
       icon: MapPin,
-      title: 'Steady Work',
-      description: 'Access a steady stream of customers in your service area.',
+      title: 'Fast, Protected Pay',
+      description: 'Customers pay up front with a card hold. You get paid as soon as they approve, or 24 hours after you finish.',
     },
     {
       icon: Star,
@@ -49,7 +49,7 @@ export default function ForProsPage() {
             Become a <span className="text-[#22C55E]">MowList Pro</span>
           </h1>
           <p className="text-xl text-slate-600 max-w-2xl mx-auto mb-8">
-            Join thousands of lawn care professionals growing their business with MowList. Set your own schedule and prices.
+            Get mowing jobs near you, paid by card, with no lead fees. Accept the jobs that fit your route and keep 85% of every job.
           </p>
           <Link
             to="/signup/pro"
@@ -74,6 +74,47 @@ export default function ForProsPage() {
                 <p className="text-slate-600 text-sm">{benefit.description}</p>
               </div>
             ))}
+          </div>
+        </div>
+
+        {/* What you take home — must match PLATFORM_FEE_PERCENT and
+            booking_fee_percent() (15% standard, 10% founding). */}
+        <div className="py-16">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-bold text-slate-900 mb-3">What You Take Home</h2>
+            <p className="text-slate-600">One-time mow prices. Card processing is paid by MowList, not you.</p>
+          </div>
+          <div className="max-w-2xl mx-auto overflow-x-auto">
+            <table className="w-full text-left border border-slate-200 rounded-xl overflow-hidden">
+              <thead className="bg-slate-50 text-sm text-slate-600">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Yard</th>
+                  <th className="px-4 py-3 font-semibold">Customer pays</th>
+                  <th className="px-4 py-3 font-semibold">You keep (85%)</th>
+                  <th className="px-4 py-3 font-semibold text-[#16A34A]">Founding pro (90%)</th>
+                </tr>
+              </thead>
+              <tbody className="text-slate-800">
+                {[
+                  { yard: 'Small', price: 35 },
+                  { yard: 'Standard', price: 45 },
+                  { yard: 'Large', price: 65 },
+                ].map((row) => (
+                  <tr key={row.yard} className="border-t border-slate-100">
+                    <td className="px-4 py-3">{row.yard}</td>
+                    <td className="px-4 py-3">${row.price.toFixed(2)}</td>
+                    <td className="px-4 py-3 font-semibold">${(row.price * 0.85).toFixed(2)}</td>
+                    <td className="px-4 py-3 font-semibold text-[#16A34A]">${(row.price * 0.9).toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <ul className="mt-4 space-y-1 text-sm text-slate-600">
+              <li>• Add-ons (edging, hedges, leaf blowing and more) pay the same split.</li>
+              <li>• Overgrown lawns (over 9 inches) pay 50% more on the mow. Photograph it before you start.</li>
+              <li>• Weekly and biweekly customers get a small discount, so those jobs pay slightly less per visit.</li>
+              <li>• Founding pro rate: our first pros in each new area keep 90% for their first season.</li>
+            </ul>
           </div>
         </div>
 

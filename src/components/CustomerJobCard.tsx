@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import {
   MapPin, Clock, ChevronDown, ChevronUp, Phone, ExternalLink, AlertCircle,
-  Loader2, Camera, Shield, Scissors, AlertTriangle, CheckCircle2
+  Loader2, Camera, Shield, Scissors, AlertTriangle, CheckCircle2, LifeBuoy, XCircle
 } from 'lucide-react'
 import type { Booking, Address } from '../lib/database.types'
 import { yardSizeLabel, formatBookingStatus } from '../lib/labels'
@@ -14,6 +14,9 @@ import DisputedWaitingSection from './DisputedWaitingSection'
 import RateYourProSection from './RateYourProSection'
 import ErrorBoundary from './ErrorBoundary'
 import { markBookingAsReviewed } from '../lib/api'
+import { cancelBooking } from '../lib/stripeCustomer'
+import { reportError } from '../lib/errorReporting'
+import { Link } from 'react-router-dom'
 
 interface CustomerJobCardProps {
   booking: Booking
@@ -67,6 +70,30 @@ export default function CustomerJobCard({
   const isDisputed = booking.booking_status === 'disputed'
   const isCompleted = booking.booking_status === 'completed'
   const isCancelled = booking.booking_status === 'cancelled'
+  const canCancel = ['requested', 'booked', 'provider_assigned'].includes(booking.booking_status)
+  const wasMissed = !!(booking as any).missed_at && booking.booking_status === 'requested'
+  const [confirmCancel, setConfirmCancel] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
+  const [cancelError, setCancelError] = useState<string | null>(null)
+
+  const handleCancel = async () => {
+    setCancelling(true)
+    setCancelError(null)
+    try {
+      await cancelBooking(booking.id)
+      setConfirmCancel(false)
+      onAction?.()
+    } catch (err: any) {
+      setCancelError(err.message || 'Could not cancel. Please try again.')
+      reportError(err, 'cancel_booking', { booking_id: booking.id })
+    } finally {
+      setCancelling(false)
+    }
+  }
+
+  const helpHref = `mailto:hello@mowlist.com?subject=${encodeURIComponent(
+    `Help with booking #${booking.id.slice(0, 8)}`
+  )}&body=${encodeURIComponent('Tell us what happened:\n\n')}`
   const proInitials = (proName || '?')
     .split(' ')
     .map((p) => p[0])
@@ -174,6 +201,16 @@ export default function CustomerJobCard({
       {/* ============= EXPANDED BODY ============= */}
       {expanded && (
         <div className="px-4 pb-4 border-t border-slate-100 space-y-3 pt-3">
+          {/* No-show recovery: the original pro missed the date */}
+          {wasMissed && (
+            <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+              <p className="font-semibold">Your pro missed the scheduled date. Sorry about that.</p>
+              <p className="text-xs mt-1">
+                We've sent your job to other local pros for the earliest opening. You haven't been charged,
+                and you can cancel free anytime.
+              </p>
+            </div>
+          )}
           {/* Status tracker + photos + approve/dispute UI.
               The tracker handles its own context (disputed vs pending_review vs
               completed) so we just pass the booking through. */}
@@ -230,6 +267,55 @@ export default function CustomerJobCard({
               booking={booking}
               proName={(booking as any).provider_name || 'your pro'}
             />
+          )}
+
+          {/* Help + cancel — always reachable from the job */}
+          {!isCancelled && (
+            <div className="pt-3 border-t border-slate-100 space-y-2">
+              {confirmCancel ? (
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                  <p className="text-sm font-semibold text-slate-900">Cancel this booking?</p>
+                  <p className="text-xs text-slate-600 mt-1">
+                    It's free. Any hold on your card is released right away.
+                  </p>
+                  {cancelError && <p className="text-xs text-red-600 mt-2">{cancelError}</p>}
+                  <div className="flex gap-2 mt-3">
+                    <button
+                      onClick={() => setConfirmCancel(false)}
+                      disabled={cancelling}
+                      className="flex-1 bg-white border border-slate-200 text-slate-700 py-2 rounded-lg text-sm font-semibold"
+                    >
+                      Keep it
+                    </button>
+                    <button
+                      onClick={handleCancel}
+                      disabled={cancelling}
+                      className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    >
+                      {cancelling ? <Loader2 size={14} className="animate-spin" /> : <XCircle size={14} />}
+                      Yes, cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                  <a href={helpHref} className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#16A34A] font-medium">
+                    <LifeBuoy size={14} /> Get help
+                  </a>
+                  <Link to="/guarantee" className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#16A34A] font-medium">
+                    <Shield size={14} /> MowList Guarantee
+                  </Link>
+                  {canCancel && (
+                    <button
+                      onClick={() => setConfirmCancel(true)}
+                      className="inline-flex items-center gap-1.5 text-red-600 hover:text-red-700 font-medium ml-auto"
+                    >
+                      <XCircle size={14} /> Cancel free
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           )}
         </div>
       )}

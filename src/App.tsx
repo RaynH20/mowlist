@@ -19,6 +19,8 @@ import ServiceAreasPage from './pages/ServiceAreasPage'
 import SafetyPage from './pages/SafetyPage'
 import FAQPage from './pages/FAQPage'
 import ContactPage from './pages/ContactPage'
+import GuaranteePage from './pages/GuaranteePage'
+import CityPage from './pages/CityPage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import CustomerLoginPage from './pages/CustomerLoginPage'
@@ -169,6 +171,8 @@ function AppRoutes() {
           <Route path="/safety" element={<><Header /><SafetyPage /><Footer /></>} />
           <Route path="/faq" element={<><Header /><FAQPage /><Footer /></>} />
           <Route path="/contact" element={<><Header /><ContactPage /><Footer /></>} />
+          <Route path="/guarantee" element={<><Header /><GuaranteePage /><Footer /></>} />
+          <Route path="/lawn-mowing/:citySlug" element={<><Header /><CityPage /><Footer /></>} />
           <Route path="/login" element={<><Header /><PublicOnlyRoute><LoginPage /></PublicOnlyRoute><Footer /></>} />
           {/* Login pages deliberately NOT wrapped in PublicOnlyRoute — a signed-in
               user (e.g. a pro) visiting /login/customer should be able to see

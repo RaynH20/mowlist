@@ -100,6 +100,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/guarantee" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                  MowList Guarantee
+                </Link>
+              </li>
+              <li>
                 <Link to="/cancellation" className="text-blue-200 hover:text-[#22C55E] transition-colors">
                   Cancellation Policy
                 </Link>

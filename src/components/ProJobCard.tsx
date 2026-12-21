@@ -8,6 +8,7 @@ import type { ProBookingWithDetails } from '../lib/proDashboard'
 import { serviceTypeLabel, yardSizeLabel, serviceFrequencyLabel, formatBookingStatus } from '../lib/labels'
 import { hydrateAddons } from '../lib/addons'
 import PerServicePhotoUploader from './PerServicePhotoUploader'
+import OvergrownFlag from './OvergrownFlag'
 import CustomerPhotoViewer from './CustomerPhotoViewer'
 import AddonBadges from './AddonBadges'
 import ProStatusStepper from './ProStatusStepper'
@@ -320,6 +321,16 @@ export default function ProJobCard({
                 bookingStatus={job.booking_status}
                 onPhotoUploaded={onPhotoUploaded}
               />
+              {['arrived', 'in_progress'].includes(job.booking_status) && (
+                <div className="mt-3">
+                  <OvergrownFlag
+                    bookingId={job.id}
+                    surchargeMax={Number((job as any).overgrown_surcharge_max || 0)}
+                    surchargeAmount={Number((job as any).surcharge_amount || 0)}
+                    onChanged={onPhotoUploaded}
+                  />
+                </div>
+              )}
             </div>
           )}
           {isCompleted && (

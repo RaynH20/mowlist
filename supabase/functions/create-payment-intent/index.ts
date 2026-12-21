@@ -134,7 +134,7 @@ serve(async (req) => {
     // charged with no booking behind it.
     const { data: booking, error: bookingErr } = await supabaseAdmin
       .from('bookings')
-      .select('id, customer_id, booking_status, payment_status, estimated_price, payment_intent_id')
+      .select('id, customer_id, booking_status, payment_status, estimated_price, overgrown_surcharge_max, payment_intent_id')
       .eq('id', booking_id)
       .maybeSingle()
 
@@ -176,7 +176,12 @@ serve(async (req) => {
     if (!amount || amount <= 0) {
       throw new Error('This booking has no price set. Please contact support.')
     }
-    const amountInCents = Math.round(amount * 100)
+    // Hold the booked price plus the most the overgrown-lawn surcharge could
+    // be (the customer agreed to it at booking). Only what applies is
+    // captured later; Stripe releases the rest.
+    const surchargeCap = Math.max(0, Number(booking.overgrown_surcharge_max || 0))
+    const baseCents = Math.round(amount * 100)
+    const amountInCents = baseCents + Math.round(surchargeCap * 100)
 
     const email = customer_email || authData.user.email || ''
 
@@ -189,7 +194,9 @@ serve(async (req) => {
     // is usually assigned AFTER payment, and the payout is transferred at
     // capture time. Computing the fee only when a pro already existed meant
     // provider_payout_amount was recorded as the full ticket price.
-    const platformFeeCents = Math.round(amountInCents * PLATFORM_FEE_PERCENT / 100)
+    // Estimate only, on the booked price. capture-payment records the final
+    // split using the pro's actual rate and any surcharge.
+    const platformFeeCents = Math.round(baseCents * PLATFORM_FEE_PERCENT / 100)
 
     // Build the PaymentIntent
     const params = new URLSearchParams()
@@ -259,7 +266,7 @@ serve(async (req) => {
       .update({
         payment_intent_id: data.id,
         platform_fee: platformFeeCents / 100,
-        provider_payout_amount: (amountInCents - platformFeeCents) / 100,
+        provider_payout_amount: (baseCents - platformFeeCents) / 100,
       })
       .eq('id', booking_id)
 

@@ -61,6 +61,7 @@ export default function PerServicePhotoUploader({
   const galleryInputRef = useRef<HTMLInputElement>(null)
   const [pendingUpload, setPendingUpload] = useState<{ service: ServiceKey; role: PhotoRole | 'during' } | null>(null)
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null)
+  const [showAddonPhotos, setShowAddonPhotos] = useState(false)
 
   // Build the service list: base first, then addons in the order they were selected
   useEffect(() => {
@@ -187,9 +188,7 @@ export default function PerServicePhotoUploader({
   const showAfter = bookingStatus === undefined
     || ['in_progress', 'pending_review', 'disputed', 'completed'].includes(bookingStatus)
 
-  return (
-    <div className="space-y-4">
-      {services.map((svc) => {
+  const renderService = (svc: ServiceState) => {
         const addon = svc.key !== 'base' ? selectedAddons.find((a) => a.id === svc.key) : null
         const isBase = svc.key === 'base'
         const icon = addon?.icon || (isBase ? '🌱' : '✨')
@@ -199,7 +198,9 @@ export default function PerServicePhotoUploader({
 
         // Subtitle reflects what the pro actually needs to do right now
         let requiredText = ''
-        if (showBefore && !showAfter) {
+        if (!isBase) {
+          requiredText = 'Optional'
+        } else if (showBefore && !showAfter) {
           requiredText = 'Required: 1 before photo'
         } else if (!showBefore && showAfter) {
           requiredText = 'Required: 1 after photo'
@@ -299,7 +300,50 @@ export default function PerServicePhotoUploader({
             )}
           </div>
         )
-      })}
+  }
+
+  const baseService = services.find((svc) => svc.key === 'base')
+  const addonServices = services.filter((svc) => svc.key !== 'base')
+  const addonPhotoCount = addonServices.reduce(
+    (n, svc) => n + (svc.before ? 1 : 0) + (svc.after ? 1 : 0) + svc.extras.length,
+    0
+  )
+
+  return (
+    <div className="space-y-4">
+      {/* What to do right now, in one line */}
+      {baseService && (
+        <p className="text-sm font-medium text-slate-700">
+          {showBefore && !baseService.before
+            ? '📸 Step 1: Take a before photo of the whole lawn.'
+            : showAfter && !baseService.after
+              ? '📸 Step 2: Take an after photo from the same spot.'
+              : '✅ Required photos done.'}
+        </p>
+      )}
+
+      {baseService && renderService(baseService)}
+
+      {/* Add-on photos are optional — they used to be required one by one,
+          which meant up to 14 extra photos per job. */}
+      {addonServices.length > 0 && (
+        <div className="rounded-xl border border-slate-200 bg-slate-50">
+          <button
+            onClick={() => setShowAddonPhotos((v) => !v)}
+            className="w-full flex items-center justify-between px-4 py-3 text-sm text-slate-700"
+          >
+            <span className="font-medium">
+              Add-on photos <span className="text-slate-500 font-normal">(optional{addonPhotoCount > 0 ? ` · ${addonPhotoCount} added` : ''})</span>
+            </span>
+            <span className="text-slate-400 text-xs">{showAddonPhotos ? 'Hide' : 'Show'}</span>
+          </button>
+          {showAddonPhotos && (
+            <div className="space-y-3 px-3 pb-3">
+              {addonServices.map((svc) => renderService(svc))}
+            </div>
+          )}
+        </div>
+      )}
 
       {error && (
         <p className="text-sm text-red-600 flex items-start gap-1.5">
@@ -414,7 +458,6 @@ interface PhotoSlotProps {
 }
 
 function PhotoSlot({ role, label, url, uploading, onCamera, onGallery, onDelete, onView }: PhotoSlotProps) {
-  const [menuOpen, setMenuOpen] = useState(false)
 
   if (url) {
     return (
@@ -449,9 +492,10 @@ function PhotoSlot({ role, label, url, uploading, onCamera, onGallery, onDelete,
   }
 
   return (
+    <div>
     <div className="relative aspect-square">
       <button
-        onClick={() => setMenuOpen(!menuOpen)}
+        onClick={onCamera}
         disabled={uploading}
         className="w-full h-full rounded-lg border-2 border-dashed border-slate-300 hover:border-[#22C55E] bg-slate-50 hover:bg-green-50 transition-colors flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-[#22C55E] disabled:opacity-50"
       >
@@ -463,29 +507,11 @@ function PhotoSlot({ role, label, url, uploading, onCamera, onGallery, onDelete,
         ) : (
           <>
             <Camera size={20} />
-            <span className="text-xs font-medium">Add {label}</span>
+            <span className="text-xs font-medium">Take {label} photo</span>
           </>
         )}
       </button>
 
-      {menuOpen && !uploading && (
-        <div className="absolute z-10 bottom-full mb-2 left-0 right-0 bg-white border border-slate-200 rounded-xl shadow-lg p-2 flex flex-col gap-1">
-          <button
-            onClick={() => { setMenuOpen(false); onCamera() }}
-            className="flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-green-50 hover:text-[#16A34A] rounded-lg text-left"
-          >
-            <Camera size={16} />
-            Take photo
-          </button>
-          <button
-            onClick={() => { setMenuOpen(false); onGallery() }}
-            className="flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-green-50 hover:text-[#16A34A] rounded-lg text-left"
-          >
-            <ImagePlus size={16} />
-            Choose from device
-          </button>
-        </div>
-      )}
 
       <div className="absolute top-1 left-1">
         <span
@@ -496,6 +522,15 @@ function PhotoSlot({ role, label, url, uploading, onCamera, onGallery, onDelete,
           {label}
         </span>
       </div>
+    </div>
+    {!uploading && (
+      <button
+        onClick={onGallery}
+        className="mt-1 w-full text-[11px] text-slate-500 hover:text-[#16A34A] underline"
+      >
+        Camera not working? Upload instead
+      </button>
+    )}
     </div>
   )
 }

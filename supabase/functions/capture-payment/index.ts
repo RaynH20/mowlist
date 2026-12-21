@@ -50,6 +50,7 @@ serve(async (req) => {
       .select(`
         id, payment_intent_id, payment_status, booking_status, customer_id,
         provider_id, estimated_price, provider_payout_amount,
+        surcharge_amount, customer_approved_at, auto_capture_at,
         provider_profiles!bookings_provider_id_fkey(
           stripe_connect_account_id, stripe_connect_payouts_enabled
         )
@@ -66,6 +67,33 @@ serve(async (req) => {
         JSON.stringify({ ok: true, message: 'Payment already captured', payment_intent_id: booking.payment_intent_id }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
+    }
+
+    // ── Only capture when the money has actually been earned. ──
+    // Either the customer approved the work, or the 24-hour review window
+    // ran out without a dispute. This used to accept any caller with any
+    // booking_id, so a card could be charged before the job was approved.
+    const authHeader = req.headers.get('Authorization') || ''
+    const token = authHeader.replace(/^Bearer\s+/i, '')
+    const isServer = token === SUPABASE_SERVICE_ROLE_KEY
+    if (!isServer) {
+      const { data: authData } = await supabaseAdmin.auth.getUser(token)
+      const callerId = authData?.user?.id
+      const customerApproved =
+        !!booking.customer_approved_at && callerId === booking.customer_id
+      const windowExpired =
+        booking.booking_status === 'pending_review' &&
+        !!booking.auto_capture_at &&
+        new Date(booking.auto_capture_at).getTime() <= Date.now()
+      if (!customerApproved && !windowExpired) {
+        return new Response(
+          JSON.stringify({ error: 'This payment is not ready to be released yet.' }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      }
+    }
+    if (booking.booking_status === 'disputed') {
+      throw new Error('This job is under dispute — payment stays on hold.')
     }
 
     // Fall back to the payments table for bookings paid before
@@ -93,6 +121,19 @@ serve(async (req) => {
       throw new Error('No payment intent on this booking')
     }
 
+    // Capture only what the job actually cost: the booked price plus any
+    // overgrown surcharge the pro applied. The hold may be larger (it covers
+    // the most the surcharge could be); Stripe releases the rest automatically.
+    const captureCents = Math.round(
+      (Number(booking.estimated_price || 0) + Number((booking as any).surcharge_amount || 0)) * 100
+    )
+    const captureBody = new URLSearchParams()
+    if (captureCents > 0) captureBody.append('amount_to_capture', String(captureCents))
+
+    // The pro's rate: 10% for founding pros, otherwise 15%.
+    const { data: feeData } = await supabaseAdmin.rpc('booking_fee_percent', { p_booking_id: booking_id })
+    const feePercent = Number(feeData ?? PLATFORM_FEE_PERCENT) || PLATFORM_FEE_PERCENT
+
     // Capture the payment in Stripe
     const captureResp = await fetch(
       `https://api.stripe.com/v1/payment_intents/${paymentIntentId}/capture`,
@@ -102,7 +143,7 @@ serve(async (req) => {
           'Authorization': `Bearer ${STRIPE_SECRET_KEY}`,
           'Content-Type': 'application/x-www-form-urlencoded',
         },
-        body: new URLSearchParams({}).toString(),
+        body: captureBody.toString(),
       }
     )
 
@@ -126,16 +167,15 @@ serve(async (req) => {
     // ---------------------------------------------------------------------
     let transferId: string | null = null
     let transferError: string | null = null
+    const capturedCents: number = captureData.amount_received ?? captureData.amount ?? 0
+    // Declared out here: it used to live inside the if-block below and the
+    // payouts insert further down crashed with a ReferenceError right after
+    // the pro had been paid, leaving the booking looking unpaid.
+    const payoutCents = Math.round(capturedCents * (100 - feePercent) / 100)
     const proProfile: any = (booking as any).provider_profiles
     const chargeId: string | null = captureData.latest_charge || null
 
     if (proProfile?.stripe_connect_account_id && proProfile?.stripe_connect_payouts_enabled && chargeId) {
-      const capturedCents = captureData.amount_received ?? captureData.amount ?? 0
-      // Prefer the payout amount already computed on the booking; otherwise
-      // fall back to the captured amount minus the platform fee.
-      const payoutCents = booking.provider_payout_amount
-        ? Math.round(Number(booking.provider_payout_amount) * 100)
-        : Math.round(capturedCents * (100 - PLATFORM_FEE_PERCENT) / 100)
 
       if (payoutCents > 0 && payoutCents <= capturedCents) {
         const transferParams = new URLSearchParams()
@@ -197,6 +237,9 @@ serve(async (req) => {
     const updates: any = {
       payment_status: 'captured',
       payment_captured_at: new Date().toISOString(),
+      final_price: capturedCents / 100,
+      platform_fee: (capturedCents - payoutCents) / 100,
+      provider_payout_amount: payoutCents / 100,
     }
     if (transferId) {
       updates.stripe_transfer_id = transferId
