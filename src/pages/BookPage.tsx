@@ -790,10 +790,10 @@ export default function BookPage() {
                   className="mt-0.5 h-4 w-4 accent-[#22C55E] flex-shrink-0"
                 />
                 <span className="text-xs text-amber-900 leading-relaxed">
-                  <span className="font-bold">Overgrown lawn?</span> If your grass is over {OVERGROWN_HEIGHT_INCHES} inches when the pro arrives,
-                  the mow costs <span className="font-bold">+${overgrownCap.toFixed(0)}</span> (50% of the mowing price).
-                  The pro must photograph it first, and you can dispute it before you're charged.
-                  Your card hold will include this amount; you're only charged if it applies.
+                  <span className="font-bold">I understand the overgrown-lawn fee.</span> Most lawns never need it.
+                  If my grass turns out to be over {OVERGROWN_HEIGHT_INCHES} inches when the pro arrives, the mow costs{' '}
+                  <span className="font-bold">${overgrownCap} more</span>. The pro must photograph it first, and I can
+                  dispute it before I'm charged. My card hold includes this amount, but I'm only charged if it applies.
                 </span>
               </label>
 

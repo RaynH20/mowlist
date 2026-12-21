@@ -130,6 +130,8 @@ export function calculatePlatformFee(totalPrice: number): number {
 export const OVERGROWN_HEIGHT_INCHES = 9
 export const OVERGROWN_SURCHARGE_RATE = 0.5
 
+// Whole dollars, rounded down, so the amount shown is exactly what's charged
+// and never exceeds half the price (the database enforces that cap).
 export function calculateOvergrownCap(mowingBase: number): number {
-  return Math.round(mowingBase * OVERGROWN_SURCHARGE_RATE * 100) / 100
+  return Math.floor(mowingBase * OVERGROWN_SURCHARGE_RATE)
 }
