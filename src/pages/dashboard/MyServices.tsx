@@ -47,6 +47,7 @@ export default function MyServices() {
   const [error, setError] = useState<string | null>(null)
   const [showPastServices, setShowPastServices] = useState(false)
   const [expandedBookingId, setExpandedBookingId] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     if (!user) return
@@ -67,7 +68,7 @@ export default function MyServices() {
     }
     fetch()
     return () => { cancelled = true }
-  }, [user])
+  }, [user, reloadKey])
 
   if (loading) {
     return (
@@ -250,16 +251,22 @@ export default function MyServices() {
                 </span>
               </div>
               <div className="space-y-3">
-                {upcoming.map((booking) => (
-                  <Link key={booking.id} to={`/dashboard/track?booking=${booking.id}`} className="block">
-                    <CustomerJobCard
-                      booking={booking}
-                      address={booking.address}
-                      expanded={false}
-                      onToggle={() => {}}
-                    />
-                  </Link>
-                ))}
+                {/* Expand in place: bookings still waiting for a pro aren't on the
+                    Track page, so linking there hid Cancel / Get help. */}
+                {upcoming.map((booking) => {
+                  const isExpanded = expandedBookingId === booking.id
+                  return (
+                    <div key={booking.id}>
+                      <CustomerJobCard
+                        booking={booking}
+                        address={booking.address}
+                        expanded={isExpanded}
+                        onToggle={() => setExpandedBookingId(isExpanded ? null : booking.id)}
+                        onAction={() => setReloadKey((k) => k + 1)}
+                      />
+                    </div>
+                  )
+                })}
               </div>
             </div>
           )}
