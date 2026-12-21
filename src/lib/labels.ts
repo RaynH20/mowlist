@@ -1,5 +1,5 @@
 // Shared display labels for database values.
-// Keeps "lawn_mowing" → "Lawn Mowing", "standard" → "Standard Yard", etc.
+// Keeps "lawn_mowing" → "Lawn Mowing", "standard" → "Medium Yard", etc.
 // consistent across every page so the UI never shows raw enum values.
 
 export const SERVICE_TYPE_LABELS: Record<string, string> = {
@@ -14,8 +14,8 @@ export const SERVICE_TYPE_LABELS: Record<string, string> = {
 
 export const YARD_SIZE_LABELS: Record<string, string> = {
   small: 'Small Yard',
-  standard: 'Standard Yard',
-  medium: 'Standard Yard',
+  standard: 'Medium Yard',
+  medium: 'Medium Yard',
   large: 'Large Yard',
   custom: 'Custom Quote',
   custom_quote: 'Custom Quote',

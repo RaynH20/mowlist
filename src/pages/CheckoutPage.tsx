@@ -77,7 +77,7 @@ function CheckoutForm() {
   }
   const serviceLabels: Record<string, string> = {
     small: 'Small Yard',
-    medium: 'Standard Yard',
+    medium: 'Medium Yard',
     large: 'Large Yard',
     custom: 'Custom Quote',
   }

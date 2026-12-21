@@ -7,7 +7,7 @@ import CustomerJobCard from '../../components/CustomerJobCard'
 
 const YARD_SIZE_LABELS: Record<string, string> = {
   small: 'Small Yard',
-  standard: 'Standard Yard',
+  standard: 'Medium Yard',
   large: 'Large Yard',
   custom_quote: 'Custom Quote',
 }

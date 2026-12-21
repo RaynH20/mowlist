@@ -35,7 +35,7 @@ export default function BookingConfirmationPage() {
       .then(({ data }) => { if (data) setBooking(data) })
   }, [fullBookingId])
 
-  const YARD_LABELS: Record<string, string> = { small: 'Small Yard', medium: 'Standard Yard', large: 'Large Yard' }
+  const YARD_LABELS: Record<string, string> = { small: 'Small Yard', medium: 'Medium Yard', large: 'Large Yard' }
   const service = 'Lawn Mowing'
   const lawnSize = YARD_LABELS[booking?.yard_size_category] || state?.lawnSize || ''
   const price = Number(booking?.estimated_price ?? state?.price ?? 0)

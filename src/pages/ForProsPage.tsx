@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { YARD_SIZES, BASE_PRICES } from '../lib/pricing'
 import { DollarSign, Calendar, Star, MapPin, ArrowRight, CheckCircle, Clock, Shield } from 'lucide-react'
 
 export default function ForProsPage() {
@@ -82,7 +83,7 @@ export default function ForProsPage() {
         <div className="py-16">
           <div className="text-center mb-8">
             <h2 className="text-3xl font-bold text-slate-900 mb-3">What You Take Home</h2>
-            <p className="text-slate-600">One-time mow prices. Card processing is paid by MowList, not you.</p>
+            <p className="text-slate-600">Weekly mow, per visit. Card processing is paid by MowList, not you.</p>
           </div>
           <div className="max-w-2xl mx-auto overflow-x-auto">
             <table className="w-full text-left border border-slate-200 rounded-xl overflow-hidden">
@@ -95,11 +96,7 @@ export default function ForProsPage() {
                 </tr>
               </thead>
               <tbody className="text-slate-800">
-                {[
-                  { yard: 'Small', price: 35 },
-                  { yard: 'Standard', price: 45 },
-                  { yard: 'Large', price: 65 },
-                ].map((row) => (
+                {YARD_SIZES.map((y) => ({ yard: y.label, price: BASE_PRICES[y.id].weekly })).map((row) => (
                   <tr key={row.yard} className="border-t border-slate-100">
                     <td className="px-4 py-3">{row.yard}</td>
                     <td className="px-4 py-3">${row.price.toFixed(2)}</td>
@@ -112,7 +109,7 @@ export default function ForProsPage() {
             <ul className="mt-4 space-y-1 text-sm text-slate-600">
               <li>• Add-ons (edging, hedges, leaf blowing and more) pay the same split.</li>
               <li>• Overgrown lawns (over 9 inches) pay 50% more on the mow. Photograph it before you start.</li>
-              <li>• Weekly and biweekly customers get a small discount, so those jobs pay slightly less per visit.</li>
+              <li>• Every-2-weeks and one-time jobs pay more per visit (longer grass, no repeat).</li>
               <li>• Founding pro rate: our first pros in each new area keep 90% for their first season.</li>
             </ul>
           </div>

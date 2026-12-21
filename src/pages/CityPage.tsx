@@ -2,13 +2,9 @@ import { useEffect } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Shield, Camera, Clock, MapPin, ArrowRight, CheckCircle } from 'lucide-react'
 import { findLandingCity, citySlug, LANDING_PAGE_CITIES } from '../lib/serviceAreas'
+import { YARD_SIZES, BASE_PRICES } from '../lib/pricing'
 
-// Prices must match BookPage.calculateMowingBase (one-time; weekly −10%, biweekly −5%).
-const PRICES = [
-  { yard: 'Small yard', price: 35 },
-  { yard: 'Standard yard', price: 45 },
-  { yard: 'Large yard', price: 65 },
-]
+// Prices come from src/lib/pricing.ts (same table as /pricing and /book).
 
 const STATE_NAMES: Record<string, string> = { PA: 'Pennsylvania' }
 
@@ -32,7 +28,7 @@ export default function CityPage() {
     document.title = `Lawn Mowing in ${city.city}, ${city.stateCode} | Book Online | MowList`
     setMeta(
       'description',
-      `Book lawn mowing in ${city.city}, ${city.stateCode} in under a minute. Upfront prices from $35, vetted local pros, before-and-after photos, and you only pay after you approve the work.`
+      `Book lawn mowing in ${city.city}, ${city.stateCode} in under a minute. Upfront prices from $${BASE_PRICES.small.weekly}, vetted local pros, before-and-after photos, and you only pay after you approve the work.`
     )
     return () => { document.title = prevTitle }
   }, [city])
@@ -74,12 +70,14 @@ export default function CityPage() {
         {/* Prices */}
         <section className="py-10">
           <h2 className="text-2xl font-bold text-slate-900 mb-2 text-center">{city.city} lawn mowing prices</h2>
-          <p className="text-slate-600 text-center mb-6">One-time mow. Save 10% weekly or 5% every other week. No booking fees.</p>
+          <p className="text-slate-600 text-center mb-6">Price per visit. Weekly is the best deal. No booking fees.</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {PRICES.map((p) => (
-              <div key={p.yard} className="rounded-xl border border-slate-200 p-5 text-center">
-                <p className="text-slate-600 text-sm">{p.yard}</p>
-                <p className="text-3xl font-bold text-slate-900 mt-1">${p.price}</p>
+            {YARD_SIZES.map((y) => (
+              <div key={y.id} className="rounded-xl border border-slate-200 p-5 text-center">
+                <p className="text-slate-900 font-semibold">{y.label} yard</p>
+                <p className="text-xs text-slate-500 mb-2">{y.sqft} sq ft</p>
+                <p className="text-3xl font-bold text-slate-900">${BASE_PRICES[y.id].weekly}<span className="text-sm font-normal text-slate-500"> weekly</span></p>
+                <p className="text-xs text-slate-600 mt-1">${BASE_PRICES[y.id].biweekly} every 2 weeks · ${BASE_PRICES[y.id]['one-time']} one-time</p>
               </div>
             ))}
           </div>

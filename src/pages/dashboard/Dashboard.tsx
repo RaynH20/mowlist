@@ -12,7 +12,7 @@ import type { CustomerBookingDetails } from '../../lib/customerDashboard'
 // Friendly labels for the enum values
 const YARD_SIZE_LABELS: Record<string, string> = {
   small: 'Small Yard',
-  standard: 'Standard Yard',
+  standard: 'Medium Yard',
   large: 'Large Yard',
   custom_quote: 'Custom Quote',
 }
