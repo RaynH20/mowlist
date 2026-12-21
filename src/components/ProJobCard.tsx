@@ -32,7 +32,7 @@ interface ProJobCardProps {
   onDecline?: (job: ProBookingWithDetails) => void
   actionInProgress?: boolean
 
-  // Where to link for "Open full details" — defaults to /pro/jobs
+  // Where to link for "Open full details" — defaults to /pro/available
   detailsLink?: string
 
   // If true, the action button row is hidden (used when this card is just a
@@ -81,7 +81,7 @@ export default function ProJobCard({
   onAccept,
   onDecline,
   actionInProgress = false,
-  detailsLink = '/pro/jobs',
+  detailsLink = '/pro/available',
   hideActions = false,
   onPhotoUploaded,
 }: ProJobCardProps) {

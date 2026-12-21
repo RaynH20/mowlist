@@ -231,6 +231,31 @@ const openJobs = availableJobs;
     )
   }
 
+  // ?booking=<id> → show just that one job, so a pro (or a support link)
+  // can go straight to it instead of hunting through the whole list.
+  const focusedJob = bookingIdFromUrl ? assignedJobs.find((j) => j.id === bookingIdFromUrl) : undefined
+  if (bookingIdFromUrl && focusedJob) {
+    return (
+      <div className="p-4 md:p-6 max-w-3xl">
+        {toast && (
+          <div className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg text-white font-medium ${toast.type === 'success' ? 'bg-[#22C55E]' : 'bg-red-500'}`}>
+            {toast.message}
+          </div>
+        )}
+        <Link to="/pro/available" className="inline-block text-sm text-slate-500 hover:text-[#16A34A] mb-4">← All jobs</Link>
+        <ProJobCard
+          job={focusedJob}
+          expanded
+          onToggle={() => {}}
+          onUpdate={handleProgressUpdate}
+          onMarkReadyForReview={handleMarkReadyForReview}
+          actionInProgress={actionInProgress === focusedJob.id}
+          onPhotoUploaded={() => fetchJobs()}
+        />
+      </div>
+    )
+  }
+
   return (
     <div className="p-4 md:p-6">
       {/* Toast */}
