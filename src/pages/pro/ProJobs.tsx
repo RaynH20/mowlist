@@ -1,5 +1,7 @@
 import { StandbyToggle } from "../../components/pro/StandbyToggle";
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { useLiveRefresh } from '../../lib/useLiveBooking'
+import StageLegend from '../../components/StageLegend'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   MapPin, Clock, DollarSign, Check, X, Briefcase, Calendar,
@@ -56,9 +58,16 @@ export default function ProJobs() {
     return () => window.removeEventListener(PRO_JOBS_CHANGED_EVENT, onChanged)
   }, [user])
 
+  const [providerProfileId, setProviderProfileId] = useState<string | null>(null)
+  const loadedOnce = useRef(false)
+  // Live: when a customer cancels, approves, or reports a problem, this page
+  // updates by itself.
+  useLiveRefresh('bookings', providerProfileId ? `provider_id=eq.${providerProfileId}` : null, () => { if (user) fetchJobs() })
+
   const fetchJobs = async () => {
     if (!user) return
-    setLoading(true)
+    if (!loadedOnce.current) setLoading(true)
+    loadedOnce.current = true
     try {
       const [availRes, assignedRes, profileRes] = await Promise.all([
         getAvailableJobsWithDetails(),
@@ -71,6 +80,7 @@ export default function ProJobs() {
       setAssignedJobs(assignedRes.data || [])
       // Compute Stripe Connect readiness for the banner
       const pd: any = profileRes.data
+      if (pd?.id) setProviderProfileId(pd.id)
       setStripeConnectAccountId(pd?.stripe_connect_account_id || null)
       setStripeReady(
         !!(pd?.stripe_connect_charges_enabled && pd?.stripe_connect_payouts_enabled)
@@ -487,7 +497,8 @@ const openJobs = availableJobs;
       {/* Upcoming Scheduled Jobs — pro's already-accepted work */}
       {activeAssigned.length > 0 && (
         <div className="mb-8">
-          <h2 className="text-lg font-semibold text-slate-900 mb-4">My Upcoming Jobs</h2>
+          <h2 className="text-lg font-semibold text-slate-900 mb-2">My Upcoming Jobs</h2>
+          <StageLegend className="mb-4" />
           <div className="space-y-3">
             {activeAssigned.map((job) => (
               <ProJobCard

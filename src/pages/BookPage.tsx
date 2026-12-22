@@ -551,7 +551,7 @@ export default function BookPage() {
 
       // Weekly / every-2-weeks: set up the plan so later visits are created
       // automatically. Must happen before the booking goes to matching
-      // (booking-pending page), so the first visit uses the chosen preference.
+      // (after checkout), so the first visit uses the chosen preference.
       if (isRecurring) {
         const { error: planError } = await createServicePlan(newBooking.id, proPreference)
         if (planError && !isMissingPlansSchema(planError)) {
@@ -560,7 +560,8 @@ export default function BookPage() {
       }
 
       clearBookingDraft()
-      navigate(`/booking-pending/${newBooking.id}`)
+      // Pay (hold or save card) now, once. Then the live job screen finds a pro.
+      navigate(`/checkout?booking_id=${newBooking.id}`)
     } catch (err: any) {
       console.error('Booking submission error:', err)
       setError(err.message || 'Failed to submit booking. Please try again.')
@@ -1244,25 +1245,25 @@ export default function BookPage() {
             </div>
           )}
 
-          {/* STEP 7: Send the request. No card is taken here — the customer
-              adds their card after a pro accepts (CheckoutPage), and it's only
-              held, not charged, until they approve the finished work. */}
+          {/* STEP 7: How it works, then on to the card (CheckoutPage). The
+              card is held, never charged, until the customer approves. */}
           {step === 7 && user && (
             <div>
               <div className="text-center mb-6">
                 <div className="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-3">
                   <Check className="text-[#22C55E]" size={24} />
                 </div>
-                <h2 className="text-lg font-bold text-slate-900">Send your request</h2>
-                <p className="text-slate-500 text-xs mt-1">You won't pay anything yet.</p>
+                <h2 className="text-lg font-bold text-slate-900">Almost done</h2>
+                <p className="text-slate-500 text-xs mt-1">Add your card next. It’s held, not charged.</p>
               </div>
 
               <ol className="space-y-3 text-xs text-slate-600 mb-6">
-                <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-green-100 text-[#16A34A] font-bold flex items-center justify-center flex-shrink-0">1</span><span>We send your job to vetted local pros.</span></li>
-                <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-green-100 text-[#16A34A] font-bold flex items-center justify-center flex-shrink-0">2</span><span>When a pro accepts, you add your card. It's <span className="font-semibold">held, not charged</span>.</span></li>
-                <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-green-100 text-[#16A34A] font-bold flex items-center justify-center flex-shrink-0">3</span><span>After the mow, you see before and after photos. You're charged only when you approve, or 24 hours later if you don't flag a problem.</span></li>
-                <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-green-100 text-[#16A34A] font-bold flex items-center justify-center flex-shrink-0">4</span><span>Cancel free anytime before your pro is on the way.</span></li>
+                <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-amber-500 text-white font-bold flex items-center justify-center flex-shrink-0">1</span><span>Add your card. It's <span className="font-semibold">held, not charged</span>.</span></li>
+                <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center flex-shrink-0">2</span><span>We find a vetted local pro right away. You'll see who on your job page.</span></li>
+                <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-violet-600 text-white font-bold flex items-center justify-center flex-shrink-0">3</span><span>Watch it live: on the way, mowing, done. No need to be home.</span></li>
+                <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-orange-500 text-white font-bold flex items-center justify-center flex-shrink-0">4</span><span>Check the before and after photos. You're charged only when you approve, or after 24 hours if you don't flag a problem.</span></li>
               </ol>
+              <p className="text-[11px] text-slate-500 text-center mb-3">Cancel free anytime before your pro is on the way.</p>
 
               <button
                 onClick={handleSubmitBooking}
@@ -1272,10 +1273,10 @@ export default function BookPage() {
                 {loading ? (
                   <>
                     <Loader2 className="animate-spin" size={16} />
-                    Sending...
+                    One moment...
                   </>
                 ) : (
-                  `Send request · $${calculatePrice()}`
+                  `Continue to card · $${calculatePrice()}`
                 )}
               </button>
 

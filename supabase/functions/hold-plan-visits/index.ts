@@ -4,8 +4,9 @@
 //   1. Creates the next visit for every weekly / every-2-weeks plan that's
 //      due within 2 days (create_due_plan_visits in 33_recurring_plans.sql).
 //      Those visits go straight to the customer's regular pro or to matching.
-//   2. Places a card hold on each plan visit that doesn't have one yet, using
-//      the card the customer saved at their first visit (off-session, manual
+//   2. Places a card hold on each plan visit — and each booking made more
+//      than 5 days ahead (hold_scheduled) — that doesn't have one yet, using
+//      the card the customer saved (off-session, manual
 //      capture: nothing is charged until the customer approves the work or
 //      the 24-hour review window passes — same as every other booking).
 //
@@ -83,8 +84,8 @@ serve(async (req) => {
 
   const { data: visits, error: visitsErr } = await supabaseAdmin
     .from('bookings')
-    .select('id, plan_id, customer_id, estimated_price, overgrown_surcharge_max, scheduled_date, booking_status, payment_status, payment_intent_id, updated_at')
-    .not('plan_id', 'is', null)
+    .select('id, plan_id, hold_scheduled, customer_id, estimated_price, overgrown_surcharge_max, scheduled_date, booking_status, payment_status, payment_intent_id, updated_at')
+    .or('plan_id.not.is.null,hold_scheduled.eq.true')
     .in('payment_status', ['pending', 'failed'])
     .is('payment_intent_id', null)
     .not('booking_status', 'in', '(cancelled,completed,refunded,disputed)')
@@ -98,14 +99,15 @@ serve(async (req) => {
 
   // The first visit of each plan is paid by the customer at checkout, like
   // any booking — only the automatic visits after it are held here.
-  const planIds = [...new Set((visits || []).map((v: any) => v.plan_id))]
+  const planIds = [...new Set((visits || []).map((v: any) => v.plan_id).filter(Boolean))]
   const { data: plans } = planIds.length
     ? await supabaseAdmin.from('service_plans').select('template_booking_id').in('id', planIds)
     : { data: [] as any[] }
   const firstVisits = new Set((plans || []).map((p: any) => p.template_booking_id))
 
   for (const v of visits || []) {
-    if (firstVisits.has(v.id)) continue
+    // (unless the customer booked it far ahead and asked us to hold it later)
+    if (firstVisits.has(v.id) && !v.hold_scheduled) continue
     try {
       const { data: user } = await supabaseAdmin
         .from('users').select('stripe_customer_id, email').eq('id', v.customer_id).maybeSingle()

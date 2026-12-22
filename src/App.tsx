@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth-context'
 import { getRedirectFromState } from './lib/authRedirect'
 import './App.css'
@@ -13,7 +13,7 @@ import HowItWorksPage from './pages/HowItWorksPage'
 import BookPage from './pages/BookPage'
 import CheckoutPage from './pages/CheckoutPage'
 import BookingConfirmationPage from './pages/BookingConfirmationPage'
-import BookingPendingPage from './pages/BookingPendingPage'
+import LiveJobPage from './pages/LiveJobPage'
 import ForProsPage from './pages/ForProsPage'
 import PricingPage from './pages/PricingPage'
 import ServiceAreasPage from './pages/ServiceAreasPage'
@@ -73,7 +73,6 @@ normalizePasswordRecoveryPath()
 import DashboardLayout from './layouts/DashboardLayout'
 import CustomerDashboard from './pages/dashboard/Dashboard'
 import MyServices from './pages/dashboard/MyServices'
-import TrackService from './pages/dashboard/TrackService'
 import AddCardPage from './pages/AddCardPage'
 import PaymentMethods from './pages/dashboard/PaymentMethods'
 import AccountSettings from './pages/dashboard/AccountSettings'
@@ -167,7 +166,9 @@ function AppRoutes() {
           <Route path="/how-it-works" element={<><Header /><HowItWorksPage /><Footer /></>} />
           <Route path="/book" element={<><Header /><BookPage /><Footer /></>} />
           <Route path="/checkout" element={<><Header /><CheckoutPage /><Footer /></>} />
-          <Route path="/booking-pending/:bookingId" element={<><Header /><BookingPendingPage /><Footer /></>} />
+          {/* One live screen per job for the customer. Old links still work. */}
+          <Route path="/job/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><Header /><LiveJobPage /></ProtectedRoute>} />
+          <Route path="/booking-pending/:bookingId" element={<RedirectToJob />} />
           <Route path="/booking-confirmation" element={<><Header /><BookingConfirmationPage /><Footer /></>} />
           <Route path="/for-pros" element={<><Header /><ForProsPage /><Footer /></>} />
           <Route path="/pricing" element={<><Header /><PricingPage /><Footer /></>} />
@@ -203,7 +204,7 @@ function AppRoutes() {
           <Route path="/dashboard" element={<ProtectedRoute allowedRoles={['customer']}><DashboardLayout /></ProtectedRoute>}>
             <Route index element={<CustomerDashboard />} />
             <Route path="services" element={<MyServices />} />
-            <Route path="track" element={<TrackService />} />
+            <Route path="track" element={<TrackRedirect />} />
             <Route path="payment" element={<PaymentMethods />} />
             <Route path="payment/add" element={<AddCardPage />} />
             <Route path="settings" element={<AccountSettings />} />
@@ -245,3 +246,15 @@ function App() {
 }
 
 export default App
+
+function RedirectToJob() {
+  const { bookingId } = useParams()
+  return <Navigate to={`/job/${bookingId}`} replace />
+}
+
+// /dashboard/track?booking=X → that job's live screen; plain /track → My Mows.
+function TrackRedirect() {
+  const [params] = useSearchParams()
+  const id = params.get('booking')
+  return <Navigate to={id ? `/job/${id}` : '/dashboard/services'} replace />
+}

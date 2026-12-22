@@ -17,7 +17,7 @@ interface PerServicePhotoUploaderProps {
   /** Called after a successful upload so the parent can re-fetch the booking
    * row (which carries the legacy before_photo_url/after_photo_url columns the
    * Mark complete / Start work buttons key off of). */
-  onPhotoUploaded?: () => void
+  onPhotoUploaded?: (info?: { service: string; role: string }) => void
 }
 
 type PhotoRole = 'before' | 'after'
@@ -156,7 +156,7 @@ export default function PerServicePhotoUploader({
     // Tell the parent to re-fetch the booking row so the legacy
     // before_photo_url/after_photo_url columns are up to date. The action
     // buttons (Start work / Mark complete) key off of those.
-    onPhotoUploaded?.()
+    onPhotoUploaded?.({ service, role })
   }
 
   const handleDelete = async (photo: BookingPhoto) => {

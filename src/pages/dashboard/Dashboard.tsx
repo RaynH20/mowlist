@@ -4,6 +4,7 @@ import {
   Calendar, Clock, MapPin, CheckCircle, ArrowRight, Scissors, Sparkles,
   Loader2, AlertCircle,
 } from 'lucide-react'
+import { stageStyle, shortStatusLabel } from '../../lib/jobStages'
 import { useAuth } from '../../lib/auth-context'
 import { getCustomerDashboardData } from '../../lib/customerDashboard'
 import type { Booking } from '../../lib/database.types'
@@ -235,9 +236,10 @@ export default function Dashboard() {
         ) : (
           <div className="space-y-3">
             {upcomingBookings.map((booking) => (
-              <div
+              <Link
                 key={booking.id}
-                className="border border-slate-200 rounded-lg p-3 hover:border-[#22C55E] transition-colors"
+                to={`/job/${booking.id}`}
+                className={`block border border-slate-200 border-l-4 ${stageStyle(booking as any).bar} rounded-lg p-3 hover:border-slate-300 transition-colors`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
@@ -247,11 +249,9 @@ export default function Dashboard() {
                         {YARD_SIZE_LABELS[booking.yard_size_category] || 'Lawn Service'}
                       </span>
                       <span
-                        className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                          STATUS_COLORS[booking.booking_status] || 'bg-slate-100 text-slate-700'
-                        }`}
+                        className={`text-xs px-2 py-0.5 rounded-full font-medium ${stageStyle(booking as any).pill}`}
                       >
-                        {STATUS_LABELS[booking.booking_status] || booking.booking_status}
+                        {shortStatusLabel(booking as any)}
                       </span>
                     </div>
                     <div className="flex items-center gap-1 text-xs text-slate-600">
@@ -281,7 +281,7 @@ export default function Dashboard() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}

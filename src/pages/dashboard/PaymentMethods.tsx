@@ -315,7 +315,7 @@ export default function PaymentMethods() {
                   return (
                     <Link
                       key={booking.id}
-                      to={`/dashboard/track?booking=${booking.id}`}
+                      to={`/job/${booking.id}`}
                       className="p-4 flex items-center gap-3 hover:bg-slate-50 transition-colors"
                     >
                       <ProAvatar

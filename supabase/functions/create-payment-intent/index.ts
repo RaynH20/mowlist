@@ -144,13 +144,15 @@ serve(async (req) => {
     if (booking.customer_id !== user_id) {
       throw new Error('This booking belongs to a different account.')
     }
-    const PAYABLE_STATUSES = ['booked', 'provider_assigned', 'on_the_way', 'arrived', 'in_progress']
+    // Customers pay (card held) right after booking, before a pro is found.
+    // The money is captured to MowList and transferred to whichever pro does
+    // the job (capture-payment), so no pro is needed yet.
+    const PAYABLE_STATUSES = [
+      'requested', 'pushed_to_radar', 'matching_pending', 'searching_failed',
+      'booked', 'provider_assigned', 'on_the_way', 'arrived', 'in_progress',
+    ]
     if (!PAYABLE_STATUSES.includes(booking.booking_status)) {
-      throw new Error(
-        booking.booking_status === 'requested'
-          ? "A pro hasn't accepted this booking yet."
-          : 'This booking can no longer be paid for.'
-      )
+      throw new Error('This booking can no longer be paid for.')
     }
     if (!['pending', 'failed'].includes(booking.payment_status ?? 'pending')) {
       throw new Error('This booking is already paid.')

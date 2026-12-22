@@ -4,8 +4,9 @@ import {
   Loader2, Camera, Shield, Scissors, AlertTriangle, CheckCircle2, LifeBuoy, XCircle
 } from 'lucide-react'
 import type { Booking, Address } from '../lib/database.types'
-import { yardSizeLabel, formatBookingStatus } from '../lib/labels'
+import { yardSizeLabel } from '../lib/labels'
 import { hydrateAddons } from '../lib/addons'
+import { stageStyle, shortStatusLabel } from '../lib/jobStages'
 import CustomerPhotoViewer from './CustomerPhotoViewer'
 import AddonBadges from './AddonBadges'
 import BookingStatusTracker from './BookingStatusTracker'
@@ -30,22 +31,6 @@ interface CustomerJobCardProps {
   onDisputed?: () => void  // flip this booking to disputed in parent state
 }
 
-const STATUS_BADGE: Record<string, { bg: string; text: string; label?: string }> = {
-  requested:           { bg: 'bg-orange-100', text: 'text-orange-700', label: 'Awaiting Pro' },
-  booked:              { bg: 'bg-emerald-100', text: 'text-emerald-700', label: 'Booked' },
-  provider_assigned:   { bg: 'bg-blue-100', text: 'text-blue-700' },
-  on_the_way:          { bg: 'bg-blue-100', text: 'text-blue-700' },
-  arrived:             { bg: 'bg-indigo-100', text: 'text-indigo-700' },
-  in_progress:         { bg: 'bg-cyan-100', text: 'text-cyan-700' },
-  pending_review:      { bg: 'bg-yellow-100', text: 'text-yellow-800' },
-  completed:           { bg: 'bg-slate-200', text: 'text-slate-700' },
-  cancelled:           { bg: 'bg-slate-100', text: 'text-slate-500' },
-  disputed:            { bg: 'bg-red-100', text: 'text-red-700' },
-  refunded:            { bg: 'bg-slate-200', text: 'text-slate-700' },
-  pushed_to_radar:     { bg: 'bg-amber-100', text: 'text-amber-800', label: 'Finding your pro' },
-  matching_pending:    { bg: 'bg-amber-100', text: 'text-amber-800', label: 'Finding your pro' },
-  searching_failed:    { bg: 'bg-orange-100', text: 'text-orange-700', label: 'Posted to local pros' },
-}
 
 /**
  * CustomerJobCard — the single source of truth for how a customer's
@@ -67,8 +52,8 @@ export default function CustomerJobCard({
   onApproved,
   onDisputed,
 }: CustomerJobCardProps) {
-  const badge = STATUS_BADGE[booking.booking_status] || { bg: 'bg-slate-100', text: 'text-slate-700' }
-  const badgeLabel = badge.label || formatBookingStatus(booking.booking_status)
+  const stage = stageStyle(booking as any)
+  const badgeLabel = shortStatusLabel(booking as any, 'customer')
   const proName = (booking as any).provider_name || null
   const proImage = (booking as any).provider_image_url || null
   const proEquipment: string = (booking as any).provider_equipment_line || ''
@@ -130,27 +115,7 @@ export default function CustomerJobCard({
     }
   }, [expanded, isPendingReview, booking])
 
-  // Status color for the left border bar (the only color signal on the card)
-  const STATUS_BORDER: Record<string, string> = {
-    requested:        'border-l-orange-500',
-    booked:           'border-l-emerald-500',
-    provider_assigned: 'border-l-blue-500',
-    on_the_way:       'border-l-blue-600',
-    arrived:          'border-l-indigo-500',
-    in_progress:      'border-l-cyan-500',
-    pending_review:   'border-l-yellow-500',
-    completed:        'border-l-slate-400',
-    cancelled:        'border-l-slate-300',
-    disputed:         'border-l-red-500',
-    refunded:         'border-l-slate-400',
-    // Auto-match statuses — still "waiting for a pro", so warm orange/amber
-    // like 'requested': amber while a live offer is out, lighter orange once
-    // it's been posted to the Job Board.
-    pushed_to_radar:  'border-l-amber-500',
-    matching_pending: 'border-l-amber-500',
-    searching_failed: 'border-l-orange-400',
-  }
-  const statusBorder = STATUS_BORDER[booking.booking_status] || 'border-l-slate-300'
+  const statusBorder = stage.bar
 
   return (
     <div
@@ -211,7 +176,7 @@ export default function CustomerJobCard({
             ${Number((booking as any).final_price ?? (Number(booking.estimated_price || 0) + Number((booking as any).surcharge_amount || 0))).toFixed(0)}
           </div>
           <span
-            className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-full mt-0.5 ${badge.bg} ${badge.text}`}
+            className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-full mt-0.5 ${stage.pill}`}
           >
             {badgeLabel}
           </span>

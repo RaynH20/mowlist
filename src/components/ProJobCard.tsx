@@ -5,15 +5,15 @@ import {
   Loader2, CheckCircle, Camera, Shield, FileText, DollarSign, User
 } from 'lucide-react'
 import type { ProBookingWithDetails } from '../lib/proDashboard'
-import { serviceTypeLabel, yardSizeLabel, serviceFrequencyLabel, formatBookingStatus } from '../lib/labels'
+import { serviceTypeLabel, yardSizeLabel, serviceFrequencyLabel } from '../lib/labels'
 import { hydrateAddons } from '../lib/addons'
+import { stageStyle, shortStatusLabel } from '../lib/jobStages'
 import PerServicePhotoUploader from './PerServicePhotoUploader'
 import OvergrownFlag from './OvergrownFlag'
 import { releaseVisit } from '../lib/plans'
 import { reportError } from '../lib/errorReporting'
 import CustomerPhotoViewer from './CustomerPhotoViewer'
 import AddonBadges from './AddonBadges'
-import ProStatusStepper from './ProStatusStepper'
 
 export type ProJobCardSize = 'compact' | 'full'
 
@@ -48,22 +48,6 @@ interface ProJobCardProps {
   onPhotoUploaded?: () => void
 }
 
-const STATUS_BADGE: Record<string, { bg: string; text: string; label?: string }> = {
-  requested:           { bg: 'bg-orange-100', text: 'text-orange-700', label: 'Awaiting Pro' },
-  booked:              { bg: 'bg-emerald-100', text: 'text-emerald-700', label: 'Booked' },
-  provider_assigned:   { bg: 'bg-blue-100', text: 'text-blue-700' },
-  on_the_way:          { bg: 'bg-blue-100', text: 'text-blue-700' },
-  arrived:             { bg: 'bg-indigo-100', text: 'text-indigo-700' },
-  in_progress:         { bg: 'bg-cyan-100', text: 'text-cyan-700' },
-  pending_review:      { bg: 'bg-yellow-100', text: 'text-yellow-800' },
-  completed:           { bg: 'bg-slate-200', text: 'text-slate-700' },
-  cancelled:           { bg: 'bg-slate-100', text: 'text-slate-500' },
-  disputed:            { bg: 'bg-red-100', text: 'text-red-700' },
-  refunded:            { bg: 'bg-slate-200', text: 'text-slate-700' },
-  pushed_to_radar:     { bg: 'bg-amber-100', text: 'text-amber-800', label: 'Matching' },
-  matching_pending:    { bg: 'bg-amber-100', text: 'text-amber-800', label: 'Offer out' },
-  searching_failed:    { bg: 'bg-orange-100', text: 'text-orange-700', label: 'On Job Board' },
-}
 
 // Statuses where the pro should accept (not yet claimed)
 const CLAIMABLE_STATUSES = new Set(['requested', 'booked', 'searching_failed'])
@@ -93,8 +77,8 @@ export default function ProJobCard({
   hideActions = false,
   onPhotoUploaded,
 }: ProJobCardProps) {
-  const badge = STATUS_BADGE[job.booking_status] || { bg: 'bg-slate-100', text: 'text-slate-700' }
-  const badgeLabel = badge.label || formatBookingStatus(job.booking_status)
+  const stage = stageStyle(job as any)
+  const badgeLabel = shortStatusLabel(job as any, 'pro')
   const isClaimable = CLAIMABLE_STATUSES.has(job.booking_status)
   const isDisputed = job.booking_status === 'disputed'
   const isPendingReview = job.booking_status === 'pending_review'
@@ -126,27 +110,7 @@ export default function ProJobCard({
     .slice(0, 2)
     .toUpperCase()
 
-  // Status color for the left border bar (the only color signal on the card)
-  const STATUS_BORDER: Record<string, string> = {
-    requested:        'border-l-orange-500',
-    booked:           'border-l-emerald-500',
-    provider_assigned: 'border-l-blue-500',
-    on_the_way:       'border-l-blue-600',
-    arrived:          'border-l-indigo-500',
-    in_progress:      'border-l-cyan-500',
-    pending_review:   'border-l-yellow-500',
-    completed:        'border-l-slate-400',
-    cancelled:        'border-l-slate-300',
-    disputed:         'border-l-red-500',
-    refunded:         'border-l-slate-400',
-    // Auto-match statuses — still "waiting for a pro", so warm orange/amber
-    // like 'requested': amber while a live offer is out, lighter orange once
-    // it's been posted to the Job Board.
-    pushed_to_radar:  'border-l-amber-500',
-    matching_pending: 'border-l-amber-500',
-    searching_failed: 'border-l-orange-400',
-  }
-  const statusBorder = STATUS_BORDER[job.booking_status] || 'border-l-slate-300'
+  const statusBorder = stage.bar
 
   return (
     <div
@@ -194,6 +158,11 @@ export default function ProJobCard({
               <span>{truncateAddress(job.address_line)}, {job.address_city}</span>
             </p>
           )}
+          {!isClaimable && nextStepHint(job.booking_status as string, !!job.after_photo_url) && (
+            <p className={`text-xs font-semibold mt-1 ${stage.text}`}>
+              {nextStepHint(job.booking_status as string, !!job.after_photo_url)}
+            </p>
+          )}
         </div>
 
         {/* Right: payout + status badge */}
@@ -202,7 +171,7 @@ export default function ProJobCard({
             ${(job.provider_payout_amount ?? job.estimated_price ?? 0).toFixed(0)}
           </p>
           <span
-            className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-full mt-0.5 ${badge.bg} ${badge.text}`}
+            className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-full mt-0.5 ${stage.pill}`}
           >
             {badgeLabel}
           </span>
@@ -229,9 +198,7 @@ export default function ProJobCard({
       {expanded && size === 'full' && (
         <div className="border-t border-slate-100 p-4 space-y-4">
           {/* Status flow (skip if claimable or completed) */}
-          {!isClaimable && !isCompleted && job.booking_status !== 'cancelled' && (
-            <ProStatusStepper status={job.booking_status} />
-          )}
+
 
           {/* Disputed banner */}
           {isDisputed && (
@@ -333,7 +300,16 @@ export default function ProJobCard({
                 bookingId={job.id}
                 selectedAddons={hydrateAddons((job as any).selected_addons)}
                 bookingStatus={job.booking_status}
-                onPhotoUploaded={onPhotoUploaded}
+                onPhotoUploaded={(info) => {
+                  // Before photo of the mow is in → start work automatically
+                  // (one less button). Otherwise just refresh.
+                  if (info?.service === 'base' && info.role === 'before' && job.booking_status === 'arrived' && onUpdate) {
+                    onUpdate(job, 'in_progress')
+                    setTimeout(() => onPhotoUploaded?.(), 1500)
+                  } else {
+                    onPhotoUploaded?.()
+                  }
+                }}
               />
               {['arrived', 'in_progress'].includes(job.booking_status) && (
                 <div className="mt-3">
@@ -388,51 +364,14 @@ export default function ProJobCard({
                 </div>
               )}
 
-              {/* Active flow: On the way / Arrived / Start work / Mark complete */}
-              {activeAction && onUpdate && !isDisputed && (
-                <>
-                  {(requiresBeforePhoto || requiresAfterPhoto) && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-center">
-                      <p className="text-sm text-amber-900">
-                        📸 {requiresBeforePhoto
-                          ? 'Add a Before photo for Lawn Mowing in the box above to start work'
-                          : 'Add an After photo for Lawn Mowing in the box above to mark complete'}
-                      </p>
-                    </div>
-                  )}
-                  <button
-                    onClick={() => onUpdate(job, activeAction as any)}
-                    disabled={!canPerformAction || actionInProgress}
-                    className="w-full bg-[#22C55E] text-white py-3 rounded-xl font-semibold hover:bg-[#16A34A] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm"
-                  >
-                    {actionInProgress ? (
-                      <Loader2 size={18} className="animate-spin" />
-                    ) : (
-                      <CheckCircle size={18} />
-                    )}
-                    {getActionLabel(activeAction)}
-                  </button>
-                </>
-              )}
-
-              {/* Disputed OR in_progress: Send for review (red if disputed) */}
-              {(isDisputed || job.booking_status === 'in_progress') && onMarkReadyForReview && (
-                <button
-                  onClick={() => onMarkReadyForReview(job)}
-                  disabled={actionInProgress}
-                  className={`w-full text-white py-3 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-md ${
-                    isDisputed
-                      ? 'bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700'
-                      : 'bg-gradient-to-r from-emerald-500 to-[#22C55E] hover:from-emerald-600 hover:to-[#16A34A]'
-                  }`}
-                >
-                  {actionInProgress ? (
-                    <Loader2 size={18} className="animate-spin" />
-                  ) : (
-                    <Shield size={18} />
-                  )}
-                  {isDisputed ? 'Send Fixed Version for Re-Review' : 'Mark Ready for Customer Review'}
-                </button>
+              {/* One clear next step, in the job's color */}
+              {!isClaimable && (onUpdate || onMarkReadyForReview) && (
+                <ProNextStep
+                  job={job}
+                  busy={actionInProgress}
+                  onUpdate={onUpdate}
+                  onMarkReadyForReview={onMarkReadyForReview}
+                />
               )}
 
               {/* Upcoming job the pro can't make: hand it back before heading out */}
@@ -460,7 +399,6 @@ function getActiveAction(status: string): 'on_the_way' | 'arrived' | 'in_progres
     case 'provider_assigned': return 'on_the_way'
     case 'on_the_way': return 'arrived'
     case 'arrived': return 'in_progress'
-    case 'in_progress': return 'completed'
     default: return null
   }
 }
@@ -552,4 +490,93 @@ function ReleaseJobButton({
       </div>
     </div>
   )
+}
+
+
+/**
+ * The pro's single next step for a job, with a plain instruction above it.
+ *   Scheduled  → "I'm on my way"
+ *   On the way → "I'm here"
+ *   Arrived    → take the before photo (work starts by itself)
+ *   Mowing     → take the after photo → "Send to customer"
+ */
+function ProNextStep({
+  job,
+  busy,
+  onUpdate,
+  onMarkReadyForReview,
+}: {
+  job: ProBookingWithDetails
+  busy: boolean
+  onUpdate?: (job: ProBookingWithDetails, status: 'on_the_way' | 'arrived' | 'in_progress' | 'completed') => void
+  onMarkReadyForReview?: (job: ProBookingWithDetails) => void
+}) {
+  const st = stageStyle(job as any)
+  const status = job.booking_status as string
+  const payout = (job.provider_payout_amount ?? job.estimated_price ?? 0).toFixed(2)
+
+  let step: { n?: number; title: string; detail: string; button?: string; action?: () => void; disabled?: boolean } | null = null
+  if (status === 'provider_assigned' || status === 'booked') {
+    step = { n: 1, title: 'Next: head over', detail: 'Tap when you leave. The customer sees it right away.',
+      button: "I'm on my way", action: () => onUpdate?.(job, 'on_the_way') }
+  } else if (status === 'on_the_way') {
+    step = { n: 2, title: 'Next: tell them you’re here', detail: 'Tap when you pull up.',
+      button: "I'm here", action: () => onUpdate?.(job, 'arrived') }
+  } else if (status === 'arrived') {
+    step = { n: 3, title: 'Next: take the before photo', detail: 'Use the Lawn Mowing “Before” box above. Work starts by itself once it’s in. Grass over 9"? Flag it after the photo.' }
+  } else if (status === 'in_progress' || status === 'mowing') {
+    const hasAfter = !!job.after_photo_url
+    step = hasAfter
+      ? { n: 4, title: 'Last step: send it to the customer', detail: `They have 24 hours to approve. You get $${payout}.`,
+          button: 'Send to customer', action: () => onMarkReadyForReview?.(job) }
+      : { n: 4, title: 'Next: take the after photo', detail: 'Use the Lawn Mowing “After” box above when you’re done mowing.' }
+  } else if (status === 'pending_review') {
+    step = { title: 'Waiting for the customer', detail: `Auto-approves after 24 hours. Then $${payout} goes to your bank.` }
+  } else if (status === 'disputed') {
+    step = { title: 'Fix needed', detail: 'Upload a new After photo for what they flagged, then send it back.',
+      button: 'Send fixed version', action: () => onMarkReadyForReview?.(job) }
+  } else if (status === 'completed') {
+    step = { title: `Paid $${payout}`, detail: 'Nice work.' }
+  }
+  if (!step) return null
+
+  return (
+    <div className={`rounded-xl border-2 ${st.border} ${st.soft} p-3`}>
+      <div className="flex items-start gap-2">
+        {step.n && (
+          <span className={`w-6 h-6 rounded-full ${st.dot} text-white text-xs font-bold flex items-center justify-center flex-shrink-0`}>
+            {step.n}
+          </span>
+        )}
+        <div>
+          <p className={`font-bold ${st.text}`}>{step.title}</p>
+          <p className={`text-xs mt-0.5 ${st.text} opacity-90`}>{step.detail}</p>
+        </div>
+      </div>
+      {step.button && step.action && (
+        <button
+          onClick={step.action}
+          disabled={busy || step.disabled}
+          className={`mt-3 w-full py-3.5 rounded-xl font-bold text-base flex items-center justify-center gap-2 disabled:opacity-50 ${st.button}`}
+        >
+          {busy ? <Loader2 size={18} className="animate-spin" /> : <CheckCircle size={18} />}
+          {step.button}
+        </button>
+      )}
+    </div>
+  )
+}
+
+function nextStepHint(status: string, hasAfter: boolean): string | null {
+  switch (status) {
+    case 'provider_assigned':
+    case 'booked': return 'Next: tap “I’m on my way”'
+    case 'on_the_way': return 'Next: tap “I’m here”'
+    case 'arrived': return 'Next: take the before photo'
+    case 'in_progress':
+    case 'mowing': return hasAfter ? 'Next: send to customer' : 'Next: take the after photo'
+    case 'pending_review': return 'Waiting for customer OK'
+    case 'disputed': return 'Fix needed: see details'
+    default: return null
+  }
 }

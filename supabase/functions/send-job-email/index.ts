@@ -1,0 +1,173 @@
+// Supabase Edge Function: send-job-email
+//
+// Called by a Database Webhook on bookings (UPDATE). Emails the customer and
+// the pro at the moments that matter, so nobody has to keep checking the app.
+//
+//   Customer: pro booked · pro on the way · done, check photos · paid ·
+//             card didn't go through · cancelled by MowList
+//   Pro:      new job · customer approved (paid) · problem reported
+//
+// Secrets: RESEND_API_KEY (required), CRON_SECRET (the webhook sends it as
+// x-cron-secret), MAIL_FROM (optional, e.g. "MowList <jobs@mowlist.com>"),
+// SITE_URL (optional, default https://mowlist.com).
+
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
+
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY') || ''
+const CRON_SECRET = Deno.env.get('CRON_SECRET') || ''
+const MAIL_FROM = Deno.env.get('MAIL_FROM') || 'MowList <onboarding@resend.dev>'
+const SITE_URL = (Deno.env.get('SITE_URL') || 'https://mowlist.com').replace(/\/$/, '')
+
+const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+
+const COLORS = {
+  scheduled: '#2563EB', happening: '#7C3AED', review: '#F97316', done: '#16A34A', problem: '#DC2626', cancelled: '#64748B',
+}
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+}
+
+function esc(s: string) {
+  return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
+}
+
+function fmtDate(d: string | null) {
+  if (!d) return 'your scheduled day'
+  const [y, m, day] = d.split('-').map(Number)
+  return new Date(y, m - 1, day).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+}
+
+function emailHtml(opts: { color: string; tag: string; title: string; body: string; button?: { label: string; url: string } }) {
+  return `<!doctype html><html><body style="margin:0;background:#f1f5f9;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:16px;overflow:hidden">
+<tr><td style="background:${opts.color};padding:18px 24px;color:#ffffff;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">${esc(opts.tag)}</td></tr>
+<tr><td style="padding:24px">
+<h1 style="margin:0 0 8px;font-size:22px;color:#0f172a">${esc(opts.title)}</h1>
+<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#334155">${opts.body}</p>
+${opts.button ? `<a href="${opts.button.url}" style="display:inline-block;background:${opts.color};color:#ffffff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">${esc(opts.button.label)}</a>` : ''}
+</td></tr>
+<tr><td style="padding:16px 24px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b">MowList · Questions? Reply to this email or write hello@mowlist.com</td></tr>
+</table></td></tr></table></body></html>`
+}
+
+async function send(to: string | null | undefined, subject: string, html: string) {
+  if (!to) return 'no-address'
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: MAIL_FROM, to: [to], subject, html, reply_to: 'hello@mowlist.com' }),
+  })
+  if (!res.ok) return `resend ${res.status}: ${await res.text()}`
+  return 'sent'
+}
+
+serve(async (req) => {
+  if ((req.headers.get('x-cron-secret') || '') !== CRON_SECRET || !CRON_SECRET) {
+    return json({ error: 'Not allowed' }, 401)
+  }
+  if (!RESEND_API_KEY) return json({ error: 'RESEND_API_KEY not set' }, 500)
+
+  const payload = await req.json().catch(() => null)
+  const b = payload?.record
+  const old = payload?.old_record
+  if (!b || payload?.table !== 'bookings' || payload?.type !== 'UPDATE') return json({ skipped: 'not a bookings update' })
+
+  const statusChanged = b.booking_status !== old?.booking_status
+  const proChanged = b.provider_id && b.provider_id !== old?.provider_id
+  const paymentFailed = b.payment_status === 'failed' && old?.payment_status !== 'failed'
+  if (!statusChanged && !proChanged && !paymentFailed) return json({ skipped: 'no change' })
+
+  // People
+  const { data: customer } = await db.from('users').select('email').eq('id', b.customer_id).maybeSingle()
+  let pro: { display_name: string | null; email: string | null } | null = null
+  if (b.provider_id) {
+    const { data: pp } = await db.from('provider_profiles').select('display_name, user_id').eq('id', b.provider_id).maybeSingle()
+    if (pp) {
+      const { data: pu } = await db.from('users').select('email').eq('id', pp.user_id).maybeSingle()
+      pro = { display_name: pp.display_name, email: pu?.email ?? null }
+    }
+  }
+  const { data: addr } = await db.from('addresses').select('street_1, city').eq('id', b.address_id).maybeSingle()
+
+  const proFirst = esc((pro?.display_name || 'Your pro').split(' ')[0])
+  const when = fmtDate(b.scheduled_date)
+  const where = addr ? esc(`${addr.street_1}, ${addr.city}`) : 'your address'
+  const jobUrl = `${SITE_URL}/job/${b.id}`
+  const proUrl = `${SITE_URL}/pro/available?booking=${b.id}`
+  const price = Number(b.final_price ?? (Number(b.estimated_price) + Number(b.surcharge_amount || 0))).toFixed(2)
+  const payout = Number(b.provider_payout_amount || 0).toFixed(2)
+  const results: Record<string, string> = {}
+
+  // ----- Customer -----
+  if (paymentFailed) {
+    results.customer = await send(customer?.email, 'Your card didn’t go through', emailHtml({
+      color: COLORS.problem, tag: 'Action needed', title: 'Your card didn’t go through',
+      body: `We couldn’t hold your card for your mow on ${when}. Add a working card and we’ll try again tomorrow. If it still doesn’t work the day before, this visit is cancelled (your plan continues).`,
+      button: { label: 'Update card', url: `${SITE_URL}/dashboard/payment` },
+    }))
+  } else if (proChanged && ['provider_assigned', 'booked'].includes(b.booking_status)) {
+    results.customer = await send(customer?.email, `${pro?.display_name || 'Your pro'} is booked for ${when}`, emailHtml({
+      color: COLORS.scheduled, tag: 'Pro booked', title: `${proFirst} will mow your lawn`,
+      body: `${proFirst} is booked for ${when} at ${where}. Nothing for you to do. We’ll email you when they head over.`,
+      button: { label: 'See your mow', url: jobUrl },
+    }))
+  } else if (statusChanged && b.booking_status === 'on_the_way') {
+    results.customer = await send(customer?.email, `${pro?.display_name || 'Your pro'} is on the way`, emailHtml({
+      color: COLORS.happening, tag: 'Happening now', title: `${proFirst} is on the way`,
+      body: 'No need to be home. Just make sure the yard and any gate are reachable.',
+      button: { label: 'Watch it live', url: jobUrl },
+    }))
+  } else if (statusChanged && b.booking_status === 'pending_review') {
+    results.customer = await send(customer?.email, 'Your lawn is done: check the photos', emailHtml({
+      color: COLORS.review, tag: 'Your turn', title: 'Your lawn is done',
+      body: `${proFirst} finished and uploaded before and after photos. Approve to pay $${price}, or report a problem. If you do nothing, it approves automatically in 24 hours.`,
+      button: { label: 'Check photos', url: jobUrl },
+    }))
+  } else if (statusChanged && b.booking_status === 'completed') {
+    results.customer = await send(customer?.email, `Paid: $${price} for your mow`, emailHtml({
+      color: COLORS.done, tag: 'Done', title: 'All done. Thanks!',
+      body: `You paid $${price} for your mow on ${when}. Next time, keep ${proFirst} or try someone new, right from your job page.`,
+      button: { label: 'Rate your pro', url: jobUrl },
+    }))
+  } else if (statusChanged && b.booking_status === 'cancelled' && old?.booking_status !== 'cancelled') {
+    // Only tell the customer when MowList cancelled it (they know when they did).
+    const { data: ev } = await db.from('booking_status_events')
+      .select('metadata_json').eq('booking_id', b.id).eq('status', 'cancelled')
+      .order('created_at', { ascending: false }).limit(1).maybeSingle()
+    if ((ev?.metadata_json as any)?.source === 'plan_card_declined') {
+      results.customer = await send(customer?.email, `Your mow on ${when} was cancelled`, emailHtml({
+        color: COLORS.cancelled, tag: 'Cancelled', title: 'This visit was cancelled',
+        body: 'We couldn’t hold your card in time, so this one visit was cancelled. You weren’t charged, and your plan continues. Update your card to keep your next visit.',
+        button: { label: 'Update card', url: `${SITE_URL}/dashboard/payment` },
+      }))
+    }
+  }
+
+  // ----- Pro -----
+  if (proChanged && ['provider_assigned', 'booked'].includes(b.booking_status)) {
+    results.pro = await send(pro?.email, `New job: ${when}`, emailHtml({
+      color: COLORS.scheduled, tag: 'New job', title: `You’re booked for ${when}`,
+      body: `${where}. You’ll make $${payout}. When you head over, tap “I’m on my way”. Can’t make it? Hand it back from the job before you leave.`,
+      button: { label: 'Open job', url: proUrl },
+    }))
+  } else if (statusChanged && b.booking_status === 'completed' && old?.booking_status === 'pending_review') {
+    results.pro = await send(pro?.email, `Approved: $${payout} is on its way`, emailHtml({
+      color: COLORS.done, tag: 'Paid', title: `You earned $${payout}`,
+      body: `The customer’s job on ${when} is approved. Your payout is on its way to your bank.`,
+      button: { label: 'See earnings', url: `${SITE_URL}/pro/earnings` },
+    }))
+  } else if (statusChanged && b.booking_status === 'disputed') {
+    results.pro = await send(pro?.email, 'Customer reported a problem', emailHtml({
+      color: COLORS.problem, tag: 'Fix needed', title: 'The customer reported a problem',
+      body: `For the job on ${when} at ${where}. Open the job to see what they flagged, fix it, and send a new After photo. Your payout is held until then.`,
+      button: { label: 'Open job', url: proUrl },
+    }))
+  }
+
+  return json({ ok: true, results })
+})

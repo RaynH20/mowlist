@@ -41,9 +41,8 @@ export default function DashboardLayout() {
   }
 
   const navItems = [
-    { path: '/dashboard', label: 'Dashboard', icon: Home },
-    { path: '/dashboard/services', label: 'My Services', icon: Calendar },
-    { path: '/dashboard/track', label: 'Track Service', icon: MapPin },
+    { path: '/dashboard', label: 'Home', icon: Home },
+    { path: '/dashboard/services', label: 'My Mows', icon: Calendar },
     { path: '/dashboard/payment', label: 'Payment', icon: CreditCard },
     { path: '/dashboard/settings', label: 'Settings', icon: Settings },
   ]

@@ -5,11 +5,11 @@ import { Elements, CardElement, useElements, useStripe } from '@stripe/react-str
 import { ChevronLeft, CreditCard, Lock, Shield, AlertCircle, Loader2, Trash2, Check, Clock } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
 import { supabase } from '../lib/supabase'
-import { isWaitingForPro } from '../lib/matching'
 import { calculateAddonTotal, hydrateAddons } from '../lib/addons'
 import { reportError } from '../lib/errorReporting'
 import {
   createPaymentIntent,
+  createSetupIntent,
   listPaymentMethods,
   type SavedPaymentMethod,
   getCardBrandLabel,
@@ -140,6 +140,19 @@ function CheckoutForm() {
     ? Math.max(0, Number(existingBooking.estimated_price) - addonTotal)
     : basePrice
 
+  // Card holds expire after about 7 days. For a visit more than 5 days out we
+  // save the card now and hold it automatically 2 days before the visit
+  // (hold-plan-visits). Sooner visits are held right away.
+  const daysUntilVisit = existingBooking?.scheduled_date
+    ? Math.round(
+        (new Date(existingBooking.scheduled_date + 'T00:00:00').getTime() - new Date(new Date().toDateString()).getTime()) / 86400000
+      )
+    : 0
+  const holdLater = !!existingBooking && daysUntilVisit > 5
+  const alreadyHandled = !!existingBooking && (
+    ['authorized', 'captured'].includes(existingBooking.payment_status) || existingBooking.hold_scheduled
+  )
+
   // Load saved payment methods
   useEffect(() => {
     if (!user) {
@@ -180,6 +193,32 @@ function CheckoutForm() {
     }
 
     setIsProcessing(true)
+
+    if (holdLater) {
+      try {
+        // Save a new card (or use the saved one), then tell MowList to hold it
+        // 2 days before the visit.
+        if (!selectedCardId) {
+          const cardElement = elements.getElement(CardElement)!
+          const { clientSecret } = await createSetupIntent({ user_id: user.id, customer_email: email, customer_name: name })
+          if (!clientSecret) throw new Error('No client secret returned from payment server')
+          const { error, setupIntent } = await stripe.confirmCardSetup(clientSecret, {
+            payment_method: { card: cardElement, billing_details: { name: name || undefined, email: email || undefined } },
+          })
+          if (error) throw new Error(error.message)
+          if (setupIntent?.status !== 'succeeded') throw new Error(`Card setup status: ${setupIntent?.status}`)
+        }
+        const { error: rpcErr } = await supabase.rpc('schedule_card_hold', { p_booking_id: bookingId })
+        if (rpcErr) throw rpcErr
+        navigate(`/job/${bookingId}`, { replace: true })
+      } catch (err: any) {
+        reportError(err, 'checkout_hold_later', { booking_id: bookingId, saved_card: !!selectedCardId })
+        setPaymentError(err.message || 'Could not save your card. Please try again.')
+        setIsProcessing(false)
+      }
+      return
+    }
+
     try {
       // Create PaymentIntent via Edge Function
       // The server reads the price and the customer from the booking itself.
@@ -238,18 +277,8 @@ function CheckoutForm() {
         paymentIntent?.status === 'processing'
 
       if (authorized) {
-        navigate('/booking-confirmation', {
-          state: {
-            bookingId,
-            total,
-            paymentIntentId: paymentIntent.id,
-            serviceType,
-            lawnSize,
-            // BookingConfirmationPage already knows how to render these — it
-            // was just never handed them, so the add-on block never appeared.
-            selectedAddons: bookingAddons,
-          },
-        })
+        // Straight to the live job screen: matching starts there.
+        navigate(`/job/${bookingId}`, { replace: true })
       } else {
         throw new Error(`Payment status: ${paymentIntent?.status}`)
       }
@@ -281,29 +310,9 @@ function CheckoutForm() {
     )
   }
 
-  // Safety check: if paying for an existing booking that hasn't been
-  // accepted by a pro yet, redirect to the pending page so we don't
-  // accidentally charge MowList's main account.
-  if (isPayingExisting && existingBooking && isWaitingForPro(existingBooking.booking_status)) {
-    return (
-      <div className="min-h-screen bg-slate-50 p-4 flex items-center justify-center">
-        <div className="bg-white rounded-xl p-6 max-w-md border border-amber-200">
-          <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center mb-3">
-            <Clock className="text-amber-600" size={24} />
-          </div>
-          <h2 className="text-lg font-bold text-slate-900 mb-2">A pro hasn't accepted yet</h2>
-          <p className="text-slate-600 text-sm mb-4">
-            We'll let you pay as soon as a local pro accepts your booking. Hang tight!
-          </p>
-          <Link
-            to={`/booking-pending/${existingBookingId}`}
-            className="inline-flex items-center gap-2 bg-[#22C55E] text-white px-5 py-2.5 rounded-lg font-medium hover:bg-[#16A34A] transition-colors text-sm"
-          >
-            View status
-          </Link>
-        </div>
-      </div>
-    )
+  // Already paid or card already saved for this booking: nothing to do here.
+  if (alreadyHandled) {
+    return <Navigate to={`/job/${existingBookingId}`} replace />
   }
 
   return (
@@ -316,8 +325,8 @@ function CheckoutForm() {
           <ChevronLeft size={18} /> Back to booking
         </Link>
 
-        <h1 className="text-3xl font-bold text-slate-900 mb-2">Checkout</h1>
-        <p className="text-slate-600 mb-6">Secure payment powered by Stripe</p>
+        <h1 className="text-3xl font-bold text-slate-900 mb-2">Confirm your mow</h1>
+        <p className="text-slate-600 mb-6">Last step. Then we find your pro right away.</p>
 
         <form onSubmit={handleSubmit}>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -531,12 +540,13 @@ function CheckoutForm() {
                   </>
                 ) : (
                   <>
-                    <Lock size={20} /> Hold ${(total + surchargeCap).toFixed(2)} on card
+                    <Lock size={20} /> {holdLater ? 'Save card & book' : `Hold $${(total + surchargeCap).toFixed(2)} on card`}
                   </>
                 )}
               </button>
 
               <p className="text-xs text-slate-600 text-center leading-relaxed">
+                {holdLater && <>We'll hold ${(total + surchargeCap).toFixed(2)} on this card 2 days before your visit. </>}
                 You're not charged now. You're charged ${total.toFixed(2)} only after you approve the finished work
                 {surchargeCap > 0 && (
                   <> (plus ${surchargeCap.toFixed(2)} only if the lawn is over 9 inches and the pro photographs it)</>

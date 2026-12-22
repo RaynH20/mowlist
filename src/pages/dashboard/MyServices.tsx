@@ -5,6 +5,8 @@ import { useAuth } from '../../lib/auth-context'
 import { getCustomerDashboardBookings, type CustomerBookingDetails } from '../../lib/customerDashboard'
 import CustomerJobCard from '../../components/CustomerJobCard'
 import PlanCard from '../../components/PlanCard'
+import StageLegend from '../../components/StageLegend'
+import { useLiveRefresh } from '../../lib/useLiveBooking'
 import { getMyPlans, type ServicePlan } from '../../lib/plans'
 
 const YARD_SIZE_LABELS: Record<string, string> = {
@@ -48,7 +50,6 @@ export default function MyServices() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [showPastServices, setShowPastServices] = useState(false)
-  const [expandedBookingId, setExpandedBookingId] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [plans, setPlans] = useState<ServicePlan[]>([])
 
@@ -56,7 +57,8 @@ export default function MyServices() {
     if (!user) return
     let cancelled = false
     const fetch = async () => {
-      setLoading(true)
+      // Spinner only on the first load; live refreshes update quietly.
+      if (reloadKey === 0) setLoading(true)
       setError(null)
       try {
         const [bookingsRes, plansRes] = await Promise.all([
@@ -77,6 +79,9 @@ export default function MyServices() {
     fetch()
     return () => { cancelled = true }
   }, [user, reloadKey])
+
+  // Live: re-load when any of this customer's bookings change.
+  useLiveRefresh('bookings', user ? `customer_id=eq.${user.id}` : null, () => setReloadKey((k) => k + 1))
 
   if (loading) {
     return (
@@ -138,7 +143,10 @@ export default function MyServices() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-slate-900 mb-6">My Services</h1>
+      <h1 className="text-2xl font-bold text-slate-900 mb-2">My Mows</h1>
+      <p className="text-sm text-slate-500 mb-3">Tap any mow to see it live.</p>
+      <StageLegend />
+      <div className="mb-6" />
 
       {isEmpty ? (
         <div className="bg-white rounded-xl shadow-sm p-8 text-center">
@@ -184,7 +192,7 @@ export default function MyServices() {
               </p>
               <div className="space-y-3">
                 {needsReview.map((booking) => (
-                  <Link key={booking.id} to={`/dashboard/track?booking=${booking.id}`} className="block">
+                  <Link key={booking.id} to={`/job/${booking.id}`} className="block">
                     <CustomerJobCard
                       booking={booking}
                       address={booking.address}
@@ -214,7 +222,7 @@ export default function MyServices() {
               </div>
               <div className="space-y-3">
                 {activeNow.map((booking) => (
-                  <Link key={booking.id} to={`/dashboard/track?booking=${booking.id}`} className="block">
+                  <Link key={booking.id} to={`/job/${booking.id}`} className="block">
                     <CustomerJobCard
                       booking={booking}
                       address={booking.address}
@@ -240,19 +248,16 @@ export default function MyServices() {
                 </span>
               </div>
               <div className="space-y-3">
-                {recentlyCompleted.map((booking) => {
-                  const isExpanded = expandedBookingId === booking.id
-                  return (
-                  <div key={booking.id}>
+                {recentlyCompleted.map((booking) => (
+                  <Link key={booking.id} to={`/job/${booking.id}`} className="block">
                     <CustomerJobCard
                       booking={booking}
                       address={booking.address}
-                      expanded={isExpanded}
-                      onToggle={() => setExpandedBookingId(isExpanded ? null : booking.id)}
+                      expanded={false}
+                      onToggle={() => {}}
                     />
-                  </div>
-                  )
-                })}
+                  </Link>
+                ))}
               </div>
             </div>
           )}
@@ -262,28 +267,22 @@ export default function MyServices() {
             <div className="mb-8">
               <div className="flex items-center gap-2 mb-3">
                 <Scissors size={18} className="text-[#22C55E]" />
-                <h2 className="text-lg font-semibold text-slate-900">Upcoming Services</h2>
+                <h2 className="text-lg font-semibold text-slate-900">Upcoming</h2>
                 <span className="text-xs bg-green-100 text-[#22C55E] px-2 py-0.5 rounded-full font-medium">
                   {upcoming.length}
                 </span>
               </div>
               <div className="space-y-3">
-                {/* Expand in place: bookings still waiting for a pro aren't on the
-                    Track page, so linking there hid Cancel / Get help. */}
-                {upcoming.map((booking) => {
-                  const isExpanded = expandedBookingId === booking.id
-                  return (
-                    <div key={booking.id}>
-                      <CustomerJobCard
-                        booking={booking}
-                        address={booking.address}
-                        expanded={isExpanded}
-                        onToggle={() => setExpandedBookingId(isExpanded ? null : booking.id)}
-                        onAction={() => setReloadKey((k) => k + 1)}
-                      />
-                    </div>
-                  )
-                })}
+                {upcoming.map((booking) => (
+                  <Link key={booking.id} to={`/job/${booking.id}`} className="block">
+                    <CustomerJobCard
+                      booking={booking}
+                      address={booking.address}
+                      expanded={false}
+                      onToggle={() => {}}
+                    />
+                  </Link>
+                ))}
               </div>
             </div>
           )}
@@ -295,7 +294,7 @@ export default function MyServices() {
                 onClick={() => setShowPastServices(!showPastServices)}
                 className="flex items-center gap-2 mb-3 hover:opacity-80 transition-opacity"
               >
-                <h2 className="text-lg font-semibold text-slate-900">Past Services</h2>
+                <h2 className="text-lg font-semibold text-slate-900">Past</h2>
                 <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">
                   {allPast.length}
                 </span>
@@ -304,7 +303,7 @@ export default function MyServices() {
               {showPastServices && (
                 <div className="space-y-3">
                   {allPast.slice(0, 10).map((booking) => (
-                    <Link key={booking.id} to={`/dashboard/track?booking=${booking.id}`} className="block">
+                    <Link key={booking.id} to={`/job/${booking.id}`} className="block">
                       <CustomerJobCard
                         booking={booking}
                         address={booking.address}
