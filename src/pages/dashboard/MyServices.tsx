@@ -4,6 +4,8 @@ import { Loader2, AlertCircle, Scissors, Zap, CheckCircle2, ChevronDown } from '
 import { useAuth } from '../../lib/auth-context'
 import { getCustomerDashboardBookings, type CustomerBookingDetails } from '../../lib/customerDashboard'
 import CustomerJobCard from '../../components/CustomerJobCard'
+import PlanCard from '../../components/PlanCard'
+import { getMyPlans, type ServicePlan } from '../../lib/plans'
 
 const YARD_SIZE_LABELS: Record<string, string> = {
   small: 'Small Yard',
@@ -48,6 +50,7 @@ export default function MyServices() {
   const [showPastServices, setShowPastServices] = useState(false)
   const [expandedBookingId, setExpandedBookingId] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [plans, setPlans] = useState<ServicePlan[]>([])
 
   useEffect(() => {
     if (!user) return
@@ -56,8 +59,13 @@ export default function MyServices() {
       setLoading(true)
       setError(null)
       try {
-        const bookingsRes = await getCustomerDashboardBookings(user.id)
+        const [bookingsRes, plansRes] = await Promise.all([
+          getCustomerDashboardBookings(user.id),
+          getMyPlans().catch(() => ({ data: [] as ServicePlan[], error: null })),
+        ])
         if (cancelled) return
+        // Plans table missing (migration 33 not run) just means no plan cards.
+        setPlans(plansRes.error ? [] : plansRes.data)
         if (bookingsRes.error) setError(bookingsRes.error.message)
         else setBookings(bookingsRes.data || [])
       } catch (err) {
@@ -126,7 +134,7 @@ export default function MyServices() {
   )
   const allPast = [...pastOnly, ...olderCompleted]
 
-  const isEmpty = bookings.length === 0
+  const isEmpty = bookings.length === 0 && plans.length === 0
 
   return (
     <div>
@@ -149,6 +157,15 @@ export default function MyServices() {
         </div>
       ) : (
         <>
+          {/* ============ 0. YOUR PLAN (weekly / every 2 weeks) ============ */}
+          {plans.length > 0 && (
+            <div className="mb-8 space-y-3">
+              {plans.map((plan) => (
+                <PlanCard key={plan.id} plan={plan} onChanged={() => setReloadKey((k) => k + 1)} />
+              ))}
+            </div>
+          )}
+
           {/* ============ 1. NEEDS YOUR REVIEW (24h clock is running) ============ */}
           {needsReview.length > 0 && (
             <div className="mb-8">

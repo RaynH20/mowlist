@@ -12,6 +12,7 @@ import BookingStatusTracker from './BookingStatusTracker'
 import ReviewAndApproveSection from './ReviewAndApproveSection'
 import DisputedWaitingSection from './DisputedWaitingSection'
 import RateYourProSection from './RateYourProSection'
+import ProChoiceSection from './ProChoiceSection'
 import ErrorBoundary from './ErrorBoundary'
 import { markBookingAsReviewed } from '../lib/api'
 import { cancelBooking } from '../lib/stripeCustomer'
@@ -89,7 +90,9 @@ export default function CustomerJobCard({
       // function also withdraws any open offers. Once a pro has accepted,
       // the edge function cancels and releases the card hold.
       let done = false
-      if (isWaitingForPro(booking.booking_status)) {
+      // Plan visits already have a card hold while matching, so they go
+      // through the edge function, which releases it.
+      if (isWaitingForPro(booking.booking_status) && !(booking as any).payment_intent_id) {
         const { status, error } = await cancelMatching(booking.id)
         if (!error && status === 'cancelled') done = true
         else if (error && !isMissingFunctionError(error)) throw error
@@ -224,7 +227,17 @@ export default function CustomerJobCard({
       {/* ============= EXPANDED BODY ============= */}
       {expanded && (
         <div className="px-4 pb-4 border-t border-slate-100 space-y-3 pt-3">
-          {/* No-show recovery: the original pro missed the date */}
+          {/* Plan visit whose saved card didn't go through */}
+          {(booking as any).plan_id && booking.payment_status === 'failed' && !isCancelled && (
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+              <p className="font-semibold">Your saved card didn't go through for this visit.</p>
+              <p className="text-xs mt-1">
+                Add a working card under <Link to="/dashboard/payment" className="underline font-semibold">Payment</Link>.
+                We'll try again tomorrow. If it still doesn't work the day before, this visit is cancelled (your plan continues).
+              </p>
+            </div>
+          )}
+                    {/* No-show recovery: the original pro missed the date */}
           {wasMissed && (
             <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
               <p className="font-semibold">Your pro missed the scheduled date. Sorry about that.</p>
@@ -288,6 +301,14 @@ export default function CustomerJobCard({
           {isCompleted && (booking as any).provider_id && (
             <RateYourProSection
               booking={booking}
+              proName={(booking as any).provider_name || 'your pro'}
+            />
+          )}
+
+          {/* Completed — keep this pro, try someone new, or never again. */}
+          {isCompleted && (booking as any).provider_id && (
+            <ProChoiceSection
+              providerId={(booking as any).provider_id}
               proName={(booking as any).provider_name || 'your pro'}
             />
           )}

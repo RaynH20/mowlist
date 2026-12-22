@@ -98,8 +98,7 @@ function CheckoutForm() {
     supabase
       .from('bookings')
       .select(`
-        id, booking_status, estimated_price, scheduled_date, scheduled_time_window,
-        yard_size_category, service_frequency, address_id, selected_addons, overgrown_surcharge_max,
+        *,
         address:addresses(street_1, city, state, zip_code),
         pro:provider_profiles(display_name)
       `)
@@ -192,8 +191,9 @@ function CheckoutForm() {
       if (selectedCardId) {
         // Use saved card
         intentParams.payment_method_id = selectedCardId
-      } else if (saveCard) {
-        // Save the new card after payment
+      } else if (saveCard || existingBooking?.plan_id) {
+        // Save the new card after payment. Weekly / every-2-weeks plans always
+        // save it: later visits are held on this card automatically.
         intentParams.save_card = true
       }
 
@@ -477,7 +477,12 @@ function CheckoutForm() {
                     )}
 
                     {/* Save card checkbox (only for new cards) */}
-                    {selectedCardId === null && (
+                    {selectedCardId === null && existingBooking?.plan_id && (
+                      <p className="text-xs text-slate-600 mt-2">
+                        This card is saved for your plan. Each future visit is held on it 2 days ahead and charged only after you approve the work.
+                      </p>
+                    )}
+                    {selectedCardId === null && !existingBooking?.plan_id && (
                       <label className="flex items-center gap-2 mt-2 cursor-pointer">
                         <input
                           type="checkbox"

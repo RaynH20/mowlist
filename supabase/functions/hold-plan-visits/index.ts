@@ -1,0 +1,179 @@
+// Supabase Edge Function: hold-plan-visits
+//
+// Runs on a schedule (every hour). Two jobs:
+//   1. Creates the next visit for every weekly / every-2-weeks plan that's
+//      due within 2 days (create_due_plan_visits in 33_recurring_plans.sql).
+//      Those visits go straight to the customer's regular pro or to matching.
+//   2. Places a card hold on each plan visit that doesn't have one yet, using
+//      the card the customer saved at their first visit (off-session, manual
+//      capture: nothing is charged until the customer approves the work or
+//      the 24-hour review window passes — same as every other booking).
+//
+// A card that's declined is retried once a day. If it still hasn't gone
+// through the day before the visit, the visit is cancelled so no pro mows
+// a lawn that can't be paid for.
+//
+// Only callable with the service role key (Authorization: Bearer <key>)
+// or the CRON_SECRET (x-cron-secret header).
+
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
+
+const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY')!
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const CRON_SECRET = Deno.env.get('CRON_SECRET') || ''
+
+const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
+function isoDate(d: Date) {
+  return d.toISOString().slice(0, 10)
+}
+
+async function stripe(path: string, method: 'GET' | 'POST', params?: URLSearchParams, idempotencyKey?: string) {
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${STRIPE_SECRET_KEY}`,
+    'Content-Type': 'application/x-www-form-urlencoded',
+  }
+  if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey
+  const url = `https://api.stripe.com/v1/${path}${method === 'GET' && params ? `?${params}` : ''}`
+  const res = await fetch(url, {
+    method,
+    headers,
+    body: method === 'POST' && params ? params.toString() : undefined,
+  })
+  const data = await res.json()
+  return { ok: res.ok, data }
+}
+
+// The customer's saved card: their default, else the newest card on file.
+async function savedCard(customerId: string): Promise<string | null> {
+  const cust = await stripe(`customers/${customerId}`, 'GET')
+  const def = cust.ok ? cust.data?.invoice_settings?.default_payment_method : null
+  if (typeof def === 'string' && def) return def
+  const list = await stripe('payment_methods', 'GET', new URLSearchParams({ customer: customerId, type: 'card', limit: '1' }))
+  return list.ok ? list.data?.data?.[0]?.id ?? null : null
+}
+
+serve(async (req) => {
+  const bearer = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')
+  const cronHeader = req.headers.get('x-cron-secret') || ''
+  const authorized =
+    bearer === SUPABASE_SERVICE_ROLE_KEY || (CRON_SECRET !== '' && cronHeader === CRON_SECRET)
+  if (!authorized) return json({ error: 'Not allowed' }, 401)
+
+  const summary = { created: 0, held: 0, declined: 0, cancelled: 0, skipped: 0, errors: [] as string[] }
+
+  // 1. Create due visits.
+  const { data: created, error: createErr } = await supabaseAdmin.rpc('create_due_plan_visits')
+  if (createErr) summary.errors.push(`create_due_plan_visits: ${createErr.message}`)
+  else summary.created = Number(created) || 0
+
+  // 2. Hold cards for plan visits that need it.
+  const today = new Date()
+  const horizon = new Date(today.getTime() + 2 * 86400000)
+  const tomorrow = new Date(today.getTime() + 86400000)
+
+  const { data: visits, error: visitsErr } = await supabaseAdmin
+    .from('bookings')
+    .select('id, plan_id, customer_id, estimated_price, overgrown_surcharge_max, scheduled_date, booking_status, payment_status, payment_intent_id, updated_at')
+    .not('plan_id', 'is', null)
+    .in('payment_status', ['pending', 'failed'])
+    .is('payment_intent_id', null)
+    .not('booking_status', 'in', '(cancelled,completed,refunded,disputed)')
+    .lte('scheduled_date', isoDate(horizon))
+    .limit(200)
+
+  if (visitsErr) {
+    summary.errors.push(`load visits: ${visitsErr.message}`)
+    return json(summary, 500)
+  }
+
+  // The first visit of each plan is paid by the customer at checkout, like
+  // any booking — only the automatic visits after it are held here.
+  const planIds = [...new Set((visits || []).map((v: any) => v.plan_id))]
+  const { data: plans } = planIds.length
+    ? await supabaseAdmin.from('service_plans').select('template_booking_id').in('id', planIds)
+    : { data: [] as any[] }
+  const firstVisits = new Set((plans || []).map((p: any) => p.template_booking_id))
+
+  for (const v of visits || []) {
+    if (firstVisits.has(v.id)) continue
+    try {
+      const { data: user } = await supabaseAdmin
+        .from('users').select('stripe_customer_id, email').eq('id', v.customer_id).maybeSingle()
+      const customerId = user?.stripe_customer_id
+      const pm = customerId ? await savedCard(customerId) : null
+
+      let ok = false
+      if (customerId && pm) {
+        const amountCents =
+          Math.round(Number(v.estimated_price) * 100) +
+          Math.round(Math.max(0, Number(v.overgrown_surcharge_max || 0)) * 100)
+        const params = new URLSearchParams()
+        params.append('amount', String(amountCents))
+        params.append('currency', 'usd')
+        params.append('customer', customerId)
+        params.append('payment_method', pm)
+        params.append('off_session', 'true')
+        params.append('confirm', 'true')
+        params.append('capture_method', 'manual')
+        params.append('metadata[booking_id]', v.id)
+        params.append('metadata[mowlist_user_id]', v.customer_id)
+        params.append('metadata[source]', 'service_plan')
+        params.append('description', `MowList visit #${v.id.slice(0, 8)}`)
+        if (user?.email) params.append('receipt_email', user.email)
+
+        // One attempt per visit per day.
+        const res = await stripe('payment_intents', 'POST', params, `mowlist_plan_hold_${v.id}_${isoDate(today)}`)
+        const pi = res.data?.error?.payment_intent || res.data
+        if (res.ok && pi?.status === 'requires_capture') {
+          await supabaseAdmin
+            .from('bookings')
+            .update({ payment_intent_id: pi.id, payment_status: 'authorized', updated_at: new Date().toISOString() })
+            .eq('id', v.id)
+            .is('payment_intent_id', null)
+          summary.held++
+          ok = true
+        } else if (!res.ok) {
+          summary.errors.push(`${v.id.slice(0, 8)}: ${res.data?.error?.code || res.data?.error?.message || 'stripe error'}`)
+        }
+      } else {
+        summary.skipped++
+      }
+
+      if (!ok) {
+        summary.declined++
+        const dueSoon = v.scheduled_date && v.scheduled_date <= isoDate(tomorrow)
+        if (dueSoon) {
+          // Still no hold the day before: cancel this visit (the plan continues).
+          await supabaseAdmin
+            .from('bookings')
+            .update({ booking_status: 'cancelled', payment_status: 'failed', provider_id: null, updated_at: new Date().toISOString() })
+            .eq('id', v.id)
+            .is('payment_intent_id', null)
+          await supabaseAdmin.from('pending_offers')
+            .update({ response: 'expired', responded_at: new Date().toISOString() })
+            .eq('booking_id', v.id).is('response', null)
+          await supabaseAdmin.from('booking_status_events').insert({
+            booking_id: v.id, status: 'cancelled', metadata_json: { source: 'plan_card_declined' },
+          })
+          summary.cancelled++
+        } else if (v.payment_status !== 'failed') {
+          await supabaseAdmin.from('bookings').update({ payment_status: 'failed' }).eq('id', v.id)
+        }
+      }
+    } catch (err) {
+      summary.errors.push(`${v.id.slice(0, 8)}: ${(err as Error).message}`)
+    }
+  }
+
+  return json(summary)
+})

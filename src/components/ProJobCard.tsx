@@ -9,6 +9,8 @@ import { serviceTypeLabel, yardSizeLabel, serviceFrequencyLabel, formatBookingSt
 import { hydrateAddons } from '../lib/addons'
 import PerServicePhotoUploader from './PerServicePhotoUploader'
 import OvergrownFlag from './OvergrownFlag'
+import { releaseVisit } from '../lib/plans'
+import { reportError } from '../lib/errorReporting'
 import CustomerPhotoViewer from './CustomerPhotoViewer'
 import AddonBadges from './AddonBadges'
 import ProStatusStepper from './ProStatusStepper'
@@ -31,6 +33,9 @@ interface ProJobCardProps {
   onAccept?: (job: ProBookingWithDetails) => void
   onDecline?: (job: ProBookingWithDetails) => void
   actionInProgress?: boolean
+  // Called after the pro hands an upcoming job back ("Can't make this one").
+  // Defaults to reloading the page.
+  onReleased?: (job: ProBookingWithDetails) => void
 
   // Where to link for "Open full details" — defaults to /pro/available
   detailsLink?: string
@@ -430,6 +435,11 @@ export default function ProJobCard({
                 </button>
               )}
 
+              {/* Upcoming job the pro can't make: hand it back before heading out */}
+              {job.booking_status === 'provider_assigned' && onUpdate && !hideActions && (
+                <ReleaseJobButton job={job} onReleased={onReleased} />
+              )}
+
               {/* Open full details link */}
               <Link
                 to={`${detailsLink}?booking=${job.id}`}
@@ -478,4 +488,68 @@ function formatProDate(d: string | null): string {
 
 function truncateAddress(addr: string): string {
   return addr.split(',')[0].trim()
+}
+
+
+function ReleaseJobButton({
+  job,
+  onReleased,
+}: {
+  job: ProBookingWithDetails
+  onReleased?: (job: ProBookingWithDetails) => void
+}) {
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const release = async () => {
+    setBusy(true)
+    setError(null)
+    const { error } = await releaseVisit(job.id)
+    setBusy(false)
+    if (error) {
+      setError(error.message || 'Could not release this job.')
+      reportError(error, 'pro_release_visit', { booking_id: job.id })
+      return
+    }
+    if (onReleased) onReleased(job)
+    else window.location.reload()
+  }
+
+  if (!confirming) {
+    return (
+      <button
+        onClick={() => setConfirming(true)}
+        className="w-full text-sm text-slate-600 hover:text-slate-900 py-2 font-medium"
+      >
+        Can't make this one?
+      </button>
+    )
+  }
+  return (
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+      <p className="text-sm font-semibold text-slate-900">Hand this job back?</p>
+      <p className="text-xs text-slate-600 mt-1">
+        It goes to another nearby pro. The customer isn't charged and you won't get a strike.
+      </p>
+      {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
+      <div className="flex gap-2 mt-3">
+        <button
+          onClick={() => setConfirming(false)}
+          disabled={busy}
+          className="flex-1 bg-white border border-slate-200 text-slate-700 py-2 rounded-lg text-sm font-semibold"
+        >
+          Keep it
+        </button>
+        <button
+          onClick={release}
+          disabled={busy}
+          className="flex-1 bg-slate-900 text-white py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50"
+        >
+          {busy && <Loader2 size={14} className="animate-spin" />}
+          Hand it back
+        </button>
+      </div>
+    </div>
+  )
 }

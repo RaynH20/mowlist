@@ -37,7 +37,7 @@ export default function HomePage() {
     },
     {
       q: 'Can I skip a week or cancel anytime?',
-      a: 'Yes. Weekly and bi-weekly customers can skip any week, pause for a season, or cancel — no fees, no questions. One-time bookings can be rescheduled up to 24 hours before the visit.',
+      a: 'Yes. Cancel any single visit free with one tap before your pro is on the way, or stop your weekly or every-2-weeks plan anytime. No fees.',
     },
     {
       q: 'When do I get charged?',
@@ -527,11 +527,11 @@ export default function HomePage() {
                 Your lawn on autopilot.
               </h2>
               <p className="text-lg text-white/90 mb-8">
-                Skip a week, change your service, see photos from your last mow, message your pro — all from the MowList app.
+                Keep your pro or try someone new, skip a visit, and see photos from every mow, all from your MowList account.
               </p>
               <ul className="space-y-4 mb-8">
                 {[
-                  'One-tap reschedule when life happens',
+                  'Keep your pro, or switch after any visit',
                   'See your pro\'s photo and ETA on visit day',
                   'Before/after photos after every service',
                   'Manage multiple properties from one account',

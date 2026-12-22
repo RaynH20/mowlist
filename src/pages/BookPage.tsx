@@ -10,6 +10,8 @@ import { getCustomerFavorites, type Favorite } from '../lib/api'
 import { YARD_SIZES, getBasePrice, calculateQuoteTotal } from '../lib/pricing'
 import { lookupZip } from '../lib/serviceAreas'
 import { loadBookingDraft, saveBookingDraft, clearBookingDraft, type BookingDraft } from '../lib/bookingDraft'
+import { PRO_PREFERENCES, createServicePlan, isMissingPlansSchema, type ProPreference } from '../lib/plans'
+import { reportError } from '../lib/errorReporting'
 import { GATE_WIDTH_OPTIONS, isGateAccess, describeGateForCustomer, isMissingColumnError } from '../lib/equipment'
 
 type SelectedAddon = { id: string; name: string; price: number; icon: string }
@@ -442,6 +444,9 @@ export default function BookPage() {
 
   const overgrownCap = calculateOvergrownCap(calculateMowingBase())
   const [acceptedSurchargeTerms, setAcceptedSurchargeTerms] = useState(false)
+  // Weekly / every-2-weeks: who mows each visit (migration 33)
+  const [proPreference, setProPreference] = useState<ProPreference>('keep')
+  const isRecurring = formData.frequency === 'weekly' || formData.frequency === 'biweekly'
 
   const mapYardSizeToSchema = (size: string): 'small' | 'standard' | 'large' | 'custom_quote' => {
     if (size === 'medium') return 'standard'
@@ -542,6 +547,16 @@ export default function BookPage() {
       }
       if (bookingError || !newBooking) {
         throw bookingError || new Error('Failed to create booking.')
+      }
+
+      // Weekly / every-2-weeks: set up the plan so later visits are created
+      // automatically. Must happen before the booking goes to matching
+      // (booking-pending page), so the first visit uses the chosen preference.
+      if (isRecurring) {
+        const { error: planError } = await createServicePlan(newBooking.id, proPreference)
+        if (planError && !isMissingPlansSchema(planError)) {
+          reportError(planError, 'create_service_plan', { booking_id: newBooking.id })
+        }
       }
 
       clearBookingDraft()
@@ -794,7 +809,11 @@ export default function BookPage() {
               {!isCustomQuote && isAddonAvailableFor('lawn_mowing') && (
                 <div className="mb-6">
                   <h3 className="font-bold text-slate-900 mb-1 text-sm">Add-ons <span className="text-slate-400 font-normal text-xs">(optional)</span></h3>
-                  <p className="text-slate-400 text-[11px] mb-3">Added to each visit.</p>
+                  <p className="text-slate-400 text-[11px] mb-3">
+                    {isRecurring
+                      ? 'Edging and bagging repeat every visit. Hedge trimming and leaf cleanup are for your first visit only.'
+                      : 'Added to this visit.'}
+                  </p>
                   <div className="grid grid-cols-1 gap-2">
                     {ADDON_CATALOG.map((a) => {
                       const selected = formData.selectedAddons.some((s) => s.id === a.id)
@@ -1128,6 +1147,33 @@ export default function BookPage() {
                   <span className="font-semibold text-slate-500">Frequency</span>
                   <span className="font-bold text-slate-800">{frequencies.find((f) => f.id === formData.frequency)?.name ?? 'One-Time'}</span>
                 </div>
+                {isRecurring && (
+                  <div className="py-2 border-b border-slate-100">
+                    <span className="font-semibold text-slate-500">Who mows each visit?</span>
+                    <div className="grid grid-cols-1 gap-2 mt-2">
+                      {PRO_PREFERENCES.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => setProPreference(p.id)}
+                          className={`p-3 border text-left rounded-xl transition-all flex justify-between items-start gap-2 ${
+                            proPreference === p.id ? 'border-[#22C55E] bg-green-50/50' : 'border-slate-200 bg-white'
+                          }`}
+                        >
+                          <div>
+                            <div className="font-semibold text-slate-800 text-xs">{p.label}</div>
+                            <div className="text-slate-500 text-[11px] mt-0.5">{p.description}</div>
+                          </div>
+                          {proPreference === p.id && <Check size={14} className="text-[#22C55E] flex-shrink-0 mt-0.5" />}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-2">
+                      After each visit you can keep that pro, try someone new, or never get them again. Your next
+                      visit is set up automatically 2 days ahead and your saved card is held, not charged. Cancel your plan anytime.
+                    </p>
+                  </div>
+                )}
                 {formData.selectedAddons.length > 0 && (
                   <div className="flex justify-between py-2 border-b border-slate-100">
                     <span className="font-semibold text-slate-500">Add-ons</span>

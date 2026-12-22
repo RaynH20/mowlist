@@ -78,8 +78,8 @@ export default function HowItWorksPage() {
       answer: 'Your payment is authorized when you book but only charged after the service is completed. We hold the funds to ensure your satisfaction.',
     },
     {
-      question: 'Can I cancel or reschedule?',
-      answer: 'Yes, you can cancel or reschedule up to 24 hours before your scheduled appointment without any fees.',
+      question: 'Can I cancel or skip a visit?',
+      answer: 'Yes. Cancel any visit free with one tap before your pro is on the way. Weekly and every-2-weeks plans can be stopped anytime.',
     },
     {
       question: 'What if it rains?',
