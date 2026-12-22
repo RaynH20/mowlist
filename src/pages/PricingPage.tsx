@@ -206,7 +206,7 @@ export default function PricingPage() {
               </div>
               <div className="bg-slate-50 rounded-xl p-6">
                 <h3 className="font-semibold text-slate-900 mb-2">Can I cancel anytime?</h3>
-                <p className="text-slate-600">Yes. You can cancel or pause recurring service anytime with no fees. One-time bookings can be rescheduled up to 24 hours before your visit.</p>
+                <p className="text-slate-600">Yes. Cancel free with one tap any time before your pro is on the way, and any hold on your card is released right away. After that, tap "Get help" on the job and we'll sort it out.</p>
               </div>
               <div className="bg-slate-50 rounded-xl p-6">
                 <h3 className="font-semibold text-slate-900 mb-2">What about really big or weird yards?</h3>
