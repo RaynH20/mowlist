@@ -41,7 +41,7 @@ export default function ProChoiceSection({ providerId, proName }: ProChoiceSecti
   }
 
   if (!available) return null
-  const first = proName.split(' ')[0] || 'this pro'
+  const first = proName || 'this pro'
 
   return (
     <div className="rounded-lg border border-slate-200 p-3">

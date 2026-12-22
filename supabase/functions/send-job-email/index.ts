@@ -94,7 +94,7 @@ serve(async (req) => {
   }
   const { data: addr } = await db.from('addresses').select('street_1, city').eq('id', b.address_id).maybeSingle()
 
-  const proFirst = esc((pro?.display_name || 'Your pro').split(' ')[0])
+  const proFirst = esc(pro?.display_name || 'Your pro')
   const when = fmtDate(b.scheduled_date)
   const where = addr ? esc(`${addr.street_1}, ${addr.city}`) : 'your address'
   const jobUrl = `${SITE_URL}/job/${b.id}`

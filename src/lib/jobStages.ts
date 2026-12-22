@@ -113,7 +113,8 @@ export const CUSTOMER_STEPS: { stage: JobStage; label: string }[] = [
 
 /** Short status line for a customer, by exact status. */
 export function customerStatusLine(b: StageInput & { provider_name?: string | null }): { title: string; detail: string } {
-  const pro = b.provider_name?.split(' ')[0] || 'Your pro'
+  // Full name: many pros are businesses ("Go Mow Lawncare"), so no first-name guessing.
+  const pro = b.provider_name || 'Your pro'
   if (b.payment_status === 'failed' && !['cancelled', 'completed'].includes(b.booking_status)) {
     return { title: 'Your card didn’t go through', detail: 'Add a working card under Payment. We’ll try again tomorrow.' }
   }
