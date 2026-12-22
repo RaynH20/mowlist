@@ -76,6 +76,7 @@ export default function ProJobCard({
   detailsLink = '/pro/available',
   hideActions = false,
   onPhotoUploaded,
+  onReleased,
 }: ProJobCardProps) {
   const stage = stageStyle(job as any)
   const badgeLabel = shortStatusLabel(job as any, 'pro')
