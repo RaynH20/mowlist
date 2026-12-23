@@ -267,10 +267,14 @@ export default function LiveJobPage() {
             <CreditCard size={18} className="text-slate-400 mt-0.5" />
             <div>
               <p className="font-semibold text-slate-900">
-                ${price.toFixed(2)} · {yardSizeLabel(booking.yard_size_category)} yard
+                {stage === 'cancelled' ? <s className="text-slate-400">${price.toFixed(2)}</s> : `$${price.toFixed(2)}`} · {yardSizeLabel(booking.yard_size_category)}
               </p>
               <p className="text-slate-500 text-xs">
-                {booking.payment_status === 'captured'
+                {stage === 'cancelled'
+                  ? Number(booking.cancellation_fee || 0) > 0
+                    ? `$${Number(booking.cancellation_fee).toFixed(2)} trip fee charged. The rest was released.`
+                    : 'Not charged.'
+                  : booking.payment_status === 'captured'
                   ? 'Paid'
                   : held
                     ? 'Held on your card. Charged only after you approve the work.'
