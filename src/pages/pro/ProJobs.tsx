@@ -71,6 +71,7 @@ export default function ProJobs({ view = 'today' }: { view?: ProJobsView }) {
   const [providerProfileId, setProviderProfileId] = useState<string | null>(null)
   const [recentCancels, setRecentCancels] = useState<ProCancellation[]>([])
   const [tripFeeTotal, setTripFeeTotal] = useState(0)
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
   const loadedOnce = useRef(false)
   // Live: when a customer cancels, approves, or reports a problem, this page
   // updates by itself.
@@ -287,6 +288,21 @@ const openJobs = availableJobs;
     ['on_the_way', 'arrived', 'in_progress', 'disputed'].includes(j.booking_status as string) ||
     (!!j.scheduled_date && j.scheduled_date <= todayStr && j.booking_status !== 'pending_review')
   )
+  // Plain time groups so a pro never has to work out what's past, now or next.
+  const isNow = (j: ProBookingWithDetails) => ['on_the_way', 'arrived', 'in_progress', 'mowing'].includes(j.booking_status as string)
+  const isBooked = (j: ProBookingWithDetails) => ['provider_assigned', 'booked'].includes(j.booking_status as string)
+  const groups = {
+    now: activeAssigned.filter(isNow),
+    fix: activeAssigned.filter((j) => j.booking_status === 'disputed'),
+    overdue: activeAssigned.filter((j) => isBooked(j) && !!j.scheduled_date && j.scheduled_date < todayStr),
+    today: activeAssigned.filter((j) => isBooked(j) && j.scheduled_date === todayStr),
+    coming: activeAssigned
+      .filter((j) => isBooked(j) && (!j.scheduled_date || j.scheduled_date > todayStr))
+      .sort((a, b) => String(a.scheduled_date || '9999').localeCompare(String(b.scheduled_date || '9999'))),
+    waiting: activeAssigned.filter((j) => j.booking_status === 'pending_review'),
+    done: [...completedAssigned].sort((a, b) =>
+      String(b.completed_at || b.scheduled_date || '').localeCompare(String(a.completed_at || a.scheduled_date || ''))),
+  }
   const nextJob = activeAssigned
     .filter((j) => j.booking_status === 'provider_assigned' && j.scheduled_date && j.scheduled_date > todayStr)
     .sort((a, b) => String(a.scheduled_date).localeCompare(String(b.scheduled_date)))[0]
@@ -326,6 +342,74 @@ const openJobs = availableJobs;
       </div>
     )
   }
+
+  const renderGroup = (
+    key: string,
+    title: string,
+    hint: string,
+    jobs: ProBookingWithDetails[],
+    dot: string,
+    opts: { collapsedByDefault?: boolean } = {}
+  ) => {
+    if (jobs.length === 0) return null
+    const open = !opts.collapsedByDefault || openGroups[key]
+    return (
+      <section key={key} className="mb-6">
+        <button
+          onClick={() => opts.collapsedByDefault && setOpenGroups((g) => ({ ...g, [key]: !g[key] }))}
+          className="w-full flex items-center gap-2 mb-2 text-left"
+        >
+          <span className={`w-2.5 h-2.5 rounded-full ${dot}`} />
+          <h2 className="text-base font-bold text-slate-900">{title}</h2>
+          <span className="text-xs font-semibold text-slate-500 bg-slate-100 rounded-full px-2 py-0.5">{jobs.length}</span>
+          {opts.collapsedByDefault && (
+            <span className="ml-auto text-xs font-semibold text-[#16A34A]">{open ? 'Hide' : 'Show'}</span>
+          )}
+        </button>
+        <p className="text-xs text-slate-500 mb-3">{hint}</p>
+        {open && (
+          <div className="space-y-3">
+            {jobs.map((job) => (
+              <ProJobCard
+                key={job.id}
+                job={job}
+                expanded={expandedJob === job.id}
+                onToggle={() => setExpandedJob(expandedJob === job.id ? null : job.id)}
+                onUpdate={handleProgressUpdate}
+                onMarkReadyForReview={handleMarkReadyForReview}
+                actionInProgress={actionInProgress === job.id}
+                onPhotoUploaded={() => fetchJobs()}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  const cancelledList = recentCancels.length > 0 && (
+    <section className="mb-6">
+      <div className="flex items-center gap-2 mb-2">
+        <span className="w-2.5 h-2.5 rounded-full bg-slate-400" />
+        <h2 className="text-base font-bold text-slate-900">Cancelled</h2>
+        <span className="text-xs font-semibold text-slate-500 bg-slate-100 rounded-full px-2 py-0.5">{recentCancels.length}</span>
+      </div>
+      <p className="text-xs text-slate-500 mb-3">Off your schedule. Shown for 24 hours.</p>
+      <div className="space-y-2">
+        {recentCancels.map((c) => (
+          <div key={c.id} className="bg-slate-50 border border-slate-200 border-l-4 border-l-slate-400 rounded-lg p-3 flex items-start justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-slate-700">{cancellationHeadline(c)}</p>
+              {c.where && <p className="text-xs text-slate-500">{c.where}</p>}
+            </div>
+            {(c.cancellation_fee || 0) > 0 && (
+              <p className="text-xs font-bold text-green-700 flex-shrink-0">+${(c.cancellation_fee || 0).toFixed(2)} trip fee</p>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
 
   return (
     <div className="p-4 md:p-6">
@@ -435,77 +519,26 @@ const openJobs = availableJobs;
         </div>
       )}
 
-      {/* Stats Cards */}
-      {view === 'today' && (<>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-        <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-100">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-blue-50 rounded-lg">
-              <Briefcase size={18} className="text-blue-600" />
-            </div>
-            <span className="text-xs text-slate-500">Available</span>
-          </div>
-          <div className="text-2xl font-bold text-slate-900">{openJobs.length}</div>
-          <div className="text-xs text-slate-400">Jobs in your area</div>
-        </div>
+      {/* (Counts and money live on the Earnings tab, to keep Today focused.) */}
 
-        <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-100">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-green-50 rounded-lg">
-              <Calendar size={18} className="text-green-600" />
-            </div>
-            <span className="text-xs text-slate-500">Upcoming</span>
-          </div>
-          <div className="text-2xl font-bold text-slate-900">{activeAssigned.length}</div>
-          <div className="text-xs text-slate-400">Scheduled jobs</div>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-100">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-emerald-50 rounded-lg">
-              <CheckCircle size={18} className="text-emerald-600" />
-            </div>
-            <span className="text-xs text-slate-500">Completed</span>
-          </div>
-          <div className="text-2xl font-bold text-slate-900">{completedAssigned.length}</div>
-          <div className="text-xs text-slate-400">All time</div>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-100">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-amber-50 rounded-lg">
-              <DollarSign size={18} className="text-amber-600" />
-            </div>
-            <span className="text-xs text-slate-500">All-time Earned</span>
-          </div>
-          <div className="text-2xl font-bold text-slate-900">
-            ${assignedJobs
-              .filter(j => j.booking_status === 'completed')
-              .reduce((sum, j) => sum + (j.provider_payout_amount || 0), tripFeeTotal)
-              .toFixed(2)}
-          </div>
-          <div className="text-xs text-slate-400">Jobs{tripFeeTotal > 0 ? ' + trip fees' : ''}</div>
-        </div>
-      </div>
-
-      </>)}
-
-      {/* Today: the jobs to work on now, each with its one next step */}
+      {/* Today: only what needs doing now or today */}
       {view === 'today' && (
         <div className="mb-8">
-          <h2 className="text-lg font-semibold text-slate-900 mb-2">On your plate</h2>
-          <StageLegend className="mb-4" />
-          {todayJobs.length === 0 ? (
+          {renderGroup('now', 'Happening now', 'Finish these first. Follow the numbered step on the job.', groups.now, 'bg-violet-600')}
+          {renderGroup('fix', 'Fix needed', 'The customer reported a problem. Open the job to see what.', groups.fix, 'bg-red-600')}
+          {renderGroup('overdue', 'Overdue', 'The date has passed. Go today, or tap “Can’t make this one?” to hand it back.', groups.overdue, 'bg-red-600')}
+          {renderGroup('today', 'Today', 'Tap “I’m on my way” when you leave.', groups.today, 'bg-blue-600')}
+          {groups.now.length + groups.fix.length + groups.overdue.length + groups.today.length === 0 && (
             <div className="text-center py-10 bg-white rounded-xl border border-slate-100">
-              <p className="font-semibold text-slate-900">Nothing scheduled for today</p>
+              <p className="font-semibold text-slate-900">Nothing to do today</p>
               {nextJob ? (
                 <p className="text-sm text-slate-500 mt-1">
                   Next up: {formatDate(nextJob.scheduled_date)}{nextJob.address_city ? ` in ${nextJob.address_city}` : ''}.{' '}
                   <Link to="/pro/jobs" className="font-semibold text-[#16A34A]">See My Jobs</Link>
                 </p>
-              ) : activeAssigned.length > 0 ? (
+              ) : groups.coming.length > 0 ? (
                 <p className="text-sm text-slate-500 mt-1">
-                  You have {activeAssigned.length} upcoming job{activeAssigned.length === 1 ? '' : 's'}.{' '}
+                  You have {groups.coming.length} upcoming job{groups.coming.length === 1 ? '' : 's'}.{' '}
                   <Link to="/pro/jobs" className="font-semibold text-[#16A34A]">See My Jobs</Link>
                 </p>
               ) : (
@@ -513,21 +546,6 @@ const openJobs = availableJobs;
                   <Link to="/pro/available" className="font-semibold text-[#16A34A]">Find jobs near you</Link>
                 </p>
               )}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {todayJobs.map((job) => (
-                <ProJobCard
-                  key={job.id}
-                  job={job}
-                  expanded={expandedJob === job.id || todayJobs.length === 1}
-                  onToggle={() => setExpandedJob(expandedJob === job.id ? null : job.id)}
-                  onUpdate={handleProgressUpdate}
-                  onMarkReadyForReview={handleMarkReadyForReview}
-                  actionInProgress={actionInProgress === job.id}
-                  onPhotoUploaded={() => fetchJobs()}
-                />
-              ))}
             </div>
           )}
           {openJobs.length > 0 && (
@@ -579,50 +597,25 @@ const openJobs = availableJobs;
 
       )}
 
-      {/* My Jobs — everything the pro has taken on */}
-      {view === 'mine' && (activeAssigned.length === 0 && recentCancels.length === 0 ? (
-        <div className="text-center py-10 bg-white rounded-xl border border-slate-100">
-          <p className="font-semibold text-slate-900">No upcoming jobs</p>
-          <p className="text-sm text-slate-500 mt-1"><Link to="/pro/available" className="font-semibold text-[#16A34A]">Find jobs near you</Link></p>
-        </div>
-      ) : (
+      {/* My Jobs — every job, in plain time groups */}
+      {view === 'mine' && (
         <div className="mb-8">
-          <h2 className="text-lg font-semibold text-slate-900 mb-2">Upcoming and in progress</h2>
-          <StageLegend className="mb-4" />
-          {recentCancels.length > 0 && (
-            <div className="space-y-2 mb-4">
-              {recentCancels.map((c) => (
-                <div key={c.id} className="bg-slate-50 border border-slate-200 border-l-4 border-l-slate-400 rounded-lg p-3 flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-semibold text-slate-700">{cancellationHeadline(c)}</p>
-                    {c.where && <p className="text-xs text-slate-500">{c.where}</p>}
-                  </div>
-                  <div className="text-right flex-shrink-0">
-                    <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-slate-200 text-slate-700">Cancelled</span>
-                    {(c.cancellation_fee || 0) > 0 && (
-                      <p className="text-xs font-bold text-green-700 mt-1">+${(c.cancellation_fee || 0).toFixed(2)} trip fee</p>
-                    )}
-                  </div>
-                </div>
-              ))}
+          {renderGroup('now', 'Happening now', 'Finish these first.', groups.now, 'bg-violet-600')}
+          {renderGroup('fix', 'Fix needed', 'The customer reported a problem.', groups.fix, 'bg-red-600')}
+          {renderGroup('overdue', 'Overdue', 'The date has passed. Go today, or hand it back.', groups.overdue, 'bg-red-600')}
+          {renderGroup('today', 'Today', 'Scheduled for today.', groups.today, 'bg-blue-600')}
+          {renderGroup('coming', 'Coming up', 'Booked and waiting for their day.', groups.coming, 'bg-blue-600')}
+          {renderGroup('waiting', 'Waiting for customer OK', 'Done and sent. Approves by itself after 24 hours, then you’re paid.', groups.waiting, 'bg-orange-500')}
+          {cancelledList}
+          {renderGroup('done', 'Done and paid', 'Finished jobs. Full history is in Earnings.', groups.done, 'bg-green-600', { collapsedByDefault: true })}
+          {activeAssigned.length === 0 && completedAssigned.length === 0 && recentCancels.length === 0 && (
+            <div className="text-center py-10 bg-white rounded-xl border border-slate-100">
+              <p className="font-semibold text-slate-900">No jobs yet</p>
+              <p className="text-sm text-slate-500 mt-1"><Link to="/pro/available" className="font-semibold text-[#16A34A]">Find jobs near you</Link></p>
             </div>
           )}
-          <div className="space-y-3">
-            {activeAssigned.map((job) => (
-              <ProJobCard
-                key={job.id}
-                job={job}
-                expanded={expandedJob === job.id}
-                onToggle={() => setExpandedJob(expandedJob === job.id ? null : job.id)}
-                onUpdate={handleProgressUpdate}
-                onMarkReadyForReview={handleMarkReadyForReview}
-                actionInProgress={actionInProgress === job.id}
-                onPhotoUploaded={() => fetchJobs()}
-              />
-            ))}
-          </div>
         </div>
-      ))}
+      )}
 
     </div>
   )
