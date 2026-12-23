@@ -503,6 +503,11 @@ const openJobs = availableJobs;
                   Next up: {formatDate(nextJob.scheduled_date)}{nextJob.address_city ? ` in ${nextJob.address_city}` : ''}.{' '}
                   <Link to="/pro/jobs" className="font-semibold text-[#16A34A]">See My Jobs</Link>
                 </p>
+              ) : activeAssigned.length > 0 ? (
+                <p className="text-sm text-slate-500 mt-1">
+                  You have {activeAssigned.length} upcoming job{activeAssigned.length === 1 ? '' : 's'}.{' '}
+                  <Link to="/pro/jobs" className="font-semibold text-[#16A34A]">See My Jobs</Link>
+                </p>
               ) : (
                 <p className="text-sm text-slate-500 mt-1">
                   <Link to="/pro/available" className="font-semibold text-[#16A34A]">Find jobs near you</Link>
