@@ -33,7 +33,15 @@ import { parseLocalDate } from '../../lib/dates'
 import { formatGateSlope } from '../../lib/equipment'
 import { checkGeofence } from '../../lib/geo'
 
-export default function ProJobs() {
+export type ProJobsView = 'today' | 'find' | 'mine'
+
+/**
+ * The pro's three job screens share this page:
+ *   today – what to do today (next step on each job), standby, stats
+ *   find  – the Job Board: open jobs to claim
+ *   mine  – every job they've taken, plus recent cancellations
+ */
+export default function ProJobs({ view = 'today' }: { view?: ProJobsView }) {
   const { user } = useAuth()
   const [searchParams] = useSearchParams()
   const bookingIdFromUrl = searchParams.get('booking')
@@ -273,6 +281,15 @@ export default function ProJobs() {
 
   // Stats
 const openJobs = availableJobs;
+  const todayStr = new Date().toLocaleDateString('en-CA')
+  // Today: anything happening now or waiting on the pro, plus jobs dated today (or overdue).
+  const todayJobs = activeAssigned.filter((j) =>
+    ['on_the_way', 'arrived', 'in_progress', 'disputed'].includes(j.booking_status as string) ||
+    (!!j.scheduled_date && j.scheduled_date <= todayStr && j.booking_status !== 'pending_review')
+  )
+  const nextJob = activeAssigned
+    .filter((j) => j.booking_status === 'provider_assigned' && j.scheduled_date && j.scheduled_date > todayStr)
+    .sort((a, b) => String(a.scheduled_date).localeCompare(String(b.scheduled_date)))[0]
 
   if (loading) {
     return (
@@ -296,7 +313,7 @@ const openJobs = availableJobs;
             {toast.message}
           </div>
         )}
-        <Link to="/pro/available" className="inline-block text-sm text-slate-500 hover:text-[#16A34A] mb-4">← All jobs</Link>
+        <Link to="/pro/jobs" className="inline-block text-sm text-slate-500 hover:text-[#16A34A] mb-4">← My Jobs</Link>
         <ProJobCard
           job={focusedJob}
           expanded
@@ -350,14 +367,20 @@ const openJobs = availableJobs;
         </Link>
       )}
 
-      {/* Synced Standby Header */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-4 mb-6 flex items-center justify-between">
-        <div>
-          <h2 className="text-sm font-medium text-slate-900">Standby Status</h2>
-          <p className="text-xs text-slate-500 mt-1">Toggle online to dynamically shift into your neighborhood's job availability radar.</p>
+      <h1 className="text-2xl font-bold text-slate-900 mb-4">
+        {view === 'today' ? 'Today' : view === 'find' ? 'Find Jobs' : 'My Jobs'}
+      </h1>
+
+      {/* Standby: get live 60-second job offers nearby */}
+      {view !== 'mine' && (
+        <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-4 mb-6 flex items-center justify-between">
+          <div>
+            <h2 className="text-sm font-medium text-slate-900">Standby</h2>
+            <p className="text-xs text-slate-500 mt-1">Turn on to get live job offers near you. You have 60 seconds to accept each one.</p>
+          </div>
+          <StandbyToggle />
         </div>
-        <StandbyToggle />
-      </div>
+      )}
       {activeBookingId && (
         <div className={`rounded-xl border p-3 mb-6 flex items-start gap-3 ${
           locationPermission === false
@@ -413,6 +436,7 @@ const openJobs = availableJobs;
       )}
 
       {/* Stats Cards */}
+      {view === 'today' && (<>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-100">
           <div className="flex items-center gap-3 mb-2">
@@ -464,7 +488,53 @@ const openJobs = availableJobs;
         </div>
       </div>
 
-      {/* Available Jobs — main thing the pro should see, at the top */}
+      </>)}
+
+      {/* Today: the jobs to work on now, each with its one next step */}
+      {view === 'today' && (
+        <div className="mb-8">
+          <h2 className="text-lg font-semibold text-slate-900 mb-2">On your plate</h2>
+          <StageLegend className="mb-4" />
+          {todayJobs.length === 0 ? (
+            <div className="text-center py-10 bg-white rounded-xl border border-slate-100">
+              <p className="font-semibold text-slate-900">Nothing scheduled for today</p>
+              {nextJob ? (
+                <p className="text-sm text-slate-500 mt-1">
+                  Next up: {formatDate(nextJob.scheduled_date)}{nextJob.address_city ? ` in ${nextJob.address_city}` : ''}.{' '}
+                  <Link to="/pro/jobs" className="font-semibold text-[#16A34A]">See My Jobs</Link>
+                </p>
+              ) : (
+                <p className="text-sm text-slate-500 mt-1">
+                  <Link to="/pro/available" className="font-semibold text-[#16A34A]">Find jobs near you</Link>
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {todayJobs.map((job) => (
+                <ProJobCard
+                  key={job.id}
+                  job={job}
+                  expanded={expandedJob === job.id || todayJobs.length === 1}
+                  onToggle={() => setExpandedJob(expandedJob === job.id ? null : job.id)}
+                  onUpdate={handleProgressUpdate}
+                  onMarkReadyForReview={handleMarkReadyForReview}
+                  actionInProgress={actionInProgress === job.id}
+                  onPhotoUploaded={() => fetchJobs()}
+                />
+              ))}
+            </div>
+          )}
+          {openJobs.length > 0 && (
+            <Link to="/pro/available" className="mt-4 block rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+              {openJobs.length} open job{openJobs.length === 1 ? '' : 's'} near you. Find Jobs →
+            </Link>
+          )}
+        </div>
+      )}
+
+      {/* Job Board — open jobs to claim */}
+      {view === 'find' && (
       <div className="mb-8">
         <h2 className="text-lg font-semibold text-slate-900 mb-4">
           Job Board {!isAvailable && <span className="text-sm font-normal text-slate-500">(paused)</span>}
@@ -502,10 +572,17 @@ const openJobs = availableJobs;
         )}
       </div>
 
-      {/* Upcoming Scheduled Jobs — pro's already-accepted work */}
-      {activeAssigned.length > 0 && (
+      )}
+
+      {/* My Jobs — everything the pro has taken on */}
+      {view === 'mine' && (activeAssigned.length === 0 && recentCancels.length === 0 ? (
+        <div className="text-center py-10 bg-white rounded-xl border border-slate-100">
+          <p className="font-semibold text-slate-900">No upcoming jobs</p>
+          <p className="text-sm text-slate-500 mt-1"><Link to="/pro/available" className="font-semibold text-[#16A34A]">Find jobs near you</Link></p>
+        </div>
+      ) : (
         <div className="mb-8">
-          <h2 className="text-lg font-semibold text-slate-900 mb-2">My Upcoming Jobs</h2>
+          <h2 className="text-lg font-semibold text-slate-900 mb-2">Upcoming and in progress</h2>
           <StageLegend className="mb-4" />
           {recentCancels.length > 0 && (
             <div className="space-y-2 mb-4">
@@ -540,7 +617,7 @@ const openJobs = availableJobs;
             ))}
           </div>
         </div>
-      )}
+      ))}
 
     </div>
   )

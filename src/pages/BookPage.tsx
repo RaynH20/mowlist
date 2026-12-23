@@ -315,6 +315,21 @@ export default function BookPage() {
     setFormData(prev => ({ ...prev, [field]: value }))
   }
 
+  // Quote step zip. A new zip that isn't the one the saved street/city belong
+  // to starts the address fresh (with the zip's city when we know it), so
+  // "123 Main St, Austin TX" never ships with a Wilkes-Barre zip.
+  const updateQuoteZip = (value: string) => {
+    hasManuallyEditedAddress.current = true
+    setUseExistingAddress(false)
+    setFormData(prev => {
+      if (value.length === 5 && value !== prev.zipCode) {
+        const z = lookupZip(value)
+        return { ...prev, zipCode: value, address: '', city: z.city || '', state: z.stateCode || '' }
+      }
+      return { ...prev, zipCode: value }
+    })
+  }
+
   const handleLawnSizeChange = (size: string) => {
     updateForm('lawnSize', size)
     setIsCustomQuote(size === 'custom')
@@ -586,7 +601,6 @@ export default function BookPage() {
       { number: 4, title: 'Instructions', realStep: 4 },
       { number: 5, title: 'Account', realStep: 5 },
       { number: 6, title: 'Review', realStep: 6 },
-      { number: 7, title: 'Confirm', realStep: 7 },
     ]
   }
 
@@ -666,7 +680,7 @@ export default function BookPage() {
                     autoComplete="postal-code"
                     aria-label="Zip code"
                     value={formData.zipCode}
-                    onChange={(e) => updateAddressField('zipCode', e.target.value.replace(/\D/g, '').slice(0, 5))}
+                    onChange={(e) => updateQuoteZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
                     className="w-full pl-9 pr-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
                     placeholder="75201"
                   />
@@ -1231,6 +1245,13 @@ export default function BookPage() {
                 </span>
               </label>
 
+              <ol className="space-y-2 text-xs text-slate-600 mb-4 rounded-xl bg-slate-50 p-3">
+                <li className="flex gap-2"><span className="w-4 h-4 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">1</span><span>Add your card next. It's <span className="font-semibold">held, not charged</span>.</span></li>
+                <li className="flex gap-2"><span className="w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">2</span><span>We find a vetted local pro right away.</span></li>
+                <li className="flex gap-2"><span className="w-4 h-4 rounded-full bg-violet-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">3</span><span>Watch it live. No need to be home.</span></li>
+                <li className="flex gap-2"><span className="w-4 h-4 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">4</span><span>Approve the photos to pay. Cancel free until your pro is on the way.</span></li>
+              </ol>
+
               <div className="flex items-center gap-2 mb-4 text-xs text-slate-600">
                 <Shield size={14} className="text-[#22C55E] flex-shrink-0" />
                 <span>
@@ -1243,11 +1264,11 @@ export default function BookPage() {
                   Back
                 </button>
                 <button
-                  onClick={nextStep}
-                  disabled={!acceptedSurchargeTerms}
-                  className="flex-1 bg-[#22C55E] hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition-all text-sm"
+                  onClick={handleSubmitBooking}
+                  disabled={!acceptedSurchargeTerms || loading}
+                  className="flex-[2] bg-[#22C55E] hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition-all text-sm flex items-center justify-center gap-2"
                 >
-                  Confirm Booking
+                  {loading ? <><Loader2 className="animate-spin" size={16} /> One moment...</> : `Continue to card · $${calculatePrice()}`}
                 </button>
               </div>
             </div>

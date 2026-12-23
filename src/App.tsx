@@ -80,8 +80,6 @@ import AccountSettings from './pages/dashboard/AccountSettings'
 // Pro Dashboard
 import ProLayout from './layouts/ProLayout'
 import ProJobs from './pages/pro/ProJobs'
-import ProDashboard from './pages/pro/ProDashboard'
-import ProSchedule from './pages/pro/ProSchedule'
 import ProEarnings from './pages/pro/ProEarnings'
 import ProArea from './pages/pro/ProArea'
 import ProProfile from './pages/pro/ProProfile'
@@ -212,9 +210,11 @@ function AppRoutes() {
 
           {/* Pro Dashboard */}
           <Route path="/pro" element={<ProtectedRoute allowedRoles={['provider']}><ProLayout /></ProtectedRoute>}>
-            <Route index element={<ProDashboard />} />
-            <Route path="available" element={<ProJobs />} />
-            <Route path="schedule" element={<ProSchedule />} />
+            {/* Today · Find Jobs · My Jobs · Earnings */}
+            <Route index element={<ProJobs view="today" />} />
+            <Route path="available" element={<ProJobs view="find" />} />
+            <Route path="jobs" element={<ProJobs view="mine" />} />
+            <Route path="schedule" element={<Navigate to="/pro/jobs" replace />} />
             <Route path="earnings" element={<ProEarnings />} />
             <Route path="area" element={<ProArea />} />
             <Route path="profile" element={<ProProfile />} />

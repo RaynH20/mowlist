@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Briefcase, Calendar, DollarSign, MapPin, User, LogOut, Home, Menu, X, Scissors } from 'lucide-react'
+import { Briefcase, DollarSign, MapPin, User, LogOut, Home, Menu, X, Scissors, Search } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useAuth } from '../lib/auth-context'
 import { supabase } from '../lib/supabase'
@@ -40,16 +40,18 @@ export default function ProLayout() {
     navigate('/', { replace: true })
   }
 
-  const navItems = [
-    { path: '/pro', label: 'Dashboard', icon: Home },
-    { path: '/pro/available', label: 'Available Jobs', icon: Briefcase },
-    { path: '/pro/schedule', label: 'My Jobs', icon: Calendar },
+  // Main tabs (also the phone's bottom bar), then account pages.
+  const mainTabs = [
+    { path: '/pro', label: 'Today', icon: Home },
+    { path: '/pro/available', label: 'Find Jobs', icon: Search },
+    { path: '/pro/jobs', label: 'My Jobs', icon: Briefcase },
     { path: '/pro/earnings', label: 'Earnings', icon: DollarSign },
-    { path: '/pro/profile', label: 'Profile', icon: User },
+  ]
+  const navItems = [
+    ...mainTabs,
+    { path: '/pro/profile', label: 'Profile & payouts', icon: User },
     { path: '/pro/area', label: 'Service Area', icon: MapPin },
   ]
-
-  const isJobsPage = location.pathname === '/pro'
 
   const sidebarContent = (
     <>
@@ -166,45 +168,21 @@ export default function ProLayout() {
       {/* Pop-up notices used by the standby toggle + job offers */}
       <Toaster position="top-center" richColors />
 
-      {/* Mobile Bottom Navigation - quick access to main pages */}
+      {/* Phone bottom bar: the same four main tabs */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-50">
         <div className="flex justify-around items-center py-2">
-          <Link
-            to="/pro"
-            className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors ${
-              isJobsPage ? 'text-[#22C55E]' : 'text-slate-500'
-            }`}
-          >
-            <Briefcase size={22} />
-            <span className="text-xs font-medium">Jobs</span>
-          </Link>
-          <Link
-            to="/pro/schedule"
-            className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors ${
-              location.pathname === '/pro/schedule' ? 'text-[#22C55E]' : 'text-slate-500'
-            }`}
-          >
-            <Calendar size={22} />
-            <span className="text-xs font-medium">Schedule</span>
-          </Link>
-          <Link
-            to="/pro/earnings"
-            className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors ${
-              location.pathname === '/pro/earnings' ? 'text-[#22C55E]' : 'text-slate-500'
-            }`}
-          >
-            <DollarSign size={22} />
-            <span className="text-xs font-medium">Earnings</span>
-          </Link>
-          <Link
-            to="/pro/profile"
-            className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors ${
-              location.pathname === '/pro/profile' ? 'text-[#22C55E]' : 'text-slate-500'
-            }`}
-          >
-            <User size={22} />
-            <span className="text-xs font-medium">Profile</span>
-          </Link>
+          {mainTabs.map((t) => (
+            <Link
+              key={t.path}
+              to={t.path}
+              className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors ${
+                location.pathname === t.path ? 'text-[#22C55E]' : 'text-slate-500'
+              }`}
+            >
+              <t.icon size={22} />
+              <span className="text-xs font-medium">{t.label}</span>
+            </Link>
+          ))}
         </div>
       </nav>
     </div>
