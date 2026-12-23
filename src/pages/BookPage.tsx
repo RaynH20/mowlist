@@ -395,6 +395,20 @@ export default function BookPage() {
     { id: 'call_first', label: 'Call before arriving', icon: '📞' },
   ]
 
+  // Each step starts at the top of the page (otherwise a phone stays scrolled
+  // to the footer after tapping Continue), and the address step starts with
+  // the zip's city/state filled in.
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+    if (step === 2) {
+      setFormData((prev) => {
+        if (prev.city || prev.state || prev.zipCode.length !== 5) return prev
+        const z = lookupZip(prev.zipCode)
+        return z.city ? { ...prev, city: z.city, state: z.stateCode } : prev
+      })
+    }
+  }, [step])
+
   const nextStep = () => {
     if (isCustomQuote && step === 2) {
       setStep(5) // Go to details
@@ -1220,7 +1234,12 @@ export default function BookPage() {
                 </div>
                 <div className="flex justify-between py-2 border-b border-slate-100">
                   <span className="font-semibold text-slate-500">Scheduled Date</span>
-                  <span className="font-bold text-[#22C55E]">{formData.date || 'Earliest Available'}</span>
+                  <span className="font-bold text-[#22C55E]">
+                    {formData.date
+                      ? new Date(formData.date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+                      : 'Earliest Available'}
+                    {formData.time ? ` · ${formData.time}` : ''}
+                  </span>
                 </div>
                 <div className="flex justify-between py-2 border-b border-slate-100">
                   <span className="font-semibold text-slate-500">When you pay</span>

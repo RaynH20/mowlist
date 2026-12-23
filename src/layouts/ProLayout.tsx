@@ -176,7 +176,7 @@ export default function ProLayout() {
               key={t.path}
               to={t.path}
               className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors ${
-                location.pathname === t.path ? 'text-[#22C55E]' : 'text-slate-500'
+                location.pathname === t.path && !location.search.includes('booking=') ? 'text-[#22C55E]' : 'text-slate-500'
               }`}
             >
               <t.icon size={22} />
