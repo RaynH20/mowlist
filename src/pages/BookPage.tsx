@@ -662,7 +662,9 @@ export default function BookPage() {
                   <input
                     type="text"
                     inputMode="numeric"
-                    maxLength={5}
+                    name="postal-code"
+                    autoComplete="postal-code"
+                    aria-label="Zip code"
                     value={formData.zipCode}
                     onChange={(e) => updateAddressField('zipCode', e.target.value.replace(/\D/g, '').slice(0, 5))}
                     className="w-full pl-9 pr-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
@@ -892,6 +894,7 @@ export default function BookPage() {
                   <label className="block text-xs font-semibold text-slate-500 mb-1">Street Address</label>
                   <input
                     type="text"
+                    autoComplete="address-line1"
                     value={formData.address}
                     onChange={(e) => updateAddressField('address', e.target.value)}
                     className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
@@ -924,8 +927,11 @@ export default function BookPage() {
                   <label className="block text-xs font-semibold text-slate-500 mb-1">Zip Code</label>
                   <input
                     type="text"
+                    inputMode="numeric"
+                    name="postal-code"
+                    autoComplete="postal-code"
                     value={formData.zipCode}
-                    onChange={(e) => updateAddressField('zipCode', e.target.value)}
+                    onChange={(e) => updateAddressField('zipCode', e.target.value.replace(/\D/g, '').slice(0, 5))}
                     className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
                     placeholder="75201"
                   />
@@ -1102,6 +1108,7 @@ export default function BookPage() {
                   <label className="block text-xs font-semibold text-slate-500 mb-1">Your Name</label>
                   <input
                     type="text"
+                    autoComplete="name"
                     value={formData.name}
                     onChange={(e) => updateForm('name', e.target.value)}
                     className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
@@ -1112,6 +1119,7 @@ export default function BookPage() {
                   <label className="block text-xs font-semibold text-slate-500 mb-1">Mobile Phone (For real-time SMS tracking updates)</label>
                   <input
                     type="tel"
+                    autoComplete="tel"
                     value={formData.phone}
                     onChange={(e) => updateForm('phone', e.target.value)}
                     className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
