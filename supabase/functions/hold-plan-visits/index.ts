@@ -158,7 +158,7 @@ serve(async (req) => {
           // Still no hold the day before: cancel this visit (the plan continues).
           await supabaseAdmin
             .from('bookings')
-            .update({ booking_status: 'cancelled', payment_status: 'failed', provider_id: null, updated_at: new Date().toISOString() })
+            .update({ booking_status: 'cancelled', payment_status: 'failed', cancelled_by: 'system', cancelled_at: new Date().toISOString(), updated_at: new Date().toISOString() })
             .eq('id', v.id)
             .is('payment_intent_id', null)
           await supabaseAdmin.from('pending_offers')

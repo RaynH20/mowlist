@@ -243,6 +243,8 @@ serve(async (req) => {
           const { data: feeData } = await supabaseAdmin.rpc('booking_fee_percent', { p_booking_id: bookingId })
           feePercent = Number(feeData ?? PLATFORM_FEE_PERCENT) || PLATFORM_FEE_PERCENT
         }
+        // A $15 late-cancel trip fee goes entirely to the pro (cancel-booking).
+        if (pi.metadata?.kind === 'trip_fee') feePercent = 0
         const totalAmount = receivedCents / 100
         const platformFeeCents = Math.round(receivedCents * feePercent / 100)
         const platformFee = platformFeeCents / 100

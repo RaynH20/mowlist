@@ -143,7 +143,9 @@ export function customerStatusLine(b: StageInput & { provider_name?: string | nu
       return { title: 'Problem reported', detail: `${pro} has been asked to fix it. You haven’t been charged.` }
     case 'cancelled':
     case 'refunded':
-      return { title: 'Cancelled', detail: 'You weren’t charged. Any card hold was released.' }
+      return Number((b as any).cancellation_fee || 0) > 0
+        ? { title: 'Cancelled', detail: `A $${Number((b as any).cancellation_fee).toFixed(0)} trip fee was charged because ${pro} was already on the way. The rest of the hold was released.` }
+        : { title: 'Cancelled', detail: 'You weren’t charged. Any card hold was released.' }
     default:
       return { title: 'Booked', detail: '' }
   }

@@ -14,7 +14,7 @@ export default function FAQPage() {
     },
     {
       question: 'Can I cancel or skip a visit?',
-      answer: 'Yes. Cancel any visit free with one tap before your pro is on the way. Weekly and every-2-weeks plans can be stopped anytime.',
+      answer: 'Yes. Cancel any visit free with one tap before your pro is on the way (after that, a $15 trip fee goes to your pro). Weekly and every-2-weeks plans can be stopped anytime.',
     },
     {
       question: 'What if it rains?',

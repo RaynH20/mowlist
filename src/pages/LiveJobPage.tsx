@@ -11,7 +11,8 @@ import {
 import {
   pushBookingToRadar, expireStaleOffers, cancelMatching, isWaitingForPro, isMatching, isMissingFunctionError,
 } from '../lib/matching'
-import { cancelBooking } from '../lib/stripeCustomer'
+import { cancelBooking, TRIP_FEE, CANCEL_WITH_FEE_STATUSES } from '../lib/stripeCustomer'
+import { toast, Toaster } from 'sonner'
 import { yardSizeLabel } from '../lib/labels'
 import { parseLocalDate } from '../lib/dates'
 import { reportError } from '../lib/errorReporting'
@@ -87,9 +88,11 @@ export default function LiveJobPage() {
   const line = customerStatusLine(booking)
   const currentIdx = STAGE_INDEX[stage]
   const proName = booking.provider_name || 'your pro'
-  const firstName = (booking.provider_name || '').split(' ')[0] || 'Your pro'
+  const firstName = booking.provider_name || 'Your pro'
   const status = booking.booking_status
-  const canCancel = isWaitingForPro(status) || ['booked', 'provider_assigned'].includes(status)
+  const canCancelFree = isWaitingForPro(status) || ['booked', 'provider_assigned'].includes(status)
+  const cancelHasFee = CANCEL_WITH_FEE_STATUSES.includes(status) && !!booking.provider_id
+  const canCancel = canCancelFree || cancelHasFee
   const date = parseLocalDate(booking.scheduled_date)
   const dateLabel = date
     ? date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
@@ -107,8 +110,15 @@ export default function LiveJobPage() {
         if (!error && s === 'cancelled') done = true
         else if (error && !isMissingFunctionError(error)) throw error
       }
-      if (!done) await cancelBooking(booking.id)
+      let fee = 0
+      if (!done) {
+        const res = await cancelBooking(booking.id, undefined, { acceptFee: cancelHasFee })
+        fee = res.trip_fee || 0
+      }
       setConfirmCancel(false)
+      toast.success(fee > 0 ? `Cancelled. $${fee} trip fee charged to your card.` : 'Cancelled. You weren’t charged.', {
+        description: booking.provider_id ? 'Your pro has been told.' : undefined,
+      })
       reload()
     } catch (err: any) {
       setCancelError(err.message || 'Could not cancel. Please try again.')
@@ -124,6 +134,7 @@ export default function LiveJobPage() {
 
   return (
     <div className="pt-20 pb-16 bg-slate-50 min-h-screen">
+      <Toaster position="top-center" richColors />
       <div className="max-w-md mx-auto px-4 space-y-4">
         <button
           onClick={() => navigate('/dashboard/services')}
@@ -289,7 +300,14 @@ export default function LiveJobPage() {
             {confirmCancel ? (
               <div>
                 <p className="text-sm font-semibold text-slate-900">Cancel this mow?</p>
-                <p className="text-xs text-slate-600 mt-1">It’s free. Any hold on your card is released right away.</p>
+                {cancelHasFee ? (
+                  <p className="text-xs text-slate-700 mt-1 rounded-lg bg-amber-50 border border-amber-200 p-2">
+                    {firstName} is already on the way, so cancelling now costs a <span className="font-bold">${TRIP_FEE} trip fee</span>.
+                    It goes to {firstName} for their time and gas. The rest of the hold is released.
+                  </p>
+                ) : (
+                  <p className="text-xs text-slate-600 mt-1">It’s free. Any hold on your card is released right away.</p>
+                )}
                 {cancelError && <p className="text-xs text-red-600 mt-2">{cancelError}</p>}
                 <div className="flex gap-2 mt-3">
                   <button onClick={() => setConfirmCancel(false)} disabled={cancelling}
@@ -298,7 +316,8 @@ export default function LiveJobPage() {
                   </button>
                   <button onClick={handleCancel} disabled={cancelling}
                     className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50">
-                    {cancelling ? <Loader2 size={14} className="animate-spin" /> : <XCircle size={14} />} Yes, cancel
+                    {cancelling ? <Loader2 size={14} className="animate-spin" /> : <XCircle size={14} />}
+                    {cancelHasFee ? `Cancel · $${TRIP_FEE} fee` : 'Yes, cancel'}
                   </button>
                 </div>
               </div>
@@ -308,7 +327,7 @@ export default function LiveJobPage() {
                 <Link to="/guarantee" className="inline-flex items-center gap-1.5 text-slate-600 font-medium"><Shield size={14} /> Guarantee</Link>
                 {canCancel && (
                   <button onClick={() => setConfirmCancel(true)} className="inline-flex items-center gap-1.5 text-red-600 font-medium ml-auto">
-                    <XCircle size={14} /> Cancel free
+                    <XCircle size={14} /> {cancelHasFee ? 'Cancel' : 'Cancel free'}
                   </button>
                 )}
               </div>

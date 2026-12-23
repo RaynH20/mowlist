@@ -32,15 +32,15 @@ export default function CancellationPage() {
                 <div>
                   <h3 className="font-semibold text-green-900">Before your pro is on the way</h3>
                   <p className="text-green-700 mt-1">Free, one tap</p>
-                  <p className="text-sm text-green-600 mt-2">Cancel from the job in My Services. Your card is only held, never charged, so the hold is released right away.</p>
+                  <p className="text-sm text-green-600 mt-2">Cancel from the mow's page in My Mows. Your card is only held, never charged, so the hold is released right away.</p>
                 </div>
               </div>
               <div className="flex items-start gap-4 p-4 bg-amber-50 rounded-xl border border-amber-100">
                 <AlertCircle className="text-amber-600 mt-1 flex-shrink-0" size={24} />
                 <div>
                   <h3 className="font-semibold text-amber-900">After your pro is on the way</h3>
-                  <p className="text-amber-700 mt-1">Contact us</p>
-                  <p className="text-sm text-amber-600 mt-2">Your pro has already started driving to you, so cancellation isn't available in the app. Tap "Get help" on the job and we'll work it out with you and your pro.</p>
+                  <p className="text-amber-700 mt-1">$15 trip fee</p>
+                  <p className="text-sm text-amber-600 mt-2">Your pro has already started driving to you. You can still cancel in the app, but a $15 trip fee is charged and goes to your pro for their time and gas. The rest of the hold is released. Once mowing has started, tap "Get help" instead.</p>
                 </div>
               </div>
             </div>

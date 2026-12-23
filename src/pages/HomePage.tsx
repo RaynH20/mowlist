@@ -37,7 +37,7 @@ export default function HomePage() {
     },
     {
       q: 'Can I skip a week or cancel anytime?',
-      a: 'Yes. Cancel any single visit free with one tap before your pro is on the way, or stop your weekly or every-2-weeks plan anytime. No fees.',
+      a: 'Yes. Cancel any single visit free with one tap before your pro is on the way (after that, a $15 trip fee goes to your pro), or stop your weekly or every-2-weeks plan anytime.',
     },
     {
       q: 'When do I get charged?',

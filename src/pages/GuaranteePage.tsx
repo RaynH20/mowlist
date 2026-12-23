@@ -35,7 +35,7 @@ const promises = [
   {
     icon: Ban,
     title: 'Cancel free until your pro is on the way',
-    body: 'One tap on the job card. Any hold on your card is released right away.',
+    body: 'One tap on your mow’s page. Any hold on your card is released right away. After your pro is on the way, cancelling costs a $15 trip fee that goes to the pro.',
   },
   {
     icon: Ruler,

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../lib/auth-context'
 import { supabase } from '../lib/supabase'
 import { ProOfferModal } from '../components/pro/ProOfferModal'
+import { ProCancellationAlerts } from '../components/pro/ProCancellationAlerts'
 import { Toaster } from 'sonner'
 
 export default function ProLayout() {
@@ -160,6 +161,8 @@ export default function ProLayout() {
 
       {/* Live 60-second job offers for pros on standby — shows on any pro page */}
       <ProOfferModal />
+      {/* "Jane cancelled the Dec 21 mow" — pops up live, on any pro page */}
+      <ProCancellationAlerts />
       {/* Pop-up notices used by the standby toggle + job offers */}
       <Toaster position="top-center" richColors />
 

@@ -2,6 +2,7 @@ import { StandbyToggle } from "../../components/pro/StandbyToggle";
 import { useState, useEffect, useRef } from 'react'
 import { useLiveRefresh } from '../../lib/useLiveBooking'
 import StageLegend from '../../components/StageLegend'
+import { getRecentCancellations, cancellationHeadline, type ProCancellation } from '../../components/pro/ProCancellationAlerts'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   MapPin, Clock, DollarSign, Check, X, Briefcase, Calendar,
@@ -59,6 +60,7 @@ export default function ProJobs() {
   }, [user])
 
   const [providerProfileId, setProviderProfileId] = useState<string | null>(null)
+  const [recentCancels, setRecentCancels] = useState<ProCancellation[]>([])
   const loadedOnce = useRef(false)
   // Live: when a customer cancels, approves, or reports a problem, this page
   // updates by itself.
@@ -80,7 +82,10 @@ export default function ProJobs() {
       setAssignedJobs(assignedRes.data || [])
       // Compute Stripe Connect readiness for the banner
       const pd: any = profileRes.data
-      if (pd?.id) setProviderProfileId(pd.id)
+      if (pd?.id) {
+        setProviderProfileId(pd.id)
+        getRecentCancellations(pd.id).then(setRecentCancels).catch(() => {})
+      }
       setStripeConnectAccountId(pd?.stripe_connect_account_id || null)
       setStripeReady(
         !!(pd?.stripe_connect_charges_enabled && pd?.stripe_connect_payouts_enabled)
@@ -499,6 +504,24 @@ const openJobs = availableJobs;
         <div className="mb-8">
           <h2 className="text-lg font-semibold text-slate-900 mb-2">My Upcoming Jobs</h2>
           <StageLegend className="mb-4" />
+          {recentCancels.length > 0 && (
+            <div className="space-y-2 mb-4">
+              {recentCancels.map((c) => (
+                <div key={c.id} className="bg-slate-50 border border-slate-200 border-l-4 border-l-slate-400 rounded-lg p-3 flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-700">{cancellationHeadline(c)}</p>
+                    {c.where && <p className="text-xs text-slate-500">{c.where}</p>}
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-slate-200 text-slate-700">Cancelled</span>
+                    {(c.cancellation_fee || 0) > 0 && (
+                      <p className="text-xs font-bold text-green-700 mt-1">+${(c.cancellation_fee || 0).toFixed(2)} trip fee</p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
           <div className="space-y-3">
             {activeAssigned.map((job) => (
               <ProJobCard

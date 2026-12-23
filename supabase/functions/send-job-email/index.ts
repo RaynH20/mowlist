@@ -161,6 +161,16 @@ serve(async (req) => {
       body: `The customer’s job on ${when} is approved. Your payout is on its way to your bank.`,
       button: { label: 'See earnings', url: `${SITE_URL}/pro/earnings` },
     }))
+  } else if (statusChanged && b.booking_status === 'cancelled' && b.provider_id) {
+    const fee = Number(b.cancellation_fee || 0)
+    const who = b.cancelled_by === 'system' ? 'MowList' : 'The customer'
+    results.pro = await send(pro?.email, `Cancelled: ${when} mow`, emailHtml({
+      color: COLORS.cancelled, tag: 'Job cancelled', title: `${who} cancelled the ${when} mow`,
+      body: fee > 0
+        ? `${where}. They cancelled after you were on the way, so you get the $${fee.toFixed(2)} trip fee.`
+        : `${where}. It was cancelled before you headed over. It’s off your schedule. Nothing to do.`,
+      button: { label: 'See your jobs', url: `${SITE_URL}/pro/available` },
+    }))
   } else if (statusChanged && b.booking_status === 'disputed') {
     results.pro = await send(pro?.email, 'Customer reported a problem', emailHtml({
       color: COLORS.problem, tag: 'Fix needed', title: 'The customer reported a problem',

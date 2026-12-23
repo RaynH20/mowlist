@@ -190,6 +190,7 @@ export async function getProAssignedJobsWithDetails(providerId: string): Promise
         'arrived',
         'in_progress',
         'pending_review',
+        'disputed',
         'completed',
       ])
       .order('scheduled_date', { ascending: true })

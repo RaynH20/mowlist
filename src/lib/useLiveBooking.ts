@@ -87,7 +87,7 @@ export function useLiveRefresh(table: 'bookings', filter: string | null, reload:
   useEffect(() => {
     if (!filter) return
     const channel = supabase
-      .channel(`live-${table}-${filter}`)
+      .channel(`live-${table}-${filter}-${Math.random().toString(36).slice(2, 8)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table, filter }, () => reloadRef.current())
       .subscribe()
     const interval = setInterval(() => reloadRef.current(), pollMs)

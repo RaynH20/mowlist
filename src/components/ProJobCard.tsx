@@ -518,7 +518,7 @@ function ProNextStep({
 
   let step: { n?: number; title: string; detail: string; button?: string; action?: () => void; disabled?: boolean } | null = null
   if (status === 'provider_assigned' || status === 'booked') {
-    step = { n: 1, title: 'Next: head over', detail: 'Tap when you leave. The customer sees it right away.',
+    step = { n: 1, title: 'Next: head over', detail: 'Tap when you leave. The customer sees it right away. If they cancel after this, you get a $15 trip fee.',
       button: "I'm on my way", action: () => onUpdate?.(job, 'on_the_way') }
   } else if (status === 'on_the_way') {
     step = { n: 2, title: 'Next: tell them you’re here', detail: 'Tap when you pull up.',

@@ -111,6 +111,14 @@ export function getCardBrandLabel(brand: string): string {
   return map[brand.toLowerCase()] || brand.charAt(0).toUpperCase() + brand.slice(1)
 }
 
-export async function cancelBooking(booking_id: string, reason?: string): Promise<{ ok: boolean; hold_released?: boolean }> {
-  return callEdgeFunction('cancel-booking', { booking_id, reason })
+/** $15 when cancelling after the pro is on the way; goes to the pro. Keep in step with cancel-booking. */
+export const TRIP_FEE = 15
+export const CANCEL_WITH_FEE_STATUSES = ['on_the_way', 'arrived']
+
+export async function cancelBooking(
+  booking_id: string,
+  reason?: string,
+  opts: { acceptFee?: boolean } = {}
+): Promise<{ ok: boolean; hold_released?: boolean; trip_fee?: number }> {
+  return callEdgeFunction('cancel-booking', { booking_id, reason, accept_fee: !!opts.acceptFee })
 }
