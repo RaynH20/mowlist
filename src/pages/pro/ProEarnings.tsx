@@ -4,7 +4,7 @@ import {
   AlertCircle, Wallet, ArrowUpRight, MapPin, ChevronDown, ChevronUp
 } from 'lucide-react'
 import { useAuth } from '../../lib/auth-context'
-import { getProEarningsBreakdown, type ProBookingWithDetails } from '../../lib/proDashboard'
+import { getProEarningsBreakdown, type ProBookingWithDetails, type TripFee } from '../../lib/proDashboard'
 import { serviceTypeLabel, yardSizeLabel } from '../../lib/labels'
 import { parseLocalDate } from '../../lib/dates'
 import JobPhotoGallery from '../../components/JobPhotoGallery'
@@ -21,6 +21,7 @@ export default function ProEarnings() {
     pendingPayout: 0,
     paidOut: 0,
     completedJobs: [] as ProBookingWithDetails[],
+    tripFees: [] as TripFee[],
   })
 
   useEffect(() => {
@@ -162,7 +163,27 @@ export default function ProEarnings() {
           </p>
         </div>
 
-        {earnings.completedJobs.length === 0 ? (
+        {(earnings.tripFees || []).length > 0 && (
+          <div className="divide-y divide-slate-100 border-b border-slate-100">
+            {(earnings.tripFees || []).map((f) => (
+              <div key={f.booking_id} className="p-4 flex items-center gap-3">
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-slate-900">Trip fee</p>
+                  <p className="text-xs text-slate-500">
+                    Customer cancelled after you were on the way{f.city ? ` · ${f.city}` : ''}
+                  </p>
+                  <p className="text-xs text-slate-400 mt-0.5">{formatDate(f.cancelled_at)}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-base font-bold text-[#22C55E]">+${f.amount.toFixed(2)}</p>
+                  <p className="text-xs text-slate-400">earned</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {earnings.completedJobs.length === 0 && (earnings.tripFees || []).length === 0 ? (
           <div className="p-8 text-center text-slate-500">
             <DollarSign size={32} className="mx-auto mb-3 text-slate-300" />
             <p className="font-medium text-slate-700">No completed jobs yet</p>

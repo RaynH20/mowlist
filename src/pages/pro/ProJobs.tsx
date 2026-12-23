@@ -15,6 +15,7 @@ import { acceptJob, declineJob, updateProviderProfile, getProviderProfile } from
 import {
   getAvailableJobsWithDetails,
   getProAssignedJobsWithDetails,
+  getTripFeesForProfile,
   updateBookingProgress,
   markReadyForReview,
   type ProBookingWithDetails
@@ -61,6 +62,7 @@ export default function ProJobs() {
 
   const [providerProfileId, setProviderProfileId] = useState<string | null>(null)
   const [recentCancels, setRecentCancels] = useState<ProCancellation[]>([])
+  const [tripFeeTotal, setTripFeeTotal] = useState(0)
   const loadedOnce = useRef(false)
   // Live: when a customer cancels, approves, or reports a problem, this page
   // updates by itself.
@@ -85,6 +87,7 @@ export default function ProJobs() {
       if (pd?.id) {
         setProviderProfileId(pd.id)
         getRecentCancellations(pd.id).then(setRecentCancels).catch(() => {})
+        getTripFeesForProfile(pd.id).then((fees) => setTripFeeTotal(fees.reduce((t, f) => t + f.amount, 0))).catch(() => {})
       }
       setStripeConnectAccountId(pd?.stripe_connect_account_id || null)
       setStripeReady(
@@ -454,10 +457,10 @@ const openJobs = availableJobs;
           <div className="text-2xl font-bold text-slate-900">
             ${assignedJobs
               .filter(j => j.booking_status === 'completed')
-              .reduce((sum, j) => sum + (j.provider_payout_amount || 0), 0)
+              .reduce((sum, j) => sum + (j.provider_payout_amount || 0), tripFeeTotal)
               .toFixed(2)}
           </div>
-          <div className="text-xs text-slate-400">From completed jobs</div>
+          <div className="text-xs text-slate-400">Jobs{tripFeeTotal > 0 ? ' + trip fees' : ''}</div>
         </div>
       </div>
 

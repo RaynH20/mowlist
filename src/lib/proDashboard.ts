@@ -264,6 +264,7 @@ export async function getProEarningsBreakdown(providerId: string): Promise<{
     pendingPayout: number
     paidOut: number
     completedJobs: ProBookingWithDetails[]
+    tripFees: TripFee[]
   }
   error: Error | null
 }> {
@@ -284,6 +285,7 @@ export async function getProEarningsBreakdown(providerId: string): Promise<{
           pendingPayout: 0,
           paidOut: 0,
           completedJobs: [],
+          tripFees: [],
         },
         error: null,
       }
@@ -298,6 +300,9 @@ export async function getProEarningsBreakdown(providerId: string): Promise<{
       .order('completed_at', { ascending: false })
 
     if (bookingsErr) throw bookingsErr
+
+    // $15 trip fees from customers who cancelled after the pro was on the way
+    const tripFees = await getTripFeesForProfile(profile.id)
 
     // Fetch payouts
     const { data: payouts } = await supabase
@@ -324,6 +329,13 @@ export async function getProEarningsBreakdown(providerId: string): Promise<{
       if (completedAt >= startOfMonth) thisMonth += amount
       if (completedAt >= startOfWeek) thisWeek += amount
       if (completedAt >= startOfToday) today += amount
+    }
+    for (const f of tripFees) {
+      const at = new Date(f.cancelled_at)
+      allTime += f.amount
+      if (at >= startOfMonth) thisMonth += f.amount
+      if (at >= startOfWeek) thisWeek += f.amount
+      if (at >= startOfToday) today += f.amount
     }
 
     const pendingPayout = (payouts || [])
@@ -388,6 +400,7 @@ export async function getProEarningsBreakdown(providerId: string): Promise<{
         pendingPayout,
         paidOut,
         completedJobs,
+        tripFees,
       },
       error: null,
     }
@@ -401,6 +414,7 @@ export async function getProEarningsBreakdown(providerId: string): Promise<{
         pendingPayout: 0,
         paidOut: 0,
         completedJobs: [],
+        tripFees: [],
       },
       error: error as Error,
     }
@@ -659,4 +673,32 @@ export async function markReadyForReview(
   } catch (err) {
     return { error: err as Error }
   }
+}
+
+
+export interface TripFee {
+  booking_id: string
+  amount: number
+  cancelled_at: string
+  scheduled_date: string | null
+  city: string | null
+}
+
+/** Trip fees ($15 when a customer cancels after the pro is on the way) for a provider profile id. */
+export async function getTripFeesForProfile(profileId: string): Promise<TripFee[]> {
+  const { data, error } = await supabase
+    .from('bookings')
+    .select('id, cancellation_fee, cancelled_at, updated_at, scheduled_date, address:addresses(city)')
+    .eq('provider_id', profileId)
+    .eq('booking_status', 'cancelled')
+    .gt('cancellation_fee', 0)
+    .order('cancelled_at', { ascending: false })
+  if (error) return []   // column missing before migration 35: no trip fees yet
+  return ((data as any[]) || []).map((b) => ({
+    booking_id: b.id,
+    amount: Number(b.cancellation_fee) || 0,
+    cancelled_at: b.cancelled_at || b.updated_at,
+    scheduled_date: b.scheduled_date,
+    city: b.address?.city ?? null,
+  }))
 }
