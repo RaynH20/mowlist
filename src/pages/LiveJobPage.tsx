@@ -224,6 +224,12 @@ export default function LiveJobPage() {
         )}
 
         {/* ===== Review: photos + approve ===== */}
+        {status === 'pending_review' && (
+          <div className="bg-white rounded-2xl border border-slate-200 p-4">
+            <p className="text-sm font-semibold text-slate-900 mb-2">Before and after: check these first</p>
+            <CustomerPhotoViewer bookingId={booking.id} selectedAddons={booking.selected_addons} reviewStatus="pending" />
+          </div>
+        )}
         {status === 'pending_review' && booking.provider_id && (
           <ErrorBoundary name="review">
             <ReviewAndApproveSection booking={booking} proName={proName} onAction={reload} onApproved={reload} onDisputed={reload} />

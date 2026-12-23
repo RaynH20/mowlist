@@ -183,6 +183,9 @@ export default function PerServicePhotoUploader({
   //   in_progress+ → After only (required to mark complete; Before was already done)
   //   pending_review / disputed / completed → both (re-do and review scenarios)
   //   other (provider_assigned, on_the_way, booked) → Before only (so pro can prep)
+  // Once sent to the customer (or paid), photos are evidence: no deleting.
+  // During a dispute the pro may replace them.
+  const photosLocked = bookingStatus === 'pending_review' || bookingStatus === 'completed'
   const showBefore = bookingStatus === undefined
     || ['provider_assigned', 'on_the_way', 'arrived', 'pending_review', 'disputed', 'completed'].includes(bookingStatus)
   const showAfter = bookingStatus === undefined
@@ -238,7 +241,7 @@ export default function PerServicePhotoUploader({
                   uploading={beforeUploading}
                   onCamera={() => triggerUpload(svc.key, 'before')}
                   onGallery={() => triggerGallery(svc.key, 'before')}
-                  onDelete={svc.beforeRow ? () => setPhotoToDelete(svc.beforeRow!) : undefined}
+                  onDelete={svc.beforeRow && !photosLocked ? () => setPhotoToDelete(svc.beforeRow!) : undefined}
                   onView={svc.before ? () => setSelectedPhoto(svc.before!) : undefined}
                 />
               )}
@@ -250,7 +253,7 @@ export default function PerServicePhotoUploader({
                   uploading={afterUploading}
                   onCamera={() => triggerUpload(svc.key, 'after')}
                   onGallery={() => triggerGallery(svc.key, 'after')}
-                  onDelete={svc.afterRow ? () => setPhotoToDelete(svc.afterRow!) : undefined}
+                  onDelete={svc.afterRow && !photosLocked ? () => setPhotoToDelete(svc.afterRow!) : undefined}
                   onView={svc.after ? () => setSelectedPhoto(svc.after!) : undefined}
                 />
               )}

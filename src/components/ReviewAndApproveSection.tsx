@@ -116,7 +116,7 @@ export default function ReviewAndApproveSection({
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-red-900">Dispute submitted</h3>
             <p className="text-sm text-red-800 mt-1">
-              Your payment is held in escrow. {proName} has been notified and
+              You haven't been charged. {proName} has been told and
               will fix the issue. We'll let you know as soon as the corrected
               version is ready for review.
             </p>
@@ -134,7 +134,7 @@ export default function ReviewAndApproveSection({
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-amber-900">Ready for your review</p>
               <p className="text-sm text-amber-800 mt-0.5">
-                {proName} marked the job as done. Your payment is held in escrow — review the photos, then approve or dispute.
+                {proName} says the job is done. Look at the photos above. Approve to pay, or report a problem and you won't be charged until it's fixed.
               </p>
               {surcharge > 0 && (
                 <p className="text-sm text-amber-900 mt-2 font-medium">
@@ -152,8 +152,8 @@ export default function ReviewAndApproveSection({
         <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 flex items-center gap-3">
           <Timer className="text-slate-500 flex-shrink-0" size={18} />
           <div className="flex-1">
-            <p className="text-sm font-medium text-slate-900">Auto-release in</p>
-            <p className="text-xs text-slate-500">If you don't act, payment will be released automatically.</p>
+            <p className="text-sm font-medium text-slate-900">Approves by itself in</p>
+            <p className="text-xs text-slate-500">If you do nothing, it's approved and paid automatically.</p>
           </div>
           <div className="text-right">
             <p className="text-lg font-bold text-slate-900 tabular-nums">
@@ -181,7 +181,7 @@ export default function ReviewAndApproveSection({
             className="flex items-center justify-center gap-2 bg-[#22C55E] text-white px-4 py-3 rounded-lg text-sm font-semibold hover:bg-[#16A34A] transition-colors disabled:opacity-50"
           >
             {approving ? <Loader2 size={16} className="animate-spin" /> : <ThumbsUp size={16} />}
-            Approve & Release Payment
+            Approve & pay
           </button>
           <button
             onClick={() => setShowDisputeForm(true)}
@@ -189,7 +189,7 @@ export default function ReviewAndApproveSection({
             className="flex items-center justify-center gap-2 bg-white text-amber-700 border-2 border-amber-300 px-4 py-3 rounded-lg text-sm font-semibold hover:bg-amber-50 transition-colors disabled:opacity-50"
           >
             <ThumbsDown size={16} />
-            Dispute
+            Report a problem
           </button>
         </div>
       ) : (
@@ -245,11 +245,11 @@ export default function ReviewAndApproveSection({
               <div className="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center flex-shrink-0">
                 <ThumbsUp className="text-emerald-600" size={20} />
               </div>
-              <h3 className="text-lg font-semibold text-slate-900">Approve and release payment?</h3>
+              <h3 className="text-lg font-semibold text-slate-900">Approve and pay?</h3>
             </div>
             <p className="text-sm text-slate-600 mb-1">
-              This will release <strong>${chargeTotal.toFixed(2)}</strong>{surcharge > 0 && <> (includes the ${surcharge.toFixed(2)} overgrown surcharge)</>}{' '}
-              to <strong>{proName}</strong>.
+              Your card is charged <strong>${chargeTotal.toFixed(2)}</strong>{surcharge > 0 && <> (includes the ${surcharge.toFixed(2)} overgrown surcharge)</>}{' '}
+              and {proName} is paid.
             </p>
             <p className="text-sm text-slate-500 mb-5">
               This cannot be undone. If something looks off, you can dispute instead.
