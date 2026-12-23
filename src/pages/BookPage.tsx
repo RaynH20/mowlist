@@ -104,6 +104,9 @@ export default function BookPage() {
           // never overwrite fields after the customer has begun entering a
           // custom location while these requests were in flight.
           if (hasManuallyEditedAddress.current) return
+          // Came in with a different zip (e.g. from a city page): don't swap
+          // it for the saved address in another town.
+          if (initialZip && address.zip_code !== initialZip) return
 
           setUseExistingAddress(true)
           setFormData(prev => ({
