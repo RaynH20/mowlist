@@ -267,7 +267,7 @@ export default function LiveJobPage() {
             <CreditCard size={18} className="text-slate-400 mt-0.5" />
             <div>
               <p className="font-semibold text-slate-900">
-                {stage === 'cancelled' ? <s className="text-slate-400">${price.toFixed(2)}</s> : `$${price.toFixed(2)}`} · {yardSizeLabel(booking.yard_size_category)}
+                {stage === 'cancelled' ? <s className="text-slate-400">${Number(booking.estimated_price).toFixed(2)}</s> : `$${price.toFixed(2)}`} · {yardSizeLabel(booking.yard_size_category)}
               </p>
               <p className="text-slate-500 text-xs">
                 {stage === 'cancelled'

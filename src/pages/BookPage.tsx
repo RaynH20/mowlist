@@ -1116,7 +1116,7 @@ export default function BookPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">Mobile Phone (For real-time SMS tracking updates)</label>
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">Mobile Phone (so your pro can reach you)</label>
                   <input
                     type="tel"
                     autoComplete="tel"
