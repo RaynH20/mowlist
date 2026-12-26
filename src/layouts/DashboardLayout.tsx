@@ -85,7 +85,7 @@ export default function DashboardLayout() {
           className="flex items-center justify-center gap-2 w-full bg-white text-[#047857] px-4 py-3 rounded-lg font-semibold hover:bg-green-50 transition-colors shadow-sm"
         >
           <Plus size={20} />
-          Book a Service
+          Book a mow
         </Link>
       </div>
       <nav className="px-4 py-4 flex-1">

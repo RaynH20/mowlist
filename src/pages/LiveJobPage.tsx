@@ -215,11 +215,19 @@ export default function LiveJobPage() {
 
         {/* ===== Finding a pro ===== */}
         {stage === 'finding' && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 text-sm text-slate-600 flex items-center gap-2">
-            <Loader2 size={16} className="animate-spin text-amber-500 flex-shrink-0" />
-            {isMatching(status)
-              ? 'Each nearby pro gets 60 seconds to accept. You can leave this page; it keeps going.'
-              : 'You can leave this page. Come back anytime and it will be up to date.'}
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 text-sm text-slate-600">
+            <div className="flex items-center gap-2">
+              <Loader2 size={16} className="animate-spin text-amber-500 flex-shrink-0" />
+              {isMatching(status)
+                ? 'Each nearby pro gets 60 seconds to accept. You can leave this page; it keeps going.'
+                : 'You can leave this page. We’ll email you when a pro claims it.'}
+            </div>
+            <Link
+              to="/dashboard"
+              className="mt-3 flex items-center justify-center w-full min-h-[44px] rounded-xl border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Back to my dashboard
+            </Link>
           </div>
         )}
 

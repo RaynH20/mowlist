@@ -238,7 +238,7 @@ export default function Dashboard() {
             </div>
             <p className="text-slate-500 text-sm">No upcoming visits — all caught up!</p>
             <Link to="/book" className="text-[#22C55E] text-sm font-medium mt-2 inline-block hover:underline">
-              Book another service
+              Book another mow
             </Link>
           </div>
         ) : (
