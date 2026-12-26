@@ -29,7 +29,7 @@ export default function HomePage() {
     },
     {
       q: 'How do I know the pros are trustworthy?',
-      a: 'Every pro on MowList is background-checked, identity-verified through Stripe Connect, and reviewed by customers after every job. Pros keep a public rating. If a pro\'s rating drops below 4.5 stars, they\'re removed from the platform.',
+      a: 'Pros verify their identity through Stripe before they can be paid, and customers rate them after every job, so you can see a pro\'s rating before they arrive. Every job has before and after photos, and your card isn\'t charged until you approve the work.',
     },
     {
       q: 'Do I need to be home?',
@@ -71,7 +71,7 @@ export default function HomePage() {
             {/* Trust badge above headline */}
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 text-white text-sm font-medium px-3 py-1.5 rounded-full mb-6">
               <Sparkles size={14} className="text-[#22C55E]" />
-              Trusted by 2,500+ homeowners across Texas
+              Now launching in Wilkes-Barre, PA
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-[1.05] tracking-tight mb-6">
@@ -112,21 +112,16 @@ export default function HomePage() {
             {/* Trust indicators */}
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-200">
               <div className="flex items-center gap-1.5">
-                <div className="flex">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star key={i} size={14} className="fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <span className="font-semibold text-white">4.9</span>
-                <span>average rating</span>
+                <CheckCircle size={14} className="text-[#22C55E]" />
+                <span>Card held, not charged, until you approve</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Award size={14} className="text-[#22C55E]" />
-                <span>Top-rated, background-checked pros</span>
+                <span>Pros rated after every job</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Shield size={14} className="text-[#22C55E]" />
-                <span>$2M property protection</span>
+                <span>Before & after photos on every job</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <CheckCircle size={14} className="text-[#22C55E]" />
@@ -151,9 +146,9 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
             {[
-              { num: '2,500+', label: 'Lawns mowed' },
-              { num: '500+', label: 'Vetted pros' },
-              { num: '4.9 ★', label: 'Avg rating' },
+              { num: '60 sec', label: 'To book' },
+              { num: '$35', label: 'Weekly mowing from' },
+              { num: '$0', label: 'Charged until you approve' },
               { num: '24hr', label: 'Done Right guarantee' },
             ].map((s, i) => (
               <div key={i} className="text-center">
@@ -185,11 +180,11 @@ export default function HomePage() {
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2 text-white/90">
                 <BadgeCheck size={18} className="flex-shrink-0" />
-                <span>Every pro background-checked</span>
+                <span>Pros ID-verified through Stripe</span>
               </div>
               <div className="flex items-center gap-2 text-white/90">
                 <Shield size={18} className="flex-shrink-0" />
-                <span>$2M property damage protection</span>
+                <span>Card not charged until you approve</span>
               </div>
               <div className="flex items-center gap-2 text-white/90">
                 <CheckCircle size={18} className="flex-shrink-0" />
@@ -275,7 +270,7 @@ export default function HomePage() {
                 From overgrown to <span className="text-[#22C55E]">Instagram-worthy</span> in one visit.
               </h2>
               <p className="text-lg text-slate-600 mb-6">
-                The average MowList customer goes from "I should really mow this" to "my neighbors are asking who does my lawn" within a week of their first booking.
+                Every MowList job ends with before and after photos, so you can see exactly what you're paying for before you approve it.
               </p>
               <ul className="space-y-3">
                 {[
@@ -315,7 +310,7 @@ export default function HomePage() {
               {
                 icon: Award,
                 title: 'Top-Rated Pros',
-                desc: 'Every pro is background-checked, identity-verified through Stripe, and reviewed by customers after every job. Pros keep a public rating — anything below 4.5 stars is removed.',
+                desc: 'Pros verify their identity through Stripe and are rated by customers after every job. You can choose to get only top-rated pros on your plan.',
               },
               {
                 icon: TrendingUp,
@@ -325,7 +320,7 @@ export default function HomePage() {
               {
                 icon: Calendar,
                 title: 'Flexible Schedule',
-                desc: 'Skip a week, pause for vacation, or change your service. Manage everything from your phone.',
+                desc: 'Cancel a visit free before your pro is on the way, switch pros after any visit, or stop your plan anytime.',
               },
               {
                 icon: CreditCard,
@@ -361,20 +356,20 @@ export default function HomePage() {
               </p>
               <div className="grid grid-cols-2 gap-6">
                 <div>
-                  <div className="text-3xl font-bold text-[#22C55E] mb-1">$50k+</div>
-                  <div className="text-sm text-slate-400">Avg annual earnings per pro</div>
+                  <div className="text-3xl font-bold text-[#22C55E] mb-1">85%</div>
+                  <div className="text-sm text-slate-400">Of every job goes to the pro</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-[#22C55E] mb-1">4.9 ★</div>
-                  <div className="text-sm text-slate-400">Avg pro rating</div>
+                  <div className="text-3xl font-bold text-[#22C55E] mb-1">90%</div>
+                  <div className="text-sm text-slate-400">For founding pros</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-[#22C55E] mb-1">94%</div>
-                  <div className="text-sm text-slate-400">Pros who stay year-over-year</div>
+                  <div className="text-3xl font-bold text-[#22C55E] mb-1">$0</div>
+                  <div className="text-sm text-slate-400">Lead fees or sign-up costs</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-[#22C55E] mb-1">2 days</div>
-                  <div className="text-sm text-slate-400">Avg time to first paid job</div>
+                  <div className="text-3xl font-bold text-[#22C55E] mb-1">You</div>
+                  <div className="text-sm text-slate-400">Choose which jobs to take</div>
                 </div>
               </div>
               <Link
@@ -456,61 +451,6 @@ export default function HomePage() {
               See full pricing & add-ons
               <ArrowRight size={18} />
             </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ================================================================
-          TESTIMONIALS — 3 social proof cards
-          ================================================================ */}
-      <section className="py-20 md:py-28 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <p className="text-sm font-semibold text-[#22C55E] uppercase tracking-wider mb-2">Customers love us</p>
-            <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4">
-              4.9 stars across 1,000+ reviews
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                quote: "I used to spend every Saturday mowing. Now I spend it at the lake. MowList pro shows up, does the work, sends me a photo. Done.",
-                name: 'Sarah M.',
-                location: 'Austin, TX',
-                tenure: 'Customer for 6 months',
-              },
-              {
-                quote: "I manage 4 rental properties and MowList handles all of them. Pricing is consistent, pros are reliable, and the app makes it easy to schedule. 10/10.",
-                name: 'James T.',
-                location: 'Round Rock, TX',
-                tenure: 'Property manager',
-              },
-              {
-                quote: "Honestly didn't expect much for the price. But the lawn looks better than when I did it myself. The pro even flagged a sprinkler issue I didn't know about.",
-                name: 'Priya K.',
-                location: 'Cedar Park, TX',
-                tenure: 'Customer for 3 months',
-              },
-            ].map((t, i) => (
-              <div key={i} className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
-                <div className="flex mb-3">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star key={s} size={16} className="fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <p className="text-slate-700 mb-5 leading-relaxed">"{t.quote}"</p>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#22C55E] to-[#1E40AF] flex items-center justify-center text-white font-semibold">
-                    {t.name[0]}
-                  </div>
-                  <div>
-                    <p className="font-semibold text-slate-900 text-sm">{t.name}</p>
-                    <p className="text-xs text-slate-500">{t.location} · {t.tenure}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>
@@ -623,7 +563,7 @@ export default function HomePage() {
             <span className="text-[#22C55E]">Starting at $35.</span>
           </h2>
           <p className="text-xl text-slate-300 mb-10 max-w-2xl mx-auto">
-            Join 2,500+ homeowners who never mow their own lawn anymore. First booking takes 60 seconds.
+            Book your first mow in about 60 seconds and see your price before you sign up.
           </p>
 
           <form onSubmit={handleSearch} className="max-w-md mx-auto mb-6">
@@ -651,7 +591,7 @@ export default function HomePage() {
           </form>
 
           <p className="text-sm text-slate-400">
-            No credit card needed. No commitment. Cancel anytime.
+            Card held, not charged, until you approve. No contracts. Cancel anytime.
           </p>
         </div>
       </section>
