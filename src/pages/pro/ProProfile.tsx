@@ -19,16 +19,18 @@ interface ProSkill {
   display_name: string
 }
 
+// Services a pro can list. Matches the bookable add-ons in src/lib/addons.ts.
+// Driveway blow-off is included in every mow, so it isn't listed. Fertilization,
+// weed control, aeration and mulching were removed: weed killer and fertilizer
+// with herbicide need a PA pesticide license, and mulching/aeration aren't offered.
 const SERVICE_CATALOG = [
   { key: 'lawn_mowing', name: 'Lawn Mowing', icon: '🌱' },
   { key: 'edging', name: 'Edging', icon: '✂️' },
-  { key: 'leaf_blowing', name: 'Leaf Blowing', icon: '🍂' },
+  { key: 'bagging', name: 'Bag Clippings', icon: '🛍️' },
   { key: 'hedge_trimming', name: 'Hedge Trimming', icon: '🌳' },
-  { key: 'fertilization', name: 'Fertilization', icon: '🌾' },
-  { key: 'weed_control', name: 'Weed Control', icon: '🌿' },
-  { key: 'aeration', name: 'Lawn Aeration', icon: '💨' },
-  { key: 'mulching', name: 'Mulching', icon: '🪴' },
+  { key: 'leaf_cleanup', name: 'Leaf Cleanup', icon: '🍂' },
 ]
+const OFFERED_KEYS = new Set(SERVICE_CATALOG.map(s => s.key))
 
 export default function ProProfile() {
   const { user } = useAuth()
@@ -266,6 +268,7 @@ export default function ProProfile() {
   }
 
   const skillsAdded = new Set(skills.map(s => s.service_key))
+  const offeredSkills = skills.filter(s => OFFERED_KEYS.has(s.service_key))
   const availableToAdd = SERVICE_CATALOG.filter(s => !skillsAdded.has(s.key))
 
   return (
@@ -426,13 +429,13 @@ export default function ProProfile() {
           <h2 className="font-semibold text-slate-900 flex items-center gap-2">
             <Briefcase size={18} /> Services you offer
           </h2>
-          <span className="text-xs text-slate-500">{skills.length} active</span>
+          <span className="text-xs text-slate-500">{offeredSkills.length} active</span>
         </div>
         <p className="text-sm text-slate-500 mb-4">
           Add the services you're skilled at. Customers search by service.
         </p>
 
-        {skills.length === 0 ? (
+        {offeredSkills.length === 0 ? (
           <div className="text-center py-6 border-2 border-dashed border-slate-200 rounded-lg mb-4">
             <Award size={28} className="mx-auto mb-2 text-slate-300" />
             <p className="text-sm text-slate-500">No services added yet</p>
@@ -440,7 +443,7 @@ export default function ProProfile() {
           </div>
         ) : (
           <div className="space-y-2 mb-4">
-            {skills.map((skill) => {
+            {skills.filter(s => OFFERED_KEYS.has(s.service_key)).map((skill) => {
               const catalog = SERVICE_CATALOG.find(s => s.key === skill.service_key)
               return (
                 <div
