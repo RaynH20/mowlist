@@ -775,7 +775,7 @@ function StripeConnectSection({
         <div className="space-y-3">
           <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-700 flex items-center gap-2">
             <CheckCircle size={16} />
-            <span>Ready to receive payouts. Earnings are sent weekly.</span>
+            <span>Ready to receive payouts. You're paid after each approved job.</span>
           </div>
           {/* "Manage on Stripe" button — takes the pro to their Express dashboard
               so they can update bank info, business details, download tax forms, etc. */}
@@ -847,7 +847,7 @@ function StripeConnectSection({
                 <li className="flex gap-2"><Lock size={12} className="text-slate-400 flex-shrink-0 mt-0.5" />MowList never sees your bank account — Stripe keeps it encrypted and secure.</li>
                 <li className="flex gap-2"><FileText size={12} className="text-slate-400 flex-shrink-0 mt-0.5" />Your 1099 tax form is generated automatically — no paperwork.</li>
                 <li className="flex gap-2"><Shield size={12} className="text-slate-400 flex-shrink-0 mt-0.5" />Stripe verifies your identity, which protects customers and you.</li>
-                <li className="flex gap-2"><Clock size={12} className="text-slate-400 flex-shrink-0 mt-0.5" />Payouts arrive in your bank on a 2-day rolling basis (daily after a few weeks).</li>
+                <li className="flex gap-2"><Clock size={12} className="text-slate-400 flex-shrink-0 mt-0.5" />You're paid when the customer approves, or automatically 24 hours after you finish. Stripe deposits it in your bank in about 2 business days (your first payout can take up to a week). Trip fees are paid the same way.</li>
               </ul>
             </div>
 

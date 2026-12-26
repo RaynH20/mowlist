@@ -43,7 +43,7 @@ export default function ProArea() {
   const [newCity, setNewCity] = useState('')
   const [newState, setNewState] = useState('PA')
   const [newZip, setNewZip] = useState('')
-  const [newRadius, setNewRadius] = useState(10)
+  const [newRadius, setNewRadius] = useState(15)
   const [newIsPrimary, setNewIsPrimary] = useState(false)
 
   useEffect(() => {
@@ -105,7 +105,7 @@ export default function ProArea() {
     setNewCity(zone.city)
     setNewState(zone.state)
     setNewZip(zone.zip_code || '')
-    setNewRadius(zone.radius_miles || 10)
+    setNewRadius(zone.radius_miles || 15)
     setNewIsPrimary(zone.is_primary)
     setShowAddModal(true)
   }
@@ -251,7 +251,7 @@ export default function ProArea() {
                       </div>
                       <div className="text-sm text-slate-500">
                         {zone.zip_code ? `${zone.zip_code} · ` : ''}
-                        {zone.radius_miles || 10} mile radius
+                        {zone.radius_miles || 15} mile radius
                       </div>
                     </div>
                   </div>

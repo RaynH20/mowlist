@@ -17,7 +17,7 @@ export default function ForProsPage() {
     {
       icon: MapPin,
       title: 'Fast, Protected Pay',
-      description: 'Customers pay up front with a card hold. You get paid as soon as they approve, or 24 hours after you finish.',
+      description: 'Customers pay up front with a card hold. You get paid as soon as they approve, or automatically 24 hours after you finish, and it reaches your bank in about 2 business days.',
     },
     {
       icon: Star,

@@ -257,7 +257,7 @@ export default function ProEarnings() {
       {/* Payout schedule note */}
       <div className="mt-6 text-center text-xs text-slate-400">
         <p>
-          You’re paid when the customer approves (or 24 hours after you finish). Stripe then sends it to your bank. Connect your bank and see the payout timing under Profile & payouts.
+          You’re paid when the customer approves, or automatically 24 hours after you finish. Stripe deposits it in your bank in about 2 business days (your first payout can take up to a week). Trip fees are paid the same way.
         </p>
       </div>
     </div>

@@ -536,7 +536,7 @@ function ProNextStep({
           button: 'Send to customer', action: () => onMarkReadyForReview?.(job) }
       : { n: 4, title: 'Next: take the after photo', detail: 'Use the Lawn Mowing “After” box above when you’re done mowing.' }
   } else if (status === 'pending_review') {
-    step = { title: 'Waiting for the customer', detail: `Auto-approves after 24 hours. Then $${payout} goes to your bank.` }
+    step = { title: 'Waiting for the customer', detail: `Auto-approves after 24 hours. Then you're paid $${payout}, in your bank about 2 business days later.` }
   } else if (status === 'disputed') {
     step = { title: 'Fix needed', detail: 'Upload a new After photo for what they flagged, then send it back.',
       button: 'Send fixed version', action: () => onMarkReadyForReview?.(job) }
