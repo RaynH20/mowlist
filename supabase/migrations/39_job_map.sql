@@ -156,7 +156,8 @@ BEGIN
     a.city::TEXT,
     a.state::TEXT,
     a.zip_code::TEXT,
-    d.miles,
+    -- rounded to the nearest 0.5 mi so exact distance can't be used to find the house
+    CASE WHEN d.miles IS NULL THEN NULL ELSE GREATEST(0.5, ROUND((d.miles * 2)::numeric) / 2)::DOUBLE PRECISION END,
     b.gate_access::TEXT,
     COALESCE(b.steep_slope, false),
     public.ml_entry_flag(b.entry_details, b.notes, 'pets_in_yard'),
