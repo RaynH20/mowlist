@@ -257,8 +257,10 @@ export default function PaymentMethods() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                         <p className="font-medium text-slate-900">
-                          {payment.booking?.service_type === 'lawn_mowing' ? 'Lawn mowing' : (payment.booking?.service_type || 'Service')}
-                          {payment.booking?.service_frequency && payment.booking.service_frequency !== 'one_time' && (
+                          {(payment.booking as any)?.booking_status === 'cancelled'
+                            ? 'Trip fee · cancelled mow'
+                            : payment.booking?.service_type === 'lawn_mowing' ? 'Lawn mowing' : (payment.booking?.service_type || 'Service')}
+                          {(payment.booking as any)?.booking_status !== 'cancelled' && payment.booking?.service_frequency && payment.booking.service_frequency !== 'one_time' && (
                             <span className="text-slate-500 font-normal"> · {payment.booking.service_frequency.replace('_', '-')}</span>
                           )}
                         </p>
