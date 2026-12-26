@@ -17,7 +17,9 @@ interface PerServicePhotoUploaderProps {
   /** Called after a successful upload so the parent can re-fetch the booking
    * row (which carries the legacy before_photo_url/after_photo_url columns the
    * Mark complete / Start work buttons key off of). */
-  onPhotoUploaded?: (info?: { service: string; role: string }) => void
+  onPhotoUploaded?: (info?: { service: string; role: string   /** True while the pro still has to answer the overgrown question. */
+  waitingOnOvergrown?: boolean
+}) => void
 }
 
 type PhotoRole = 'before' | 'after'
@@ -50,6 +52,7 @@ export default function PerServicePhotoUploader({
   bookingStatus,
   onPhotosChange,
   onPhotoUploaded,
+  waitingOnOvergrown = false,
 }: PerServicePhotoUploaderProps) {
   const [services, setServices] = useState<ServiceState[]>([])
   const [loading, setLoading] = useState(true)
@@ -319,7 +322,9 @@ export default function PerServicePhotoUploader({
         <p className="text-sm font-medium text-slate-700">
           {showBefore && !baseService.before
             ? '📸 First: take a before photo of the whole lawn.'
-            : showAfter && !baseService.after
+            : showAfter && !baseService.after && waitingOnOvergrown
+              ? '👇 First answer the grass-height question below.'
+              : showAfter && !baseService.after
               ? '📸 Now: take an after photo from the same spot.'
               : '✅ Required photos done.'}
         </p>

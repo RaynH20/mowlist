@@ -343,6 +343,7 @@ export default function ProJobCard({
                 bookingId={job.id}
                 selectedAddons={hydrateAddons((job as any).selected_addons)}
                 bookingStatus={job.booking_status}
+                waitingOnOvergrown={effectiveOvergrown === null}
                 onPhotoUploaded={(info) => {
                   // Before photo of the mow is in → start work automatically
                   // (one less button). Otherwise just refresh.
