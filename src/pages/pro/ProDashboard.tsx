@@ -170,7 +170,7 @@ export default function ProDashboard() {
             <span className="text-sm text-slate-500">Pending Payout</span>
           </div>
           <div className="text-2xl font-bold text-slate-900">${earnings.pendingPayout.toFixed(2)}</div>
-          <div className="text-xs text-slate-400">Sent weekly</div>
+          <div className="text-xs text-slate-400">Paid after each approved job</div>
         </div>
       </div>
 
