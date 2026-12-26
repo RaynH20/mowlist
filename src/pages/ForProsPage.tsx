@@ -31,13 +31,12 @@ export default function ForProsPage() {
     'Own lawn care equipment',
     'Smartphone with data plan',
     'Reliable transportation',
-    'Background check approval',
     'Proof of insurance',
   ]
 
   const howItWorks = [
     { step: 1, title: 'Apply Online', description: 'Fill out our provider application.' },
-    { step: 2, title: 'Verify & Onboard', description: 'Complete background check and training.' },
+    { step: 2, title: 'Verify & Onboard', description: 'Verify your identity and set up payouts with Stripe.' },
     { step: 3, title: 'Start Earning', description: 'Accept jobs and grow your business!' },
   ]
 
@@ -107,7 +106,7 @@ export default function ForProsPage() {
               </tbody>
             </table>
             <ul className="mt-4 space-y-1 text-sm text-slate-600">
-              <li>• Add-ons (edging, hedges, leaf blowing and more) pay the same split.</li>
+              <li>• Add-ons (edging, bagging, hedge trimming, leaf cleanup) pay the same split.</li>
               <li>• Overgrown lawns (over 9 inches) pay 50% more on the mow. Photograph it before you start.</li>
               <li>• Every-2-weeks and one-time jobs pay more per visit (longer grass, no repeat).</li>
               <li>• Founding pro rate: our first pros in each new area keep 90% for their first season.</li>
