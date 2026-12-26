@@ -203,9 +203,9 @@ export default function ProJobCard({
               <span>{truncateAddress(job.address_line)}, {job.address_city}</span>
             </p>
           )}
-          {!isClaimable && nextStepHint(job.booking_status as string, !!job.after_photo_url, askOvergrown) && (
+          {!isClaimable && nextStepHint(job.booking_status as string, !!job.after_photo_url, askOvergrown, job.scheduled_date as any) && (
             <p className={`text-xs font-semibold mt-1 ${stage.text}`}>
-              {nextStepHint(job.booking_status as string, !!job.after_photo_url, askOvergrown)}
+              {nextStepHint(job.booking_status as string, !!job.after_photo_url, askOvergrown, job.scheduled_date as any)}
             </p>
           )}
         </div>
@@ -740,11 +740,15 @@ function ProNextStep({
   )
 }
 
-function nextStepHint(status: string, hasAfter: boolean, askOvergrown = false): string | null {
+function nextStepHint(status: string, hasAfter: boolean, askOvergrown = false, scheduledDate?: string | null): string | null {
   if (askOvergrown) return `Next: is the grass over ${OVERGROWN_HEIGHT_INCHES}"?`
   switch (status) {
     case 'provider_assigned':
-    case 'booked': return 'Next: tap “I’m on my way”'
+    case 'booked': {
+      const todayNY = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
+      const sched = scheduledDate ? String(scheduledDate).slice(0, 10) : null
+      return sched && sched > todayNY ? `Next: head over on ${formatProDate(scheduledDate)}` : 'Next: tap “I’m on my way”'
+    }
     case 'on_the_way': return 'Next: tap “I’m here”'
     case 'arrived': return 'Next: take the before photo'
     case 'in_progress':
