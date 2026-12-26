@@ -87,6 +87,15 @@ serve(async (req) => {
     (b.missed_by_provider_id === old.provider_id && old.missed_by_provider_id !== old.provider_id)
   )
   let paymentFailed = b.payment_status === 'failed' && old?.payment_status !== 'failed' && b.booking_status !== 'cancelled'
+  // The 24-hour auto-release gave up after repeated failures (migration 37):
+  // tell MowList so someone can charge it by hand or contact the customer.
+  if (b.auto_capture_gave_up_at && !old?.auto_capture_gave_up_at) {
+    const r = await send('contact@mowlist.com', `Auto-release failed: job ${String(b.id).slice(0, 8)}`, emailHtml({
+      color: COLORS.problem, tag: 'MowList admin', title: 'A job couldn’t be charged automatically',
+      body: `Job ${esc(String(b.id))} (${esc(fmtDate(b.scheduled_date))}) passed its 24-hour review window, but the card couldn’t be charged after ${Number(b.auto_capture_attempts || 0)} tries. Last error: ${esc(String(b.auto_capture_last_error || 'unknown'))}. The pro hasn’t been paid yet.`,
+    }))
+    return json({ ok: true, results: { admin: r } })
+  }
   if (!statusChanged && !proChanged && !paymentFailed && !proDropped) return json({ skipped: 'no change' })
 
   // "Card didn't go through" is only for the automatic holds MowList places

@@ -16,6 +16,9 @@ const PLATFORM_FEE_PERCENT = 15 // MowList takes 15%
 const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY')
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+// The hourly 24-hour auto-release (auto_capture_pending_bookings, migration
+// 37) calls this with the x-cron-secret header.
+const CRON_SECRET = Deno.env.get('CRON_SECRET') || ''
 
 const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
@@ -37,8 +40,12 @@ serve(async (req) => {
     )
   }
 
+  const isCron = CRON_SECRET !== '' && (req.headers.get('x-cron-secret') || '') === CRON_SECRET
+  let bookingIdForError: string | null = null
+
   try {
     const { booking_id, reason } = await req.json()
+    bookingIdForError = booking_id || null
 
     if (!booking_id) {
       throw new Error('booking_id is required')
@@ -75,18 +82,28 @@ serve(async (req) => {
     // booking_id, so a card could be charged before the job was approved.
     const authHeader = req.headers.get('Authorization') || ''
     const token = authHeader.replace(/^Bearer\s+/i, '')
-    const isServer = token === SUPABASE_SERVICE_ROLE_KEY
-    if (!isServer) {
-      const { data: authData } = await supabaseAdmin.auth.getUser(token)
+    const isServer = token !== '' && token === SUPABASE_SERVICE_ROLE_KEY
+    const windowExpired =
+      booking.booking_status === 'pending_review' &&
+      !!booking.auto_capture_at &&
+      new Date(booking.auto_capture_at).getTime() <= Date.now()
+    if (isCron) {
+      // The auto-release may only charge once the 24 hours are up.
+      if (!windowExpired) {
+        return new Response(
+          JSON.stringify({ error: 'Review window has not passed (or the job is not waiting for review).' }),
+          { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      }
+    } else if (!isServer) {
+      const { data: authData } = token ? await supabaseAdmin.auth.getUser(token) : { data: null as any }
       const callerId = authData?.user?.id
       const customerApproved =
         !!booking.customer_approved_at && callerId === booking.customer_id &&
         booking.booking_status === 'pending_review'
-      const windowExpired =
-        booking.booking_status === 'pending_review' &&
-        !!booking.auto_capture_at &&
-        new Date(booking.auto_capture_at).getTime() <= Date.now()
-      if (!customerApproved && !windowExpired) {
+      // Anyone signed in may nudge a job whose window has already run out
+      // (same thing the hourly job does).
+      if (!customerApproved && !(windowExpired && !!callerId)) {
         return new Response(
           JSON.stringify({ error: 'This payment is not ready to be released yet.' }),
           { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -256,6 +273,7 @@ serve(async (req) => {
       updates.booking_status = 'completed'
       updates.completed_at = new Date().toISOString()
     }
+    if (isCron) updates.auto_capture_last_error = null  // column from migration 37
 
     await supabaseAdmin
       .from('bookings')
@@ -278,6 +296,12 @@ serve(async (req) => {
     )
   } catch (error: any) {
     console.error('capture-payment error:', error)
+    // Leave the job waiting for review so the hourly job retries; note why.
+    if (isCron && bookingIdForError) {
+      await supabaseAdmin.from('bookings')
+        .update({ auto_capture_last_error: String(error?.message || error).slice(0, 500) })
+        .eq('id', bookingIdForError)
+    }
     return new Response(
       JSON.stringify({ error: error.message }),
       {
