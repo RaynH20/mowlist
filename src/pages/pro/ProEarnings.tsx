@@ -8,6 +8,7 @@ import { getProEarningsBreakdown, type ProBookingWithDetails, type TripFee } fro
 import { serviceTypeLabel, yardSizeLabel } from '../../lib/labels'
 import { parseLocalDate } from '../../lib/dates'
 import JobPhotoGallery from '../../components/JobPhotoGallery'
+import ReferralCard from '../../components/ReferralCard'
 
 export default function ProEarnings() {
   const { user } = useAuth()
@@ -81,6 +82,10 @@ export default function ProEarnings() {
         <p className="text-green-100 text-sm mt-2">
           {earnings.completedJobs.length} completed job{earnings.completedJobs.length === 1 ? '' : 's'}
         </p>
+      </div>
+
+      <div className="mb-6">
+        <ReferralCard variant="pro" />
       </div>
 
       {/* Time-window stats */}

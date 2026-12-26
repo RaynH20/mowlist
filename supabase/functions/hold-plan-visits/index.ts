@@ -92,7 +92,7 @@ serve(async (req) => {
 
   const { data: visits, error: visitsErr } = await supabaseAdmin
     .from('bookings')
-    .select('id, plan_id, hold_scheduled, customer_id, estimated_price, overgrown_surcharge_max, scheduled_date, booking_status, payment_status, payment_intent_id, updated_at')
+    .select('id, plan_id, hold_scheduled, customer_id, estimated_price, overgrown_surcharge_max, discount_amount, scheduled_date, booking_status, payment_status, payment_intent_id, updated_at')
     .or('plan_id.not.is.null,hold_scheduled.eq.true')
     .in('payment_status', ['pending', 'failed'])
     .is('payment_intent_id', null)
@@ -125,7 +125,8 @@ serve(async (req) => {
       let ok = false
       if (customerId && pm) {
         const amountCents =
-          Math.round(Number(v.estimated_price) * 100) +
+          Math.round(Number(v.estimated_price) * 100) -
+          Math.round(Math.max(0, Number((v as any).discount_amount || 0)) * 100) +
           Math.round(Math.max(0, Number(v.overgrown_surcharge_max || 0)) * 100)
         const params = new URLSearchParams()
         params.append('amount', String(amountCents))
@@ -137,6 +138,8 @@ serve(async (req) => {
         params.append('capture_method', 'manual')
         params.append('metadata[booking_id]', v.id)
         params.append('metadata[mowlist_user_id]', v.customer_id)
+        const discCents = Math.round(Math.max(0, Number((v as any).discount_amount || 0)) * 100)
+        if (discCents > 0) params.append('metadata[discount_cents]', String(discCents))
         params.append('metadata[source]', 'service_plan')
         params.append('description', `MowList visit #${v.id.slice(0, 8)}`)
         if (user?.email) params.append('receipt_email', user.email)
@@ -199,5 +202,41 @@ serve(async (req) => {
     }
   }
 
-  return json(summary)
+  // ── Money MowList owes pros outside a normal payout ──
+  // Yard sign referral bonuses, and the part of a discounted mow that the
+  // charge itself couldn't cover. Paid from MowList's Stripe balance (no
+  // source_transaction), retried every hour until it goes through.
+  const owed = { paid: 0, failed: 0 }
+  const { data: dues } = await supabaseAdmin
+    .from('pending_transfers')
+    .select('id, provider_id, amount, kind, booking_id, attempts, provider_profiles(stripe_connect_account_id, stripe_connect_payouts_enabled)')
+    .eq('status', 'pending')
+    .lt('attempts', 72)
+    .limit(50)
+  for (const d of (dues ?? []) as any[]) {
+    const acct = d.provider_profiles?.stripe_connect_account_id
+    if (!acct || !d.provider_profiles?.stripe_connect_payouts_enabled) continue // waits for the pro to finish payouts setup
+    const params = new URLSearchParams()
+    params.append('amount', String(Math.round(Number(d.amount) * 100)))
+    params.append('currency', 'usd')
+    params.append('destination', acct)
+    params.append('description', d.kind === 'referral_bonus' ? 'MowList yard sign referral bonus' : 'MowList discount covered by MowList')
+    params.append('metadata[pending_transfer_id]', d.id)
+    params.append('metadata[kind]', d.kind)
+    if (d.booking_id) params.append('metadata[booking_id]', d.booking_id)
+    const res = await stripe('transfers', 'POST', params, `mowlist_owed_${d.id}`)
+    if (res.ok) {
+      await supabaseAdmin.from('pending_transfers')
+        .update({ status: 'paid', stripe_transfer_id: res.data.id, paid_at: new Date().toISOString(), attempts: d.attempts + 1, last_error: null })
+        .eq('id', d.id)
+      owed.paid++
+    } else {
+      await supabaseAdmin.from('pending_transfers')
+        .update({ attempts: d.attempts + 1, last_error: res.data?.error?.message || 'transfer failed' })
+        .eq('id', d.id)
+      owed.failed++
+    }
+  }
+
+  return json({ ...summary, owed })
 })

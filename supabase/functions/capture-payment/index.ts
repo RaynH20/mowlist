@@ -57,7 +57,7 @@ serve(async (req) => {
       .select(`
         id, payment_intent_id, payment_status, booking_status, customer_id,
         provider_id, estimated_price, provider_payout_amount,
-        surcharge_amount, customer_approved_at, auto_capture_at,
+        surcharge_amount, discount_amount, customer_approved_at, auto_capture_at,
         provider_profiles!bookings_provider_id_fkey(
           stripe_connect_account_id, stripe_connect_payouts_enabled
         )
@@ -142,9 +142,16 @@ serve(async (req) => {
     // Capture only what the job actually cost: the booked price plus any
     // overgrown surcharge the pro applied. The hold may be larger (it covers
     // the most the surcharge could be); Stripe releases the rest automatically.
-    const captureCents = Math.round(
+    // A referral code or MowBucks discount comes off what the customer pays;
+    // MowList covers it, so the pro is still paid on the full price (below).
+    const fullCents = Math.round(
       (Number(booking.estimated_price || 0) + Number((booking as any).surcharge_amount || 0)) * 100
     )
+    const discountCents = Math.min(
+      Math.max(0, Math.round(Number((booking as any).discount_amount || 0) * 100)),
+      Math.max(0, fullCents - 100),
+    )
+    const captureCents = fullCents - discountCents
     const captureBody = new URLSearchParams()
     if (captureCents > 0) captureBody.append('amount_to_capture', String(captureCents))
 
@@ -192,15 +199,21 @@ serve(async (req) => {
     // Declared out here: it used to live inside the if-block below and the
     // payouts insert further down crashed with a ReferenceError right after
     // the pro had been paid, leaving the booking looking unpaid.
-    const payoutCents = Math.round(capturedCents * (100 - feePercent) / 100)
+    // The pro's share is worked out on the full price, before any discount.
+    const payoutCents = Math.round((capturedCents + discountCents) * (100 - feePercent) / 100)
+    // A transfer tied to this charge (source_transaction) can't be bigger than
+    // the charge. If a discount pushed the payout above what was captured, the
+    // rest is sent from MowList's balance by hold-plan-visits (pending_transfers).
+    const transferCents = Math.min(payoutCents, capturedCents)
+    const topupCents = payoutCents - transferCents
     const proProfile: any = (booking as any).provider_profiles
     const chargeId: string | null = captureData.latest_charge || null
 
     if (proProfile?.stripe_connect_account_id && proProfile?.stripe_connect_payouts_enabled && chargeId) {
 
-      if (payoutCents > 0 && payoutCents <= capturedCents) {
+      if (transferCents > 0) {
         const transferParams = new URLSearchParams()
-        transferParams.append('amount', String(payoutCents))
+        transferParams.append('amount', String(transferCents))
         transferParams.append('currency', 'usd')
         transferParams.append('destination', proProfile.stripe_connect_account_id)
         transferParams.append('source_transaction', chargeId)
@@ -226,7 +239,7 @@ serve(async (req) => {
           console.error('Stripe transfer error:', JSON.stringify(transferData))
         }
       } else {
-        transferError = `Refusing to transfer ${payoutCents} cents against a ${capturedCents} cent capture`
+        transferError = `Nothing to transfer (${payoutCents} cents payout, ${capturedCents} cents captured)`
         console.error(transferError)
       }
     } else if (booking.provider_id) {
@@ -239,13 +252,25 @@ serve(async (req) => {
     // customer approval), because the second call will match the row from
     // the first and update it in place instead of inserting a duplicate.
     // Matches the stripe-webhook upsert pattern for the `payments` table.
+    if (transferId && topupCents > 0) {
+      const { error: topErr } = await supabaseAdmin.from('pending_transfers').insert({
+        provider_id: booking.provider_id,
+        amount: topupCents / 100,
+        kind: 'discount_topup',
+        booking_id,
+      })
+      if (topErr && !String(topErr.message).includes('duplicate')) {
+        console.error('Could not queue discount top-up', booking_id, topErr)
+      }
+    }
+
     if (transferId) {
       await supabaseAdmin.from('payouts').upsert(
         {
           provider_id: booking.provider_id,
           booking_id,
           stripe_transfer_id: transferId,
-          amount: payoutCents / 100,
+          amount: transferCents / 100,
           currency: 'usd',
           status: 'paid',
           payout_date: new Date().toISOString(),
@@ -259,7 +284,7 @@ serve(async (req) => {
       payment_status: 'captured',
       payment_captured_at: new Date().toISOString(),
       final_price: capturedCents / 100,
-      platform_fee: (capturedCents - payoutCents) / 100,
+      platform_fee: (capturedCents + discountCents - payoutCents) / 100,
       provider_payout_amount: payoutCents / 100,
     }
     if (transferId) {

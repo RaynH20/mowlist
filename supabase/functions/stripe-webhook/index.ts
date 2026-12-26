@@ -245,10 +245,14 @@ serve(async (req) => {
         }
         // A $15 late-cancel trip fee goes entirely to the pro (cancel-booking).
         if (pi.metadata?.kind === 'trip_fee') feePercent = 0
+        // A referral/MowBucks discount is covered by MowList: the pro's share
+        // is on the full price (see capture-payment).
+        const discountCents = pi.metadata?.kind === 'trip_fee' ? 0 : Math.max(0, Number(pi.metadata?.discount_cents || 0))
+        const fullCents = receivedCents + discountCents
         const totalAmount = receivedCents / 100
-        const platformFeeCents = Math.round(receivedCents * feePercent / 100)
+        const platformFeeCents = Math.round(fullCents * feePercent / 100)
         const platformFee = platformFeeCents / 100
-        const proPayout = (receivedCents - platformFeeCents) / 100
+        const proPayout = (fullCents - platformFeeCents) / 100
 
         // Update or insert payment record
         const { error: dbErr2 } = await supabaseAdmin.from('payments').upsert(

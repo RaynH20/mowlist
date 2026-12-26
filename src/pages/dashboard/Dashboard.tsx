@@ -9,6 +9,7 @@ import { useAuth } from '../../lib/auth-context'
 import { getCustomerDashboardData } from '../../lib/customerDashboard'
 import type { Booking } from '../../lib/database.types'
 import type { CustomerBookingDetails } from '../../lib/customerDashboard'
+import ReferralCard from '../../components/ReferralCard'
 
 // Friendly labels for the enum values
 const YARD_SIZE_LABELS: Record<string, string> = {
@@ -293,6 +294,10 @@ export default function Dashboard() {
             ))}
           </div>
         )}
+      </div>
+
+      <div className="mt-4">
+        <ReferralCard variant="customer" />
       </div>
 
       {/* Quick action - always visible (two cards both went to /book) */}

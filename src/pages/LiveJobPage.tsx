@@ -97,7 +97,7 @@ export default function LiveJobPage() {
   const dateLabel = date
     ? date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
     : 'Earliest available'
-  const price = Number(booking.final_price ?? (Number(booking.estimated_price) + Number(booking.surcharge_amount || 0)))
+  const price = Number(booking.final_price ?? Math.max(0, Number(booking.estimated_price) + Number(booking.surcharge_amount || 0) - Number((booking as any).discount_amount || 0)))
   const held = booking.payment_status === 'authorized'
 
   const handleCancel = async () => {

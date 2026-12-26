@@ -14,6 +14,7 @@ import BookPage from './pages/BookPage'
 import CheckoutPage from './pages/CheckoutPage'
 import BookingConfirmationPage from './pages/BookingConfirmationPage'
 import LiveJobPage from './pages/LiveJobPage'
+import ReferralLandingPage from './pages/ReferralLandingPage'
 import ForProsPage from './pages/ForProsPage'
 import PricingPage from './pages/PricingPage'
 import ServiceAreasPage from './pages/ServiceAreasPage'
@@ -164,6 +165,7 @@ function AppRoutes() {
           <Route path="/how-it-works" element={<><Header /><HowItWorksPage /><Footer /></>} />
           <Route path="/book" element={<><Header /><BookPage /><Footer /></>} />
           <Route path="/checkout" element={<><Header /><CheckoutPage /><Footer /></>} />
+          <Route path="/r/:code" element={<><Header /><ReferralLandingPage /><Footer /></>} />
           {/* One live screen per job for the customer. Old links still work. */}
           <Route path="/job/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><Header /><LiveJobPage /></ProtectedRoute>} />
           <Route path="/booking-pending/:bookingId" element={<RedirectToJob />} />

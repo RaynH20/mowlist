@@ -134,7 +134,7 @@ serve(async (req) => {
     // charged with no booking behind it.
     const { data: booking, error: bookingErr } = await supabaseAdmin
       .from('bookings')
-      .select('id, customer_id, booking_status, payment_status, estimated_price, overgrown_surcharge_max, payment_intent_id')
+      .select('id, customer_id, booking_status, payment_status, estimated_price, overgrown_surcharge_max, payment_intent_id, discount_amount')
       .eq('id', booking_id)
       .maybeSingle()
 
@@ -183,7 +183,13 @@ serve(async (req) => {
     // captured later; Stripe releases the rest.
     const surchargeCap = Math.max(0, Number(booking.overgrown_surcharge_max || 0))
     const baseCents = Math.round(amount * 100)
-    const amountInCents = baseCents + Math.round(surchargeCap * 100)
+    // A referral code or MowBucks lowers what the customer pays. MowList
+    // covers it: the pro is still paid on the full price (capture-payment).
+    const discountCents = Math.min(
+      Math.max(0, Math.round(Number((booking as any).discount_amount || 0) * 100)),
+      Math.max(0, baseCents - 100),
+    )
+    const amountInCents = baseCents - discountCents + Math.round(surchargeCap * 100)
 
     const email = customer_email || authData.user.email || ''
 
@@ -237,6 +243,7 @@ serve(async (req) => {
 
     params.append('metadata[booking_id]', booking_id)
     params.append('metadata[mowlist_user_id]', user_id)
+    if (discountCents > 0) params.append('metadata[discount_cents]', String(discountCents))
     if (email) params.append('receipt_email', email)
     if (customer_name) params.append('metadata[customer_name]', customer_name)
     if (proConnectAccountId) {
