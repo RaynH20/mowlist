@@ -115,6 +115,14 @@ export default function ProArea() {
       showToast('error', 'City and state are required')
       return
     }
+    // Only one zone can be primary: unmark the others when this one is.
+    const clearOtherPrimary = async (keepId: string) => {
+      for (const z of zones) {
+        if (z.id !== keepId && z.is_primary) {
+          await updateServiceArea(z.id, { is_primary: false } as any)
+        }
+      }
+    }
     setSaving(true)
     try {
       if (editingZone) {
@@ -127,7 +135,8 @@ export default function ProArea() {
           is_primary: newIsPrimary,
         })
         if (error) throw error
-        setZones(zones.map(z => z.id === editingZone.id ? data! : z))
+        if (newIsPrimary) await clearOtherPrimary(editingZone.id)
+        setZones(zones.map(z => z.id === editingZone.id ? data! : (newIsPrimary ? { ...z, is_primary: false } : z)))
         showToast('success', 'Zone updated')
       } else {
         // Create
@@ -140,7 +149,8 @@ export default function ProArea() {
           is_primary: newIsPrimary,
         } as any)
         if (error) throw error
-        setZones([data!, ...zones])
+        if (newIsPrimary && data) await clearOtherPrimary(data.id)
+        setZones([data!, ...(newIsPrimary ? zones.map(z => ({ ...z, is_primary: false })) : zones)])
         showToast('success', 'Zone added')
       }
       setShowAddModal(false)
@@ -310,7 +320,7 @@ export default function ProArea() {
                   type="text"
                   value={newCity}
                   onChange={(e) => setNewCity(e.target.value)}
-                  placeholder="e.g., Austin"
+                  placeholder="e.g., Wilkes-Barre"
                   className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
                 />
               </div>
@@ -332,7 +342,7 @@ export default function ProArea() {
                   type="text"
                   value={newZip}
                   onChange={(e) => setNewZip(e.target.value)}
-                  placeholder="e.g., 78701"
+                  placeholder="e.g., 18701"
                   className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
                 />
               </div>

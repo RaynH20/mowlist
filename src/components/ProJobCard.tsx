@@ -171,7 +171,7 @@ export default function ProJobCard({
         {/* Right: payout + status badge */}
         <div className="text-right flex-shrink-0">
           <p className="text-base font-bold text-[#22C55E] tabular-nums">
-            ${(job.provider_payout_amount ?? job.estimated_price ?? 0).toFixed(0)}
+            ${(job.provider_payout_amount ?? job.estimated_price ?? 0).toFixed(2)}
           </p>
           <span
             className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-full mt-0.5 ${stage.pill}`}
@@ -522,8 +522,16 @@ function ProNextStep({
 
   let step: { n?: number; title: string; detail: string; button?: string; action?: () => void; disabled?: boolean } | null = null
   if (status === 'provider_assigned' || status === 'booked') {
-    step = { n: 1, title: 'Next: head over', detail: 'Tap when you leave. The customer sees it right away. If they cancel after this, you get a $15 trip fee.',
-      button: "I'm on my way", action: () => onUpdate?.(job, 'on_the_way') }
+    // "On my way" only on the job's day (Wilkes-Barre time). Tapping it days
+    // early would tell the customer a pro is coming and turn on the $15 fee.
+    const todayNY = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
+    const sched = job.scheduled_date ? String(job.scheduled_date).slice(0, 10) : null
+    const tooEarly = !!sched && sched > todayNY
+    step = tooEarly
+      ? { n: 1, title: 'Next: head over on the day', detail: `You can tap “I’m on my way” on ${formatProDate(job.scheduled_date)}. If they cancel after that, you get a $15 trip fee.`,
+          button: "I'm on my way", action: () => onUpdate?.(job, 'on_the_way'), disabled: true }
+      : { n: 1, title: 'Next: head over', detail: 'Tap when you leave. The customer sees it right away. If they cancel after this, you get a $15 trip fee.',
+          button: "I'm on my way", action: () => onUpdate?.(job, 'on_the_way') }
   } else if (status === 'on_the_way') {
     step = { n: 2, title: 'Next: tell them you’re here', detail: 'Tap when you pull up.',
       button: "I'm here", action: () => onUpdate?.(job, 'arrived') }

@@ -181,7 +181,7 @@ export default function ProviderLoginPage() {
             </div>
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <CheckCircle className="text-[#22C55E]" size={16} />
-              <span>Instant job alerts</span>
+              <span>Job alerts by email</span>
             </div>
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <CheckCircle className="text-[#22C55E]" size={16} />

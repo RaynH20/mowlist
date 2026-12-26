@@ -149,7 +149,7 @@ export default function ProJobs({ view = 'today' }: { view?: ProJobsView }) {
       setAvailableJobs(availableJobs.filter(j => j.id !== job.id))
       return
     }
-    showToast('success', 'Job claimed! It\'s in My Upcoming Jobs.')
+    showToast('success', 'Job claimed! It\'s in My Jobs.')
     // Re-fetch so the claimed job shows the full address + customer details.
     await fetchJobs()
     setActionInProgress(null)
