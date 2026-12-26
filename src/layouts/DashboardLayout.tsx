@@ -119,23 +119,32 @@ export default function DashboardLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Mobile menu button - fixed top right */}
-      <button
-        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        className="md:hidden fixed top-4 right-4 z-40 bg-white border border-slate-200 rounded-lg p-2 shadow-sm"
-        aria-label="Toggle menu"
-      >
-        {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-      </button>
+      {/* Mobile top bar: logo + menu button. A bar (not a floating button) so
+          the button never sits on top of prices and status pills while scrolling. */}
+      <div className="md:hidden sticky top-0 z-40 bg-white border-b border-slate-200 h-14 px-4 flex items-center justify-between">
+        <Link to="/dashboard" className="flex items-center gap-2 font-bold text-slate-900" onClick={() => setIsMobileMenuOpen(false)}>
+          <span className="w-7 h-7 bg-[#22C55E] rounded-lg flex items-center justify-center flex-shrink-0">
+            <Scissors className="text-white" size={14} />
+          </span>
+          MowList
+        </Link>
+        <button
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          className="-mr-2 p-2.5 rounded-lg text-slate-700"
+          aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+        >
+          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
 
       {/* Mobile sidebar - slides in as overlay */}
       {isMobileMenuOpen && (
         <div
-          className="md:hidden fixed inset-0 bg-black/50 z-30"
+          className="md:hidden fixed inset-x-0 bottom-0 top-14 bg-black/50 z-30"
           onClick={() => setIsMobileMenuOpen(false)}
         >
           <aside
-            className="w-64 bg-[#059669] text-white h-full relative flex flex-col"
+            className="w-64 max-w-[85vw] bg-[#059669] text-white h-full relative flex flex-col overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {sidebarContent}

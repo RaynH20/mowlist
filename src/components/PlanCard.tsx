@@ -121,14 +121,14 @@ export default function PlanCard({ plan, onChanged }: PlanCardProps) {
               <button
                 onClick={() => setConfirmCancel(false)}
                 disabled={cancelling}
-                className="flex-1 bg-white border border-slate-200 text-slate-700 py-2 rounded-lg text-sm font-semibold"
+                className="flex-1 bg-white border border-slate-200 text-slate-700 py-3 rounded-lg text-sm font-semibold"
               >
                 Keep plan
               </button>
               <button
                 onClick={handleCancel}
                 disabled={cancelling}
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50"
               >
                 {cancelling ? <Loader2 size={14} className="animate-spin" /> : <XCircle size={14} />}
                 Yes, stop it
@@ -138,7 +138,7 @@ export default function PlanCard({ plan, onChanged }: PlanCardProps) {
         ) : (
           <button
             onClick={() => setConfirmCancel(true)}
-            className="text-sm text-red-600 hover:text-red-700 font-medium inline-flex items-center gap-1.5"
+            className="text-sm text-red-600 hover:text-red-700 font-medium inline-flex items-center gap-1.5 min-h-[44px]"
           >
             <XCircle size={14} /> Stop plan
           </button>

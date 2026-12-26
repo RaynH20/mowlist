@@ -127,23 +127,32 @@ export default function ProLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Mobile menu button - fixed top right */}
-      <button
-        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        className="md:hidden fixed top-4 right-4 z-40 bg-white border border-slate-200 rounded-lg p-2 shadow-sm"
-        aria-label="Toggle menu"
-      >
-        {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-      </button>
+      {/* Mobile top bar: logo + menu button. A bar (not a floating button) so
+          the button never covers banners, prices or job buttons. */}
+      <div className="md:hidden sticky top-0 z-40 bg-white border-b border-slate-200 h-14 px-4 flex items-center justify-between">
+        <Link to="/pro" className="flex items-center gap-2 font-bold" onClick={() => setIsMobileMenuOpen(false)}>
+          <span className="w-7 h-7 bg-[#22C55E] rounded-lg flex items-center justify-center flex-shrink-0">
+            <Scissors className="text-white" size={14} />
+          </span>
+          <span className="text-slate-900">MowList<span className="text-[#22C55E]"> Pro</span></span>
+        </Link>
+        <button
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          className="-mr-2 p-2.5 rounded-lg text-slate-700"
+          aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu (profile, payouts, service area)'}
+        >
+          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
 
       {/* Mobile sidebar overlay */}
       {isMobileMenuOpen && (
         <div
-          className="md:hidden fixed inset-0 bg-black/50 z-30"
+          className="md:hidden fixed inset-x-0 top-14 bottom-0 bg-black/50 z-30"
           onClick={() => setIsMobileMenuOpen(false)}
         >
           <aside
-            className="w-64 bg-[#1E40AF] text-white h-full relative flex flex-col"
+            className="w-64 max-w-[85vw] bg-[#1E40AF] text-white h-full relative flex flex-col overflow-y-auto pb-20"
             onClick={(e) => e.stopPropagation()}
           >
             {sidebarContent}
@@ -157,7 +166,7 @@ export default function ProLayout() {
       </aside>
 
       {/* Main Content */}
-      <main className="md:ml-64 pb-20 md:pb-0">
+      <main className="md:ml-64 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
         <Outlet />
       </main>
 
@@ -169,7 +178,7 @@ export default function ProLayout() {
       <Toaster position="top-center" richColors />
 
       {/* Phone bottom bar: the same four main tabs */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-50">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-50 pb-[env(safe-area-inset-bottom)]">
         <div className="flex justify-around items-center py-2">
           {mainTabs.map((t) => (
             <Link

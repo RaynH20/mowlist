@@ -63,7 +63,7 @@ export default function ReviewForm({
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1"
+            className="text-slate-400 hover:text-slate-600 p-2.5 -m-2"
             aria-label="Close"
           >
             <X size={20} />

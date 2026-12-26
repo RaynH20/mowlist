@@ -199,7 +199,7 @@ export default function ReviewAndApproveSection({
             <div>
               <p className="font-semibold text-amber-900 text-sm">Tell us what's wrong</p>
               <p className="text-xs text-amber-800 mt-0.5">
-                MowList will hold the payment and review. Be specific so we can help.
+                You won't be charged. Your pro is asked to fix it and send new photos. Be specific so they know what to fix.
               </p>
             </div>
           </div>
@@ -214,17 +214,17 @@ export default function ReviewAndApproveSection({
           <div className="flex gap-2">
             <button
               onClick={() => { setShowDisputeForm(false); setError(null) }}
-              className="flex-1 bg-slate-100 text-slate-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-200"
+              className="flex-1 bg-slate-100 text-slate-700 px-4 py-3 rounded-lg text-sm font-semibold hover:bg-slate-200"
             >
               Cancel
             </button>
             <button
               onClick={handleDispute}
               disabled={disputing || disputeReason.trim().length < 10}
-              className="flex-1 bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-amber-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5"
+              className="flex-1 bg-amber-600 text-white px-4 py-3 rounded-lg text-sm font-semibold hover:bg-amber-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5"
             >
               {disputing ? <Loader2 size={14} className="animate-spin" /> : <ThumbsDown size={14} />}
-              Submit Dispute
+              Send report
             </button>
           </div>
         </div>
@@ -252,19 +252,19 @@ export default function ReviewAndApproveSection({
               and {proName} is paid.
             </p>
             <p className="text-sm text-slate-500 mb-5">
-              This cannot be undone. If something looks off, you can dispute instead.
+              This cannot be undone. If something looks off, report a problem instead.
             </p>
             <div className="flex gap-2 justify-end">
               <button
                 onClick={() => setShowApproveConfirm(false)}
-                className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+                className="px-4 py-3 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleApprove}
                 disabled={approving}
-                className="px-4 py-2 text-sm font-semibold text-white bg-[#22C55E] hover:bg-[#16A34A] rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-50"
+                className="px-4 py-3 text-sm font-semibold text-white bg-[#22C55E] hover:bg-[#16A34A] rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-50"
               >
                 {approving ? <Loader2 size={14} className="animate-spin" /> : <ThumbsUp size={14} />}
                 Yes, approve

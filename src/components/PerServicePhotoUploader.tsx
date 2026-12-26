@@ -318,9 +318,9 @@ export default function PerServicePhotoUploader({
       {baseService && (
         <p className="text-sm font-medium text-slate-700">
           {showBefore && !baseService.before
-            ? '📸 Step 1: Take a before photo of the whole lawn.'
+            ? '📸 First: take a before photo of the whole lawn.'
             : showAfter && !baseService.after
-              ? '📸 Step 2: Take an after photo from the same spot.'
+              ? '📸 Now: take an after photo from the same spot.'
               : '✅ Required photos done.'}
         </p>
       )}

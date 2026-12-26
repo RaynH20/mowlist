@@ -1,3 +1,4 @@
+import { shortStatusLabel } from '../../lib/jobStages'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { CreditCard, Trash2, Loader2, Plus, AlertCircle, Check, Receipt, Calendar, ArrowDown, ArrowUp } from 'lucide-react'
@@ -16,6 +17,22 @@ import {
 } from '../../lib/customerDashboard'
 import { parseLocalDate } from '../../lib/dates'
 import ProAvatar from '../../components/ProAvatar'
+
+// Plain words for payment states instead of Stripe/database words.
+const PAY_STATUS_LABELS: Record<string, string> = {
+  pending: 'Not charged yet',
+  authorized: 'Held',
+  captured: 'Paid',
+  succeeded: 'Paid',
+  refunded: 'Refunded',
+  partially_refunded: 'Part refunded',
+  failed: 'Card failed',
+  cancelled: 'Released',
+}
+function payStatusLabel(status: string | null | undefined): string {
+  return PAY_STATUS_LABELS[status || 'pending'] || (status || '').replace(/_/g, ' ')
+}
+
 export default function PaymentMethods() {
   const { user } = useAuth()
   const [loading, setLoading] = useState(true)
@@ -254,7 +271,7 @@ export default function PaymentMethods() {
                             ? 'bg-amber-50 text-amber-700'
                             : 'bg-slate-100 text-slate-600'
                         }`}>
-                          {payment.status || 'pending'}
+                          {payStatusLabel(payment.status)}
                         </span>
                       </div>
                       <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
@@ -297,7 +314,7 @@ export default function PaymentMethods() {
         <div className="mb-8">
           <h2 className="text-base font-semibold text-slate-900 mb-3">All your bookings</h2>
           <p className="text-sm text-slate-500 mb-4">
-            Payment status for each booking. Payment is captured when your pro finishes the job.
+            Payment status for each booking. Your card is held when you book and charged only after you approve the work.
           </p>
           <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
             <div className="divide-y divide-slate-100">
@@ -328,7 +345,7 @@ export default function PaymentMethods() {
                           {booking.provider_name || 'Awaiting pro assignment'}
                         </p>
                         <p className="text-xs text-slate-500">
-                          {date ? date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'No date'} · {booking.booking_status.replace('_', ' ')}
+                          {date ? date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'No date'} · {shortStatusLabel(booking)}
                         </p>
                       </div>
                       <div className="text-right flex-shrink-0">
@@ -342,7 +359,7 @@ export default function PaymentMethods() {
                             ? 'bg-red-100 text-red-700'
                             : 'bg-slate-100 text-slate-600'
                         }`}>
-                          {payStatus === 'pending' ? 'Payment on completion' : payStatus}
+                          {payStatusLabel(payStatus)}
                         </span>
                       </div>
                     </Link>

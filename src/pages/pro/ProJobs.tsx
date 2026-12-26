@@ -457,7 +457,7 @@ const openJobs = availableJobs;
 
       {/* Standby: get live 60-second job offers nearby */}
       {view !== 'mine' && (
-        <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-4 mb-6 flex items-center justify-between">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h2 className="text-sm font-medium text-slate-900">Standby</h2>
             <p className="text-xs text-slate-500 mt-1">Turn on to get live job offers near you. You have 60 seconds to accept each one.</p>

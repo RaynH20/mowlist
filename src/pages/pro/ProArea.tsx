@@ -41,7 +41,7 @@ export default function ProArea() {
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
 
   const [newCity, setNewCity] = useState('')
-  const [newState, setNewState] = useState('TX')
+  const [newState, setNewState] = useState('PA')
   const [newZip, setNewZip] = useState('')
   const [newRadius, setNewRadius] = useState(10)
   const [newIsPrimary, setNewIsPrimary] = useState(false)
@@ -93,7 +93,7 @@ export default function ProArea() {
   const openAddModal = () => {
     setEditingZone(null)
     setNewCity('')
-    setNewState('TX')
+    setNewState('PA')
     setNewZip('')
     setNewRadius(10)
     setNewIsPrimary(zones.length === 0)

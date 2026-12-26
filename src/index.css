@@ -80,3 +80,14 @@ body {
     padding-right: 16px;
   }
 }
+
+/* Phones: iOS Safari zooms the whole page in when you tap a text box whose
+   font is smaller than 16px, and doesn't zoom back out. Keep form fields at
+   16px on small screens so tapping a field never zooms. */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
