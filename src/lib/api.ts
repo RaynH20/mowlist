@@ -284,7 +284,7 @@ export async function uploadJobPhoto(
 
     // Update the booking column if it's a before/after photo
     if (photoType === 'before') {
-      const { error: updateError } = await supabase
+      const { data: updatedRows, error: updateError } = await supabase
         .from('bookings')
         .update({
           before_photo_url: url,
@@ -292,9 +292,11 @@ export async function uploadJobPhoto(
           updated_at: new Date().toISOString(),
         })
         .eq('id', bookingId)
+        .select('id')
       if (updateError) throw updateError
+      if (!updatedRows?.length) throw new Error('Photo uploaded, but it couldn’t be added to this job. Refresh and try again.')
     } else if (photoType === 'after' || photoType === 'completion') {
-      const { error: updateError } = await supabase
+      const { data: updatedRows, error: updateError } = await supabase
         .from('bookings')
         .update({
           after_photo_url: url,
@@ -302,7 +304,9 @@ export async function uploadJobPhoto(
           updated_at: new Date().toISOString(),
         })
         .eq('id', bookingId)
+        .select('id')
       if (updateError) throw updateError
+      if (!updatedRows?.length) throw new Error('Photo uploaded, but it couldn’t be added to this job. Refresh and try again.')
     }
 
     // Also insert into booking_photos table (for multi-photo tracking)

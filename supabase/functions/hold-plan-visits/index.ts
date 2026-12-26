@@ -10,7 +10,9 @@
 //      capture: nothing is charged until the customer approves the work or
 //      the 24-hour review window passes — same as every other booking).
 //
-// A card that's declined is retried once a day. If it still hasn't gone
+// A card that’s declined is retried once a day (or on the next run if the
+// customer adds a new card); the visit is kept off the job board meanwhile.
+// If it still hasn’t gone
 // through the day before the visit, the visit is cancelled so no pro mows
 // a lawn that can't be paid for.
 //
@@ -34,9 +36,15 @@ function json(body: unknown, status = 200) {
   })
 }
 
-function isoDate(d: Date) {
-  return d.toISOString().slice(0, 10)
+// Dates are Wilkes-Barre dates (America/New_York), the same as the visit
+// dates customers pick — not UTC, which rolls over at 7–8 pm here.
+const ET = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
+function etDate(offsetDays = 0) {
+  return ET.format(new Date(Date.now() + offsetDays * 86400000))
 }
+
+// Visits that haven't started yet (only these are cancelled for a failed card).
+const NOT_STARTED = ['requested', 'pushed_to_radar', 'matching_pending', 'searching_failed', 'booked', 'provider_assigned']
 
 async function stripe(path: string, method: 'GET' | 'POST', params?: URLSearchParams, idempotencyKey?: string) {
   const headers: Record<string, string> = {
@@ -78,9 +86,9 @@ serve(async (req) => {
   else summary.created = Number(created) || 0
 
   // 2. Hold cards for plan visits that need it.
-  const today = new Date()
-  const horizon = new Date(today.getTime() + 2 * 86400000)
-  const tomorrow = new Date(today.getTime() + 86400000)
+  const today = etDate(0)
+  const horizon = etDate(2)
+  const tomorrow = etDate(1)
 
   const { data: visits, error: visitsErr } = await supabaseAdmin
     .from('bookings')
@@ -89,7 +97,7 @@ serve(async (req) => {
     .in('payment_status', ['pending', 'failed'])
     .is('payment_intent_id', null)
     .not('booking_status', 'in', '(cancelled,completed,refunded,disputed)')
-    .lte('scheduled_date', isoDate(horizon))
+    .lte('scheduled_date', horizon)
     .limit(200)
 
   if (visitsErr) {
@@ -133,42 +141,56 @@ serve(async (req) => {
         params.append('description', `MowList visit #${v.id.slice(0, 8)}`)
         if (user?.email) params.append('receipt_email', user.email)
 
-        // One attempt per visit per day.
-        const res = await stripe('payment_intents', 'POST', params, `mowlist_plan_hold_${v.id}_${isoDate(today)}`)
+        // One attempt per visit, per card, per day: the hourly run reuses
+        // the same answer (no double holds), and a new card the customer
+        // adds is tried on the next run.
+        const res = await stripe('payment_intents', 'POST', params, `mowlist_plan_hold_${v.id}_${pm}_${today}`)
         const pi = res.data?.error?.payment_intent || res.data
         if (res.ok && pi?.status === 'requires_capture') {
-          await supabaseAdmin
+          const { data: saved, error: saveErr } = await supabaseAdmin
             .from('bookings')
             .update({ payment_intent_id: pi.id, payment_status: 'authorized', updated_at: new Date().toISOString() })
             .eq('id', v.id)
             .is('payment_intent_id', null)
+            .select('id')
+          if (saveErr) {
+            summary.errors.push(`${v.id.slice(0, 8)}: held ${pi.id} but could not save it: ${saveErr.message}`)
+          } else if (!saved || saved.length === 0) {
+            // Another hold was recorded meanwhile: release this one.
+            await stripe(`payment_intents/${pi.id}/cancel`, 'POST', new URLSearchParams({ cancellation_reason: 'duplicate' }), `mowlist_plan_hold_dup_${pi.id}`)
+          }
           summary.held++
           ok = true
-        } else if (!res.ok) {
-          summary.errors.push(`${v.id.slice(0, 8)}: ${res.data?.error?.code || res.data?.error?.message || 'stripe error'}`)
+        } else {
+          summary.declined++
+          summary.errors.push(`${v.id.slice(0, 8)}: ${res.data?.error?.decline_code || res.data?.error?.code || res.data?.error?.message || pi?.status || 'stripe error'}`)
         }
       } else {
         summary.skipped++
       }
 
       if (!ok) {
-        summary.declined++
-        const dueSoon = v.scheduled_date && v.scheduled_date <= isoDate(tomorrow)
-        if (dueSoon) {
+        const dueSoon = v.scheduled_date && v.scheduled_date <= tomorrow
+        if (dueSoon && NOT_STARTED.includes(v.booking_status)) {
           // Still no hold the day before: cancel this visit (the plan continues).
-          await supabaseAdmin
+          // The event goes in first so the cancellation email can see why.
+          await supabaseAdmin.from('booking_status_events').insert({
+            booking_id: v.id, status: 'cancelled', metadata_json: { source: 'plan_card_declined' },
+          })
+          const { data: cancelled } = await supabaseAdmin
             .from('bookings')
             .update({ booking_status: 'cancelled', payment_status: 'failed', cancelled_by: 'system', cancelled_at: new Date().toISOString(), updated_at: new Date().toISOString() })
             .eq('id', v.id)
             .is('payment_intent_id', null)
+            .in('booking_status', NOT_STARTED)
+            .select('id')
           await supabaseAdmin.from('pending_offers')
             .update({ response: 'expired', responded_at: new Date().toISOString() })
             .eq('booking_id', v.id).is('response', null)
-          await supabaseAdmin.from('booking_status_events').insert({
-            booking_id: v.id, status: 'cancelled', metadata_json: { source: 'plan_card_declined' },
-          })
-          summary.cancelled++
+          if (cancelled && cancelled.length > 0) summary.cancelled++
         } else if (v.payment_status !== 'failed') {
+          // Emails the customer ("Your card didn't go through") and takes the
+          // visit off the job board until a hold goes through.
           await supabaseAdmin.from('bookings').update({ payment_status: 'failed' }).eq('id', v.id)
         }
       }

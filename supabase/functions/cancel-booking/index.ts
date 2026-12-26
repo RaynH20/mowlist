@@ -92,7 +92,10 @@ serve(async (req) => {
       })
       if (piResp.ok) pi = await piResp.json()
     }
-    if (pi?.status === 'succeeded') {
+    // A second tap on "Cancel" while the first was still finishing: the trip
+    // fee was already taken from this hold. Finish the same cancellation.
+    const feeAlreadyTaken = withFee && pi?.status === 'succeeded' && pi?.metadata?.kind === 'trip_fee'
+    if (pi?.status === 'succeeded' && !feeAlreadyTaken) {
       // Should never happen before the job is done — don't silently keep money.
       return json({ error: 'This booking was already charged. Use "Get help" and we’ll refund you.' }, 409)
     }
@@ -101,22 +104,25 @@ serve(async (req) => {
     let feeCharged = 0
     let feePaidOut = false
 
-    if (withFee && pi?.status === 'requires_capture') {
-      // Mark it so the Stripe webhook records the fee as all the pro's.
-      await stripePost(`payment_intents/${pi.id}`, new URLSearchParams({ 'metadata[kind]': 'trip_fee' }),
-        `mowlist_tripfee_meta_${booking_id}`)
-      // Charge only the trip fee from the hold; Stripe releases the rest.
-      const cap = await stripePost(
-        `payment_intents/${pi.id}/capture`,
-        new URLSearchParams({ amount_to_capture: String(TRIP_FEE * 100) }),
-        `mowlist_tripfee_${booking_id}`
-      )
-      if (!cap.ok) {
-        console.error('Trip fee capture failed:', JSON.stringify(cap.data))
-        return json({ error: 'We couldn’t process the cancellation. Please try again or use "Get help".' }, 502)
+    if (withFee && (pi?.status === 'requires_capture' || feeAlreadyTaken)) {
+      let chargeId: string | null = pi.latest_charge || null
+      if (!feeAlreadyTaken) {
+        // Mark it so the Stripe webhook records the fee as all the pro's.
+        await stripePost(`payment_intents/${pi.id}`, new URLSearchParams({ 'metadata[kind]': 'trip_fee' }),
+          `mowlist_tripfee_meta_${booking_id}`)
+        // Charge only the trip fee from the hold; Stripe releases the rest.
+        const cap = await stripePost(
+          `payment_intents/${pi.id}/capture`,
+          new URLSearchParams({ amount_to_capture: String(TRIP_FEE * 100) }),
+          `mowlist_tripfee_${booking_id}`
+        )
+        if (!cap.ok) {
+          console.error('Trip fee capture failed:', JSON.stringify(cap.data))
+          return json({ error: 'We couldn’t process the cancellation. Please try again or use "Get help".' }, 502)
+        }
+        chargeId = cap.data.latest_charge || cap.data.charges?.data?.[0]?.id || null
       }
       feeCharged = TRIP_FEE
-      const chargeId = cap.data.latest_charge || cap.data.charges?.data?.[0]?.id
 
       // The whole fee goes to the pro.
       const { data: pro } = await supabaseAdmin

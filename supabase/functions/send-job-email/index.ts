@@ -3,9 +3,10 @@
 // Called by a Database Webhook on bookings (UPDATE). Emails the customer and
 // the pro at the moments that matter, so nobody has to keep checking the app.
 //
-//   Customer: pro booked · pro on the way · done, check photos · paid ·
-//             card didn't go through · cancelled by MowList
-//   Pro:      new job · customer approved (paid) · problem reported
+//   Customer: pro booked · pro can't make it (finding another) · pro on the
+//             way · done, check photos (or: fix sent) · paid · card didn't go
+//             through (automatic holds only) · cancelled (by them or MowList)
+//   Pro:      new job · customer approved (paid) · problem reported · cancelled
 //
 // Secrets: RESEND_API_KEY (required), CRON_SECRET (the webhook sends it as
 // x-cron-secret), MAIL_FROM (optional, e.g. "MowList <jobs@mowlist.com>"),
@@ -18,7 +19,7 @@ const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY') || ''
 const CRON_SECRET = Deno.env.get('CRON_SECRET') || ''
-const MAIL_FROM = Deno.env.get('MAIL_FROM') || 'MowList <onboarding@resend.dev>'
+const MAIL_FROM = Deno.env.get('MAIL_FROM') || 'MowList <jobs@mowlist.com>'
 const SITE_URL = (Deno.env.get('SITE_URL') || 'https://mowlist.com').replace(/\/$/, '')
 
 const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
@@ -79,8 +80,26 @@ serve(async (req) => {
 
   const statusChanged = b.booking_status !== old?.booking_status
   const proChanged = b.provider_id && b.provider_id !== old?.provider_id
-  const paymentFailed = b.payment_status === 'failed' && old?.payment_status !== 'failed'
-  if (!statusChanged && !proChanged && !paymentFailed) return json({ skipped: 'no change' })
+  // The pro handed the visit back ("Can't make this one?") or missed it, and
+  // it's back to finding a pro. (Not when the customer asked for someone new.)
+  const proDropped = !!old?.provider_id && !b.provider_id && b.booking_status !== 'cancelled' && (
+    (b.released_by_provider_id === old.provider_id && old.released_by_provider_id !== old.provider_id) ||
+    (b.missed_by_provider_id === old.provider_id && old.missed_by_provider_id !== old.provider_id)
+  )
+  let paymentFailed = b.payment_status === 'failed' && old?.payment_status !== 'failed' && b.booking_status !== 'cancelled'
+  if (!statusChanged && !proChanged && !paymentFailed && !proDropped) return json({ skipped: 'no change' })
+
+  // "Card didn't go through" is only for the automatic holds MowList places
+  // 2 days ahead. A card declined at checkout is shown on the checkout page.
+  let isPlanVisit = false
+  if (paymentFailed || (statusChanged && b.booking_status === 'cancelled')) {
+    if (b.plan_id) {
+      const { data: plan } = await db.from('service_plans').select('template_booking_id').eq('id', b.plan_id).maybeSingle()
+      isPlanVisit = !!plan && plan.template_booking_id !== b.id
+    }
+    if (paymentFailed && !isPlanVisit && !b.hold_scheduled) paymentFailed = false
+  }
+  if (!statusChanged && !proChanged && !paymentFailed && !proDropped) return json({ skipped: 'checkout decline' })
 
   // People
   const { data: customer } = await db.from('users').select('email').eq('id', b.customer_id).maybeSingle()
@@ -107,8 +126,15 @@ serve(async (req) => {
   if (paymentFailed) {
     results.customer = await send(customer?.email, 'Your card didn’t go through', emailHtml({
       color: COLORS.problem, tag: 'Action needed', title: 'Your card didn’t go through',
-      body: `We couldn’t hold your card for your mow on ${when}. Add a working card and we’ll try again tomorrow. If it still doesn’t work the day before, this visit is cancelled (your plan continues).`,
+      body: `We couldn’t hold your card for your mow on ${when}. Add a working card and we’ll try it on our next check (or again tomorrow). If it still doesn’t work the day before, this visit is cancelled${isPlanVisit ? ' (your plan continues)' : ''}. You haven’t been charged.`,
       button: { label: 'Update card', url: `${SITE_URL}/dashboard/payment` },
+    }))
+  } else if (proDropped) {
+    const missed = b.missed_by_provider_id === old.provider_id
+    results.customer = await send(customer?.email, `We’re finding you another pro for ${when}`, emailHtml({
+      color: COLORS.scheduled, tag: 'Finding a pro', title: missed ? 'Your pro didn’t make it' : 'Your pro can’t make this one',
+      body: `${missed ? 'Your pro didn’t show up, so' : 'Your pro had to hand this visit back, so'} we’re sending your mow on ${when} to other pros nearby. Nothing for you to do: your card hold stays the same, and we’ll email you when a new pro is booked.`,
+      button: { label: 'See your mow', url: jobUrl },
     }))
   } else if (proChanged && ['provider_assigned', 'booked'].includes(b.booking_status)) {
     results.customer = await send(customer?.email, `${pro?.display_name || 'Your pro'} is booked for ${when}`, emailHtml({
@@ -123,9 +149,12 @@ serve(async (req) => {
       button: { label: 'Watch it live', url: jobUrl },
     }))
   } else if (statusChanged && b.booking_status === 'pending_review') {
-    results.customer = await send(customer?.email, 'Your lawn is done: check the photos', emailHtml({
-      color: COLORS.review, tag: 'Your turn', title: 'Your lawn is done',
-      body: `${proFirst} finished and uploaded before and after photos. Approve to pay $${price}, or report a problem. If you do nothing, it approves automatically in 24 hours.`,
+    const fixed = old?.booking_status === 'disputed'
+    results.customer = await send(customer?.email, fixed ? 'Your pro sent a fix: check the new photos' : 'Your lawn is done: check the photos', emailHtml({
+      color: COLORS.review, tag: 'Your turn', title: fixed ? 'Your pro fixed it' : 'Your lawn is done',
+      body: fixed
+        ? `${proFirst} fixed what you reported and sent a new After photo. Approve to pay $${price}, or report it again. If you do nothing, it approves automatically in 24 hours.`
+        : `${proFirst} finished and uploaded before and after photos. Approve to pay $${price}, or report a problem. If you do nothing, it approves automatically in 24 hours.`,
       button: { label: 'Check photos', url: jobUrl },
     }))
   } else if (statusChanged && b.booking_status === 'completed') {
@@ -135,15 +164,26 @@ serve(async (req) => {
       button: { label: 'Rate your pro', url: jobUrl },
     }))
   } else if (statusChanged && b.booking_status === 'cancelled' && old?.booking_status !== 'cancelled') {
-    // Only tell the customer when MowList cancelled it (they know when they did).
+    const fee = Number(b.cancellation_fee || 0)
     const { data: ev } = await db.from('booking_status_events')
       .select('metadata_json').eq('booking_id', b.id).eq('status', 'cancelled')
       .order('created_at', { ascending: false }).limit(1).maybeSingle()
-    if ((ev?.metadata_json as any)?.source === 'plan_card_declined') {
+    const cardDeclined = (ev?.metadata_json as any)?.source === 'plan_card_declined'
+      || (b.cancelled_by === 'system' && b.payment_status === 'failed')
+    if (cardDeclined) {
       results.customer = await send(customer?.email, `Your mow on ${when} was cancelled`, emailHtml({
         color: COLORS.cancelled, tag: 'Cancelled', title: 'This visit was cancelled',
-        body: 'We couldn’t hold your card in time, so this one visit was cancelled. You weren’t charged, and your plan continues. Update your card to keep your next visit.',
+        body: `We couldn’t hold your card in time, so this ${isPlanVisit ? 'one visit' : 'mow'} was cancelled. You weren’t charged${isPlanVisit ? ', and your plan continues. Update your card to keep your next visit' : ''}.`,
         button: { label: 'Update card', url: `${SITE_URL}/dashboard/payment` },
+      }))
+    } else if (b.cancelled_by === 'customer') {
+      // A receipt for the customer's own cancel (says whether a fee was charged).
+      results.customer = await send(customer?.email, `Cancelled: your mow on ${when}`, emailHtml({
+        color: COLORS.cancelled, tag: 'Cancelled', title: 'Your mow is cancelled',
+        body: fee > 0
+          ? `Your pro was already on the way, so a $${fee.toFixed(2)} trip fee was charged and goes to them. The rest of the hold on your card was released.`
+          : 'You weren’t charged. Any hold on your card has been released (your bank may take a few days to show it).',
+        button: { label: 'Book again', url: `${SITE_URL}/book` },
       }))
     }
   }

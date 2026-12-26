@@ -80,7 +80,8 @@ serve(async (req) => {
       const { data: authData } = await supabaseAdmin.auth.getUser(token)
       const callerId = authData?.user?.id
       const customerApproved =
-        !!booking.customer_approved_at && callerId === booking.customer_id
+        !!booking.customer_approved_at && callerId === booking.customer_id &&
+        booking.booking_status === 'pending_review'
       const windowExpired =
         booking.booking_status === 'pending_review' &&
         !!booking.auto_capture_at &&
@@ -142,6 +143,9 @@ serve(async (req) => {
         headers: {
           'Authorization': `Bearer ${STRIPE_SECRET_KEY}`,
           'Content-Type': 'application/x-www-form-urlencoded',
+          // A double tap on Approve (or Approve racing the 24-hour auto
+          // release) gets the same answer instead of a "already captured" error.
+          'Idempotency-Key': `mowlist_capture_${booking_id}_${captureCents}`,
         },
         body: captureBody.toString(),
       }

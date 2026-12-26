@@ -561,12 +561,17 @@ export async function updateBookingProgress(
       }
     }
 
-    const { error: bookingErr } = await supabase
+    // .select() so a write that RLS silently skips shows up as an error
+    // instead of a step that looks done but isn't.
+    const { data: saved, error: bookingErr } = await supabase
       .from('bookings')
       .update(updates)
       .eq('id', bookingId)
+      .select('id')
+      .maybeSingle()
 
     if (bookingErr) throw bookingErr
+    if (!saved) throw new Error('This job couldn’t be updated. Refresh and try again.')
 
     // Log status event
     await supabase.from('booking_status_events').insert({
