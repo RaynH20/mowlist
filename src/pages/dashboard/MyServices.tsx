@@ -114,7 +114,12 @@ export default function MyServices() {
 
   // ACTIVE NOW: jobs happening right now (the pro is on their way, on-site, or mowing)
   const ACTIVE_NOW_STATUSES = ['on_the_way', 'arrived', 'in_progress', 'mowing']
-  const activeNow = activeServices.filter((b) => ACTIVE_NOW_STATUSES.includes(b.booking_status))
+  // A reported problem stays here (not in Past) until it's fixed, even if the
+  // mow date has passed.
+  const activeNow = bookings.filter(
+    (b) => (isActive(b) && isUpcoming(b) && ACTIVE_NOW_STATUSES.includes(b.booking_status)) || b.booking_status === 'disputed'
+  )
+  const activeNowIds = new Set(activeNow.map((b) => b.id))
 
   // RECENTLY COMPLETED: finished in the last 7 days
   const sevenDaysAgo = new Date()
@@ -125,9 +130,9 @@ export default function MyServices() {
   )
 
   // UPCOMING: future scheduled services (not active now, not awaiting review)
-  const upcoming = activeServices.filter(
-    (b) => !ACTIVE_NOW_STATUSES.includes(b.booking_status) && !needsReviewIds.has(b.id)
-  )
+  const upcoming = activeServices
+    .filter((b) => !activeNowIds.has(b.id) && !needsReviewIds.has(b.id))
+    .sort((a, b) => (a.scheduled_date || '').localeCompare(b.scheduled_date || ''))
 
   // PAST: cancelled, refunded, or completed > 7 days ago
   const olderCompleted = bookings.filter(
@@ -135,7 +140,7 @@ export default function MyServices() {
     (!b.completed_at || new Date(b.completed_at) < sevenDaysAgo)
   )
   const pastOnly = pastServices.filter(
-    (b) => b.booking_status !== 'completed' && !needsReviewIds.has(b.id)
+    (b) => b.booking_status !== 'completed' && !needsReviewIds.has(b.id) && !activeNowIds.has(b.id)
   )
   const allPast = [...pastOnly, ...olderCompleted]
 
@@ -187,7 +192,7 @@ export default function MyServices() {
                 </span>
               </div>
               <p className="text-sm text-slate-500 mb-3">
-                Approve to release payment, or dispute if something's wrong. Payment
+                Approve to pay, or report a problem if something's wrong. Payment
                 releases automatically 24 hours after the pro marks a job done.
               </p>
               <div className="space-y-3">

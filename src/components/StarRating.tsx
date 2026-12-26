@@ -50,7 +50,7 @@ export default function StarRating({
             onClick={() => interactive && onChange?.(i)}
             onMouseEnter={() => interactive && setHovered(i)}
             onMouseLeave={() => interactive && setHovered(null)}
-            className={`${interactive ? 'cursor-pointer hover:scale-110' : 'cursor-default'} transition-transform p-0.5`}
+            className={`${interactive ? 'cursor-pointer hover:scale-110 p-1.5' : 'cursor-default p-0.5'} transition-transform`}
             aria-label={`${i} star${i > 1 ? 's' : ''}`}
           >
             <Star

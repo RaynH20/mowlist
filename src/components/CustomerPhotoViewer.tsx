@@ -251,7 +251,7 @@ function ServiceBadge({ status }: { status: 'pending' | 'approved' | 'disputed' 
   return (
     <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium bg-amber-100 text-amber-700">
       <AlertCircle size={12} />
-      Pending
+      Not approved yet
     </span>
   )
 }

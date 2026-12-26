@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   MapPin, Clock, ChevronDown, ChevronUp, Phone, ExternalLink, AlertCircle,
   Loader2, CheckCircle, Camera, Shield, FileText, DollarSign, User
@@ -78,6 +78,8 @@ export default function ProJobCard({
   onPhotoUploaded,
   onReleased,
 }: ProJobCardProps) {
+  const [searchParams] = useSearchParams()
+  const showingOnlyThisJob = searchParams.get('booking') === job.id
   const stage = stageStyle(job as any)
   const badgeLabel = shortStatusLabel(job as any, 'pro')
   const isClaimable = CLAIMABLE_STATUSES.has(job.booking_status)
@@ -154,8 +156,8 @@ export default function ProJobCard({
             )}
           </p>
           {job.address_line && (
-            <p className="text-xs text-slate-500 truncate flex items-center gap-1 mt-0.5">
-              <MapPin size={11} className="flex-shrink-0" />
+            <p className="text-xs text-slate-500 flex items-start gap-1 mt-0.5 break-words">
+              <MapPin size={11} className="flex-shrink-0 mt-0.5" />
               <span>{truncateAddress(job.address_line)}, {job.address_city}</span>
             </p>
           )}
@@ -267,7 +269,7 @@ export default function ProJobCard({
             {job.customer_phone && (
               <a
                 href={`tel:${job.customer_phone}`}
-                className="inline-flex items-center gap-1.5 text-sm text-blue-600 hover:underline"
+                className="inline-flex items-center gap-1.5 text-sm text-blue-600 hover:underline min-h-[44px]"
               >
                 <Phone size={14} />
                 {job.customer_phone}
@@ -280,7 +282,7 @@ export default function ProJobCard({
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm text-blue-600 hover:underline"
+                className="inline-flex items-center gap-1.5 text-sm text-blue-600 hover:underline min-h-[44px]"
               >
                 <ExternalLink size={14} />
                 Open in Google Maps
@@ -380,13 +382,15 @@ export default function ProJobCard({
                 <ReleaseJobButton job={job} onReleased={onReleased} />
               )}
 
-              {/* Open full details link */}
-              <Link
-                to={`${detailsLink}?booking=${job.id}`}
-                className="inline-flex items-center gap-1 text-xs text-[#22C55E] font-medium hover:underline"
-              >
-                Open full details →
-              </Link>
+              {/* Open full details link (hidden when this job is already the only one on screen) */}
+              {!showingOnlyThisJob && (
+                <Link
+                  to={`${detailsLink}?booking=${job.id}`}
+                  className="inline-flex items-center gap-1 text-sm text-[#16A34A] font-medium hover:underline py-2"
+                >
+                  Open full details →
+                </Link>
+              )}
             </div>
           )}
         </div>

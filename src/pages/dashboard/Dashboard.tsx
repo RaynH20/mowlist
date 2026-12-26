@@ -13,6 +13,7 @@ import type { CustomerBookingDetails } from '../../lib/customerDashboard'
 // Friendly labels for the enum values
 const YARD_SIZE_LABELS: Record<string, string> = {
   small: 'Small Yard',
+  medium: 'Medium Yard',
   standard: 'Medium Yard',
   large: 'Large Yard',
   custom_quote: 'Custom Quote',
@@ -68,8 +69,11 @@ function isUpcoming(booking: Booking): boolean {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const scheduled = new Date(booking.scheduled_date + 'T00:00:00')
-  // Upcoming = scheduled today or later AND not in a terminal state
+  // Upcoming = scheduled today or later AND not in a terminal state.
+  // A visit waiting on the customer's OK or with a reported problem stays on
+  // the home screen even if its date has passed, so it never gets buried.
   const terminalStates = ['completed', 'cancelled', 'refunded']
+  if (['pending_review', 'disputed'].includes(booking.booking_status)) return true
   return scheduled >= today && !terminalStates.includes(booking.booking_status)
 }
 
@@ -148,7 +152,11 @@ export default function Dashboard() {
   }
 
   const hasBookings = bookings.length > 0
-  const upcomingBookings = bookings.filter(isUpcoming)
+  // Soonest first; anything waiting on the customer goes to the very top.
+  const needsYou = (b: Booking) => (b.booking_status === 'pending_review' ? 0 : 1)
+  const upcomingBookings = bookings
+    .filter(isUpcoming)
+    .sort((a, b) => needsYou(a) - needsYou(b) || (a.scheduled_date || '').localeCompare(b.scheduled_date || ''))
   const thisMonthBookings = bookings.filter(isThisMonth)
   const stats = {
     upcoming: upcomingBookings.length,
@@ -207,7 +215,7 @@ export default function Dashboard() {
             {hasBookings ? 'Upcoming Visits' : 'Upcoming'}
           </h2>
           {hasBookings && (
-            <Link to="/dashboard/services" className="text-[#22C55E] font-medium text-sm flex items-center gap-1">
+            <Link to="/dashboard/services" className="text-[#16A34A] font-medium text-sm flex items-center gap-1 py-2 -my-2">
               View all <ArrowRight size={14} />
             </Link>
           )}
@@ -287,15 +295,11 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* Quick Actions - Always visible */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
-        <Link to="/book" className="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
-          <h3 className="font-medium text-slate-900 text-sm mb-1">Book Service</h3>
-          <p className="text-slate-500 text-xs">Schedule lawn care</p>
-        </Link>
-        <Link to="/book" className="bg-[#22C55E] rounded-lg p-4 hover:bg-[#16A34A] transition-colors">
-          <h3 className="font-medium text-white text-sm mb-1">Quick Book</h3>
-          <p className="text-green-100 text-xs">Fast scheduling</p>
+      {/* Quick action - always visible (two cards both went to /book) */}
+      <div className="mt-4">
+        <Link to="/book" className="block bg-[#22C55E] rounded-lg p-4 hover:bg-[#16A34A] transition-colors">
+          <h3 className="font-medium text-white text-sm mb-1">Book a mow</h3>
+          <p className="text-green-100 text-xs">One-time or a weekly plan, in about a minute</p>
         </Link>
       </div>
     </div>

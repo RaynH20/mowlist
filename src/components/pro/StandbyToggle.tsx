@@ -169,7 +169,7 @@ export function StandbyToggle() {
       <button
         onClick={() => handleToggle(!isOnStandby)}
         disabled={loading}
-        className={`relative flex items-center justify-between gap-3 px-4 py-2.5 rounded-full border shadow-sm font-semibold text-sm transition-all duration-300 select-none ${
+        className={`relative flex items-center justify-between gap-3 px-4 py-2.5 min-h-[44px] whitespace-nowrap rounded-full border shadow-sm font-semibold text-sm transition-all duration-300 select-none ${
           isOnStandby
             ? "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100 shadow-emerald-100/50"
             : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"

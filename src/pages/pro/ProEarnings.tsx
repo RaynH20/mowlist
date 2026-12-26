@@ -257,7 +257,7 @@ export default function ProEarnings() {
       {/* Payout schedule note */}
       <div className="mt-6 text-center text-xs text-slate-400">
         <p>
-          Payouts are processed weekly. Connect your bank account in your profile to receive payments.
+          You’re paid when the customer approves (or 24 hours after you finish). Stripe then sends it to your bank. Connect your bank and see the payout timing under Profile & payouts.
         </p>
       </div>
     </div>

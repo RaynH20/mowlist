@@ -62,11 +62,11 @@ export default function ProChoiceSection({ providerId, proName }: ProChoiceSecti
           </p>
           <div className="flex gap-2 mt-2">
             <button onClick={() => setConfirmBlock(false)} disabled={busy !== null}
-              className="flex-1 bg-white border border-slate-200 text-slate-700 py-2 rounded-lg text-xs font-semibold">
+              className="flex-1 bg-white border border-slate-200 text-slate-700 py-3 rounded-lg text-sm font-semibold">
               Never mind
             </button>
             <button onClick={() => act('block')} disabled={busy !== null}
-              className="flex-1 bg-slate-900 text-white py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1">
+              className="flex-1 bg-slate-900 text-white py-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-1">
               {busy === 'block' ? <Loader2 size={12} className="animate-spin" /> : <Ban size={12} />} Don't send again
             </button>
           </div>

@@ -178,12 +178,12 @@ export default function CustomerSignupPage() {
             </div>
 
             {/* City, State, Zip */}
-            <div className="grid grid-cols-3 gap-3">
-              <div className="col-span-1">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="col-span-2 sm:col-span-1">
                 <label className="block text-sm font-medium text-slate-700 mb-2">City</label>
                 <input
                   type="text"
-                  placeholder="Austin"
+                  placeholder="Wilkes-Barre"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
@@ -194,7 +194,7 @@ export default function CustomerSignupPage() {
                 <label className="block text-sm font-medium text-slate-700 mb-2">State</label>
                 <input
                   type="text"
-                  placeholder="TX"
+                  placeholder="PA"
                   value={state}
                   onChange={(e) => setState(e.target.value)}
                   className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
@@ -205,7 +205,9 @@ export default function CustomerSignupPage() {
                 <label className="block text-sm font-medium text-slate-700 mb-2">ZIP</label>
                 <input
                   type="text"
-                  placeholder="78701"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  placeholder="18702"
                   value={zipCode}
                   onChange={(e) => setZipCode(e.target.value)}
                   className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"

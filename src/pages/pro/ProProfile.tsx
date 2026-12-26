@@ -298,7 +298,7 @@ export default function ProProfile() {
             )}
           </div>
           <div className="flex-1 min-w-0">
-            <h2 className="font-semibold text-slate-900 truncate">{profile.display_name || 'Add your name'}</h2>
+            <h2 className="font-semibold text-slate-900 leading-snug break-words">{profile.display_name || 'Add your name'}</h2>
             <p className="text-sm text-slate-500 truncate">{user?.email}</p>
             <div className="flex items-center gap-3 mt-1">
               <label className="text-sm text-[#22C55E] hover:text-[#16A34A] font-medium inline-flex items-center gap-1 cursor-pointer">
@@ -449,7 +449,7 @@ export default function ProProfile() {
                 >
                   <span className="text-2xl flex-shrink-0">{catalog?.icon || '✅'}</span>
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-slate-900">{skill.display_name}</p>
+                    <p className="font-medium text-slate-900">{catalog?.name || skill.display_name}</p>
                     {editingExperience === skill.service_key ? (
                       <div className="flex items-center gap-2 mt-1 flex-wrap">
                         <input
@@ -484,7 +484,7 @@ export default function ProProfile() {
                           setEditingExperience(skill.service_key)
                           setExperienceInput(String(skill.years_experience || 0))
                         }}
-                        className="text-xs text-slate-500 hover:text-slate-700"
+                        className="text-xs text-slate-500 hover:text-slate-700 py-1.5"
                       >
                         {skill.years_experience > 0
                           ? `${skill.years_experience} year${skill.years_experience === 1 ? '' : 's'} experience`
@@ -494,7 +494,8 @@ export default function ProProfile() {
                   </div>
                   <button
                     onClick={() => handleRemoveSkill(skill.service_key)}
-                    className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded flex-shrink-0"
+                    className="p-2.5 -m-1 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded flex-shrink-0"
+                    aria-label="Remove service"
                   >
                     <X size={16} />
                   </button>

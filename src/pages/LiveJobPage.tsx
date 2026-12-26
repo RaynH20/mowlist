@@ -138,7 +138,7 @@ export default function LiveJobPage() {
       <div className="max-w-md mx-auto px-4 space-y-4">
         <button
           onClick={() => navigate('/dashboard/services')}
-          className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900"
+          className="inline-flex items-center gap-1.5 text-sm text-slate-600 py-2 -my-2 hover:text-slate-900"
         >
           <ArrowLeft size={16} /> My Mows
         </button>
@@ -207,7 +207,7 @@ export default function LiveJobPage() {
             </div>
             <div className="min-w-0">
               <p className="text-xs text-slate-500">Your pro</p>
-              <p className="font-bold text-slate-900 text-lg truncate">{booking.provider_name || 'Your pro'}</p>
+              <p className="font-bold text-slate-900 text-lg leading-snug break-words">{booking.provider_name || 'Your pro'}</p>
               <p className="text-xs text-slate-500">Vetted MowList pro · covered by the MowList Guarantee</p>
             </div>
           </div>
@@ -321,23 +321,23 @@ export default function LiveJobPage() {
                 {cancelError && <p className="text-xs text-red-600 mt-2">{cancelError}</p>}
                 <div className="flex gap-2 mt-3">
                   <button onClick={() => setConfirmCancel(false)} disabled={cancelling}
-                    className="flex-1 bg-white border border-slate-200 text-slate-700 py-2.5 rounded-lg text-sm font-semibold">
+                    className="flex-1 bg-white border border-slate-200 text-slate-700 py-3 rounded-lg text-sm font-semibold">
                     Keep it
                   </button>
                   <button onClick={handleCancel} disabled={cancelling}
-                    className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50">
+                    className="flex-1 bg-red-600 hover:bg-red-700 text-white py-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50">
                     {cancelling ? <Loader2 size={14} className="animate-spin" /> : <XCircle size={14} />}
                     {cancelHasFee ? `Cancel · $${TRIP_FEE} fee` : 'Yes, cancel'}
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                <a href={helpHref} className="inline-flex items-center gap-1.5 text-slate-600 font-medium"><LifeBuoy size={14} /> Get help</a>
-                <Link to="/guarantee" className="inline-flex items-center gap-1.5 text-slate-600 font-medium"><Shield size={14} /> Guarantee</Link>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+                <a href={helpHref} className="inline-flex items-center gap-1.5 text-slate-600 font-medium min-h-[44px]"><LifeBuoy size={14} /> Get help</a>
+                <Link to="/guarantee" className="inline-flex items-center gap-1.5 text-slate-600 font-medium min-h-[44px]"><Shield size={14} /> Guarantee</Link>
                 {canCancel && (
-                  <button onClick={() => setConfirmCancel(true)} className="inline-flex items-center gap-1.5 text-red-600 font-medium ml-auto">
-                    <XCircle size={14} /> {cancelHasFee ? 'Cancel' : 'Cancel free'}
+                  <button onClick={() => setConfirmCancel(true)} className="inline-flex items-center gap-1.5 text-red-600 font-medium ml-auto min-h-[44px]">
+                    <XCircle size={14} /> {cancelHasFee ? `Cancel ($${TRIP_FEE} fee)` : 'Cancel free'}
                   </button>
                 )}
               </div>

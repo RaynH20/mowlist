@@ -14,6 +14,7 @@ import {
 } from '../../lib/matching'
 import { yardSizeLabel, serviceTypeLabel } from '../../lib/labels'
 import { formatGateSlope } from '../../lib/equipment'
+import AddonBadges from '../AddonBadges'
 
 const OFFER_WINDOW_SECONDS = 60
 const POLL_MS = 8000
@@ -166,8 +167,8 @@ export function ProOfferModal() {
   const access = formatGateSlope(offer.gate_access, offer.steep_slope)
 
   return (
-    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 z-[9999] animate-fade-in">
-      <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-100 animate-scale-up">
+    <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-[9999] animate-fade-in">
+      <div className="bg-white rounded-2xl w-full max-w-md max-h-full overflow-y-auto shadow-2xl border border-slate-100 animate-scale-up">
         {/* Animated Timer Progress Bar */}
         <div className="h-1.5 w-full bg-slate-100 relative">
           <div
@@ -176,9 +177,9 @@ export function ProOfferModal() {
           />
         </div>
 
-        <div className="p-6">
+        <div className="p-5 sm:p-6">
           {/* Header */}
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center justify-between mb-4 sm:mb-6">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 animate-pulse">
               <Clock className="w-3.5 h-3.5" /> New Job Offer
             </span>
@@ -188,7 +189,7 @@ export function ProOfferModal() {
           </div>
 
           {/* Financial Callout — the pro's payout, not the customer price */}
-          <div className="bg-emerald-50 rounded-2xl p-6 text-center mb-6 border border-emerald-100">
+          <div className="bg-emerald-50 rounded-2xl p-4 sm:p-6 text-center mb-4 sm:mb-6 border border-emerald-100">
             <p className="text-emerald-700 text-sm font-medium uppercase tracking-wider">Your Payout</p>
             <div className="flex items-center justify-center gap-1 mt-1 text-emerald-950">
               <DollarSign className="w-8 h-8 stroke-[3]" />
@@ -198,7 +199,7 @@ export function ProOfferModal() {
           </div>
 
           {/* Job Specifics */}
-          <div className="space-y-4 mb-6">
+          <div className="space-y-3 sm:space-y-4 mb-5 sm:mb-6">
             <div className="flex items-start gap-3">
               <div className="p-2 bg-slate-50 rounded-lg text-slate-600 mt-0.5">
                 <MapPin className="w-5 h-5" />
@@ -249,8 +250,21 @@ export function ProOfferModal() {
                 <span className="text-sm font-bold text-slate-700 mt-0.5">
                   {serviceTypeLabel(offer.service_type || 'lawn_mowing')}
                 </span>
+                {offer.service_frequency && offer.service_frequency !== 'one_time' && offer.service_frequency !== 'one-time' && (
+                  <span className="block text-xs text-slate-500 mt-0.5">
+                    {offer.service_frequency === 'weekly' ? 'Weekly plan' : 'Every-2-weeks plan'}
+                  </span>
+                )}
               </div>
             </div>
+
+            {/* Extras the customer added: the pro should know before accepting */}
+            {Array.isArray(offer.selected_addons) && offer.selected_addons.length > 0 && (
+              <div>
+                <span className="text-xs font-semibold text-slate-400 block mb-1">ALSO INCLUDES</span>
+                <AddonBadges selectedAddons={offer.selected_addons} variant="chips" showPrices={false} />
+              </div>
+            )}
           </div>
 
           {/* Interactive Actions */}

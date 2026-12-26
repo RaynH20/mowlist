@@ -76,7 +76,7 @@ export default function RateYourProSection({
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setShowForm(true)}
-              className="inline-flex items-center gap-1.5 bg-[#22C55E] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#16A34A] transition-colors"
+              className="inline-flex items-center gap-1.5 bg-[#22C55E] text-white px-4 py-3 rounded-lg text-sm font-semibold hover:bg-[#16A34A] transition-colors"
             >
               ★ Rate this pro
             </button>

@@ -145,7 +145,8 @@ export default function Header() {
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2"
+            className="md:hidden p-2.5 -mr-2"
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -154,32 +155,32 @@ export default function Header() {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden py-4 border-t">
-            <nav className="flex flex-col space-y-4">
+          <div className="md:hidden py-4 border-t max-h-[calc(100vh-4rem)] overflow-y-auto">
+            <nav className="flex flex-col space-y-1">
               <Link
                 to="/how-it-works"
-                className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium"
+                className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium py-2.5"
                 onClick={() => setIsMenuOpen(false)}
               >
                 How It Works
               </Link>
               <Link
                 to="/pricing"
-                className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium"
+                className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium py-2.5"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Pricing
               </Link>
               <Link
                 to="/service-areas"
-                className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium"
+                className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium py-2.5"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Service Areas
               </Link>
               <Link
                 to="/for-pros"
-                className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium"
+                className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium py-2.5"
                 onClick={() => setIsMenuOpen(false)}
               >
                 For Pros
@@ -189,7 +190,7 @@ export default function Header() {
                   <>
                     <Link
                       to={getDashboardLink()}
-                      className="flex items-center gap-2 text-slate-600 hover:text-[#22C55E] transition-colors font-medium"
+                      className="flex items-center gap-2 text-slate-600 hover:text-[#22C55E] transition-colors font-medium py-2.5"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <User size={18} />
@@ -197,7 +198,7 @@ export default function Header() {
                     </Link>
                     <button
                       onClick={handleSignOut}
-                      className="flex items-center gap-2 text-slate-600 hover:text-red-500 transition-colors font-medium"
+                      className="flex items-center gap-2 text-slate-600 hover:text-red-500 transition-colors font-medium py-2.5"
                     >
                       <LogOut size={18} />
                       Sign Out

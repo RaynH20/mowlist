@@ -637,18 +637,18 @@ export default function BookPage() {
       <div className="max-w-md mx-auto px-4">
         {/* Progress Steps - Compact mobile */}
         <div className="mb-6">
-          <div className="flex items-center justify-between overflow-x-auto pb-2">
+          <div className="flex items-center pb-2">
             {steps.map((s, index) => {
               const currentStepNum = currentDisplayStep
               return (
-                <div key={s.number} className="flex items-center flex-shrink-0">
+                <div key={s.number} className={`flex items-center ${index < steps.length - 1 ? 'flex-1' : 'flex-shrink-0'}`}>
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-xs transition-all ${
                     currentStepNum >= s.number ? 'bg-[#22C55E] text-white shadow-md shadow-green-200' : 'bg-slate-200 text-slate-500'
                   }`} >
                     {currentStepNum > s.number ? <Check size={14} /> : s.number}
                   </div>
                   {index < steps.length - 1 && (
-                    <div className={`w-8 sm:w-16 h-1 mx-1 sm:mx-2 rounded-full transition-all ${
+                    <div className={`flex-1 min-w-[6px] h-1 mx-1 sm:mx-2 rounded-full transition-all ${
                       currentStepNum > s.number ? 'bg-[#22C55E]' : 'bg-slate-200'
                     }`} />
                   )}
@@ -656,11 +656,11 @@ export default function BookPage() {
               )
             })}
           </div>
-          <div className="flex justify-between mt-2 overflow-x-auto px-1">
+          <div className="flex justify-between gap-1 mt-2">
             {steps.map((s) => {
               const currentStepNum = currentDisplayStep
               return (
-                <span key={s.number} className={`text-xs flex-shrink-0 ${
+                <span key={s.number} className={`text-[11px] sm:text-xs flex-shrink-0 ${
                   currentStepNum >= s.number ? 'text-[#22C55E] font-semibold' : 'text-slate-400'
                 }`} >
                   {s.title}
@@ -699,7 +699,7 @@ export default function BookPage() {
                     value={formData.zipCode}
                     onChange={(e) => updateQuoteZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
                     className="w-full pl-9 pr-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
-                    placeholder="75201"
+                    placeholder="18702"
                   />
                 </div>
                 {zipCoverage && zipCoverage.status === 'live' && (
@@ -940,7 +940,7 @@ export default function BookPage() {
                       value={formData.city}
                       onChange={(e) => updateAddressField('city', e.target.value)}
                       className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
-                      placeholder="Dallas"
+                      placeholder="Wilkes-Barre"
                     />
                   </div>
                   <div>
@@ -950,7 +950,7 @@ export default function BookPage() {
                       value={formData.state}
                       onChange={(e) => updateAddressField('state', e.target.value)}
                       className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
-                      placeholder="TX"
+                      placeholder="PA"
                     />
                   </div>
                 </div>
@@ -964,7 +964,7 @@ export default function BookPage() {
                     value={formData.zipCode}
                     onChange={(e) => updateAddressField('zipCode', e.target.value.replace(/\D/g, '').slice(0, 5))}
                     className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
-                    placeholder="75201"
+                    placeholder="18702"
                   />
                 </div>
                 <div className="flex gap-3 mt-6">
@@ -989,7 +989,7 @@ export default function BookPage() {
               <h2 className="text-xl font-bold text-slate-900 mb-4">When should we mow?</h2>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">Preferred Date</label>
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">Preferred Date <span className="font-normal text-slate-400">(leave blank for the earliest open day)</span></label>
                   <input
                     type="date"
                     value={formData.date}
@@ -1044,7 +1044,7 @@ export default function BookPage() {
                         }`}
                       >
                         <span>{tag.icon}</span>
-                        <span className="truncate">{tag.label}</span>
+                        <span className="leading-tight">{tag.label}</span>
                       </button>
                     ))}
                   </div>
@@ -1143,7 +1143,7 @@ export default function BookPage() {
                     value={formData.name}
                     onChange={(e) => updateForm('name', e.target.value)}
                     className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
-                    placeholder="Rachel Hutson"
+                    placeholder="Jamie Smith"
                   />
                 </div>
                 <div>
@@ -1162,7 +1162,7 @@ export default function BookPage() {
                   <button onClick={prevStep} className="flex-1 border border-slate-200 text-slate-600 font-semibold py-3 rounded-xl hover:bg-slate-50 transition-all text-sm">
                     Back
                   </button>
-                  <button onClick={nextStep} className="flex-1 bg-[#22C55E] hover:bg-green-600 text-white font-semibold py-3 rounded-xl transition-all text-sm" disabled={!formData.phone}>
+                  <button onClick={nextStep} className="flex-1 bg-[#22C55E] hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition-all text-sm" disabled={!formData.phone}>
                     Continue
                   </button>
                 </div>
@@ -1293,6 +1293,9 @@ export default function BookPage() {
                   {loading ? <><Loader2 className="animate-spin" size={16} /> One moment...</> : `Continue to card · $${calculatePrice()}`}
                 </button>
               </div>
+              {!acceptedSurchargeTerms && !loading && (
+                <p className="text-[11px] text-amber-700 text-center mt-2">Tick the overgrown-lawn box above to continue.</p>
+              )}
             </div>
           )}
 
