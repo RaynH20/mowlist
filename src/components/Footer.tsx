@@ -15,7 +15,8 @@ export default function Footer() {
             <p className="mt-4 text-blue-200">
               Find a trusted local lawn pro in minutes. Book recurring lawn service without the hassle.
             </p>
-            <div className="flex space-x-4 mt-6">
+            {/* Social links hidden until real MowList accounts exist */}
+            <div className="hidden space-x-4 mt-6">
               <a href="#" className="text-blue-200 hover:text-[#22C55E] transition-colors">
                 <Facebook size={20} />
               </a>

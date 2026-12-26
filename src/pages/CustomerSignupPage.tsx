@@ -207,7 +207,7 @@ export default function CustomerSignupPage() {
                   type="text"
                   inputMode="numeric"
                   autoComplete="postal-code"
-                  placeholder="18702"
+                  placeholder="18701"
                   value={zipCode}
                   onChange={(e) => setZipCode(e.target.value)}
                   className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"

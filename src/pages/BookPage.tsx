@@ -699,7 +699,7 @@ export default function BookPage() {
                     value={formData.zipCode}
                     onChange={(e) => updateQuoteZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
                     className="w-full pl-9 pr-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
-                    placeholder="18702"
+                    placeholder="18701"
                   />
                 </div>
                 {zipCoverage && zipCoverage.status === 'live' && (
@@ -964,7 +964,7 @@ export default function BookPage() {
                     value={formData.zipCode}
                     onChange={(e) => updateAddressField('zipCode', e.target.value.replace(/\D/g, '').slice(0, 5))}
                     className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
-                    placeholder="18702"
+                    placeholder="18701"
                   />
                 </div>
                 <div className="flex gap-3 mt-6">

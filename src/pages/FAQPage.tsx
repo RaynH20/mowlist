@@ -6,7 +6,7 @@ export default function FAQPage() {
     },
     {
       question: 'Are the providers verified?',
-      answer: 'Yes! All pros go through background checks, identity verification, and insurance verification before they can accept jobs on our platform.',
+      answer: 'Pros verify their identity through Stripe before they can be paid, and customers rate them after every job. Background and insurance checks are coming soon.',
     },
     {
       question: 'How does payment work?',
@@ -18,7 +18,7 @@ export default function FAQPage() {
     },
     {
       question: 'What if it rains?',
-      answer: 'If weather prevents service, your pro will reschedule to the next available slot. You\'ll be notified automatically.',
+      answer: 'If weather prevents service, your pro will move your visit to the next good day. Your card is still only charged after you approve the work.',
     },
     {
       question: 'Do I need to be home?',
@@ -26,7 +26,7 @@ export default function FAQPage() {
     },
     {
       question: 'How does recurring service work?',
-      answer: 'Set up weekly or biweekly service and we\'ll automatically schedule your appointments. You can skip, pause, or cancel anytime.',
+      answer: 'Choose weekly or every-2-weeks service and we\'ll schedule each visit for you. Cancel any visit free before your pro is on the way, or stop your plan anytime.',
     },
     {
       question: 'What if I\'m not satisfied?',
