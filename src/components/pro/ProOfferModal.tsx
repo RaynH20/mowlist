@@ -1,3 +1,4 @@
+import EntryFlagChips from './EntryFlagChips'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
@@ -237,6 +238,12 @@ export function ProOfferModal() {
                 <span className="text-sm font-semibold">{access}</span>
               </div>
             )}
+
+            <EntryFlagChips
+              petsInYard={offer.has_pets_in_yard}
+              lockedGate={offer.has_locked_gate}
+              overgrown={offer.customer_says_overgrown}
+            />
 
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">

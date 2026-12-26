@@ -5,6 +5,8 @@
 // sessionStorage is per-tab and is cleared when the tab closes, so nothing
 // lingers on a shared computer after the visitor leaves.
 
+import { EMPTY_ENTRY_FORM, type EntryForm } from './entryDetails'
+
 const DRAFT_KEY = 'mowlist.bookDraft.v1'
 // Ignore drafts older than this (a stale half-finished quote from yesterday
 // shouldn't silently reappear).
@@ -25,12 +27,30 @@ export interface BookingDraft {
   /** Fence gate answer: '' (not answered), 'none', 'yes' (width not picked yet), or a width id */
   gateAccess: string
   steepSlope: boolean
+  /** Follow-up answers for the entry tags (gate access, pets, "where?" notes) */
+  entryForm: EntryForm
   step: number
   savedAt: number
 }
 
 function isStringArray(v: unknown): v is string[] {
   return Array.isArray(v) && v.every((x) => typeof x === 'string')
+}
+
+function readEntryForm(v: unknown): EntryForm {
+  if (!v || typeof v !== 'object') return { ...EMPTY_ENTRY_FORM }
+  const o = v as Record<string, unknown>
+  const str = (x: unknown) => (typeof x === 'string' ? x : '')
+  const gateHow = str(o.gateHow)
+  const pets = str(o.pets)
+  return {
+    gateHow: (['unlocked', 'code', 'home', 'call'].includes(gateHow) ? gateHow : '') as EntryForm['gateHow'],
+    gateCode: str(o.gateCode).slice(0, 40),
+    pets: (['inside', 'yard_dog', 'yard_other'].includes(pets) ? pets : '') as EntryForm['pets'],
+    waterWhere: str(o.waterWhere),
+    fragileWhere: str(o.fragileWhere),
+    obstaclesWhere: str(o.obstaclesWhere),
+  }
 }
 
 export function loadBookingDraft(): BookingDraft | null {
@@ -59,6 +79,7 @@ export function loadBookingDraft(): BookingDraft | null {
       instructionTags: isStringArray(d.instructionTags) ? d.instructionTags : [],
       gateAccess: str(d.gateAccess),
       steepSlope: d.steepSlope === true,
+      entryForm: readEntryForm(d.entryForm),
       step: typeof d.step === 'number' && d.step >= 1 ? Math.floor(d.step) : 1,
       savedAt: d.savedAt,
     }

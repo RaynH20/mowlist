@@ -52,6 +52,10 @@ export interface ActiveOffer {
   /** Migration 32: fence gate width bucket ('none' | 'under_36' | '36_48' | 'over_48' | 'not_sure') */
   gate_access?: string | null
   steep_slope?: boolean | null
+  /** Migration 38: safe yes/no flags (no gate code / notes before a pro claims) */
+  has_pets_in_yard?: boolean | null
+  has_locked_gate?: boolean | null
+  customer_says_overgrown?: boolean | null
 }
 
 export interface JobBoardRow {
@@ -76,6 +80,10 @@ export interface JobBoardRow {
   /** Migration 32 */
   gate_access?: string | null
   steep_slope?: boolean | null
+  /** Migration 38: safe yes/no flags (no gate code / notes before a pro claims) */
+  has_pets_in_yard?: boolean | null
+  has_locked_gate?: boolean | null
+  customer_says_overgrown?: boolean | null
 }
 
 /** Customer: put a fresh booking on the radar. Returns the new status. */

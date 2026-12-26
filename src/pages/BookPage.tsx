@@ -13,6 +13,7 @@ import { loadBookingDraft, saveBookingDraft, clearBookingDraft, type BookingDraf
 import { PRO_PREFERENCES, createServicePlan, isMissingPlansSchema, type ProPreference } from '../lib/plans'
 import { reportError } from '../lib/errorReporting'
 import { GATE_WIDTH_OPTIONS, isGateAccess, describeGateForCustomer, isMissingColumnError } from '../lib/equipment'
+import { ENTRY_TAGS, GATE_HOW_OPTIONS, PETS_OPTIONS, EMPTY_ENTRY_FORM, buildEntryDetails, entryNotesLines, type EntryForm } from '../lib/entryDetails'
 
 type SelectedAddon = { id: string; name: string; price: number; icon: string }
 
@@ -42,6 +43,7 @@ function resolveInitialDraft(urlZip: string): BookingDraft | null {
       time: '',
       specialInstructions: '',
       instructionTags: [],
+      entryForm: { ...EMPTY_ENTRY_FORM },
       // Gate/slope describe the old property, so ask again for the new one.
       gateAccess: '',
       steepSlope: false,
@@ -225,7 +227,11 @@ export default function BookPage() {
     // Special Instructions fields
     specialInstructions: initialDraft?.specialInstructions ?? '',
     instructionPhotos: [] as string[],
-    instructionTags: initialDraft?.instructionTags ?? ([] as string[]),
+    // "Steep slopes / hills" used to be a tag here; step 1 asks it now, so an
+    // old draft's tag becomes the step-1 answer.
+    instructionTags: (initialDraft?.instructionTags ?? ([] as string[])).filter((t) => t !== 'hills_slopes'),
+    // Follow-up answers for the entry tags (gate access, pets, "where?")
+    entryForm: initialDraft?.entryForm ?? ({ ...EMPTY_ENTRY_FORM } as EntryForm),
     // Quote-specific fields
     propertyType: 'residential',
     propertyTypeOther: '',
@@ -239,7 +245,7 @@ export default function BookPage() {
     // Equipment matching: fence gate + slopes.
     // gateAccess: '' = not answered, 'none', 'yes' = picked Yes but no width yet, or a width id.
     gateAccess: initialDraft?.gateAccess ?? '',
-    steepSlope: initialDraft?.steepSlope ?? false,
+    steepSlope: (initialDraft?.steepSlope ?? false) || !!initialDraft?.instructionTags?.includes('hills_slopes'),
   })
 
   // Keep the quote in sessionStorage so it survives the signup/login trip.
@@ -258,12 +264,13 @@ export default function BookPage() {
       instructionTags: formData.instructionTags,
       gateAccess: formData.gateAccess,
       steepSlope: formData.steepSlope,
+      entryForm: formData.entryForm,
       step,
     })
   }, [
     formData.zipCode, formData.lawnSize, formData.frequency, formData.selectedAddons,
     formData.date, formData.time, formData.address, formData.city, formData.state,
-    formData.specialInstructions, formData.instructionTags, formData.gateAccess, formData.steepSlope, step,
+    formData.specialInstructions, formData.instructionTags, formData.gateAccess, formData.steepSlope, formData.entryForm, step,
   ])
 
   // Mirror the ZIP into the URL (?zip=) so refreshes and the signup/login
@@ -384,16 +391,12 @@ export default function BookPage() {
     setFormData(prev => ({ ...prev, instructionPhotos: prev.instructionPhotos.filter((_, i) => i !== index) }))
   }
 
-  const propertyTagOptions = [
-    { id: 'pets', label: 'Pets on property', icon: '🐶' },
-    { id: 'locked_gate', label: 'Locked gate', icon: '🔒' },
-    { id: 'hills_slopes', label: 'Steep slopes / hills', icon: '⛰️' },
-    { id: 'overgrown_grass', label: 'Overgrown / tall grass', icon: '🌱' },
-    { id: 'water_features', label: 'Water features', icon: '💧' },
-    { id: 'fragile', label: 'Fragile landscaping', icon: '🌷' },
-    { id: 'obstacles', label: 'Obstacles to avoid', icon: '⚠️' },
-    { id: 'call_first', label: 'Call before arriving', icon: '📞' },
-  ]
+  // Entry tags (src/lib/entryDetails.ts). "Steep slopes" was removed — step 1 asks it.
+  const propertyTagOptions = ENTRY_TAGS
+
+  const updateEntry = <K extends keyof EntryForm>(field: K, value: EntryForm[K]) => {
+    setFormData(prev => ({ ...prev, entryForm: { ...prev.entryForm, [field]: value } }))
+  }
 
   // Each step starts at the top of the page (otherwise a phone stays scrolled
   // to the footer after tapping Continue), and the address step starts with
@@ -462,6 +465,7 @@ export default function BookPage() {
       instructionTags: formData.instructionTags,
       gateAccess: formData.gateAccess,
       steepSlope: formData.steepSlope,
+      entryForm: formData.entryForm,
       step,
     })
     const params = new URLSearchParams(searchParams)
@@ -538,6 +542,7 @@ export default function BookPage() {
       }
 
       const total = calculatePrice()
+      const entryDetails = buildEntryDetails(formData.instructionTags, formData.entryForm)
       const bookingPayload: Record<string, any> = {
         customer_id: user.id,
         address_id: addressId,
@@ -552,17 +557,13 @@ export default function BookPage() {
         payment_status: 'pending',
         booking_status: selectedFavoriteId ? 'provider_assigned' : 'requested',
         provider_id: selectedFavoriteId || null,
+        // Readable lines for older screens. Never the gate code — that's
+        // only in entry_details (assigned pro + customer can read it).
         notes: [
-          formData.instructionTags.length
-            ? 'Tags: ' + formData.instructionTags
-                .map(id => {
-                  const t = propertyTagOptions.find(p => p.id === id);
-                  return t ? t.label : id;
-                })
-                .join(', ')
-            : '',
+          entryNotesLines(formData.instructionTags, entryDetails).join('\n'),
           (formData.specialInstructions || '').trim()
         ].filter(Boolean).join('\n\n') || null,
+        entry_details: entryDetails,
         selected_addons: formData.selectedAddons,
         overgrown_surcharge_max: overgrownCap,
         surcharge_terms_accepted_at: acceptedSurchargeTerms ? new Date().toISOString() : null,
@@ -571,10 +572,16 @@ export default function BookPage() {
         steep_slope: formData.steepSlope || formData.instructionTags.includes('hills_slopes'),
       }
       let { data: newBooking, error: bookingError } = await createBooking(bookingPayload as any)
+      if (bookingError && isMissingColumnError(bookingError) && /entry_details/.test(bookingError.message || '')) {
+        // Migration 38 not run yet — book without the entry details.
+        reportError(bookingError, 'booking_entry_details_missing', {})
+        delete bookingPayload.entry_details
+        ;({ data: newBooking, error: bookingError } = await createBooking(bookingPayload as any))
+      }
       if (bookingError && isMissingColumnError(bookingError)) {
         // Migration 32 not run yet — book without the gate/slope fields rather
         // than failing the customer's booking.
-        const { gate_access: _g, steep_slope: _s, ...withoutEquipmentFields } = bookingPayload
+        const { gate_access: _g, steep_slope: _s, entry_details: _e, ...withoutEquipmentFields } = bookingPayload
         ;({ data: newBooking, error: bookingError } = await createBooking(withoutEquipmentFields as any))
       }
       if (bookingError || !newBooking) {
@@ -1038,8 +1045,10 @@ export default function BookPage() {
                     {propertyTagOptions.map((tag) => (
                       <button
                         key={tag.id}
+                        type="button"
                         onClick={() => toggleInstructionTag(tag.id)}
-                        className={`flex items-center gap-2 p-2.5 border rounded-xl text-left transition-all text-xs font-semibold ${
+                        aria-pressed={formData.instructionTags.includes(tag.id)}
+                        className={`flex items-center gap-2 p-2.5 min-h-[44px] border rounded-xl text-left transition-all text-xs font-semibold ${
                           formData.instructionTags.includes(tag.id) ? 'border-[#22C55E] bg-green-50 text-[#22C55E]' : 'border-slate-200 hover:border-slate-300'
                         }`}
                       >
@@ -1049,6 +1058,93 @@ export default function BookPage() {
                     ))}
                   </div>
                 </div>
+
+                {/* Follow-up questions for the ticked tags */}
+                {formData.instructionTags.includes('locked_gate') && (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <p className="text-xs font-bold text-slate-800 mb-2">🔒 How will the pro get in?</p>
+                    <div className="grid grid-cols-1 gap-2">
+                      {GATE_HOW_OPTIONS.map((o) => (
+                        <button
+                          key={o.id}
+                          type="button"
+                          onClick={() => updateEntry('gateHow', o.id)}
+                          aria-pressed={formData.entryForm.gateHow === o.id}
+                          className={`min-h-[44px] px-3 border rounded-xl text-left text-xs font-semibold transition-all ${
+                            formData.entryForm.gateHow === o.id ? 'border-[#22C55E] bg-green-50 text-[#16A34A]' : 'border-slate-200 bg-white text-slate-700'
+                          }`}
+                        >
+                          {o.label}
+                        </button>
+                      ))}
+                    </div>
+                    {formData.entryForm.gateHow === 'code' && (
+                      <div className="mt-2">
+                        <label htmlFor="gate-code" className="block text-[11px] font-semibold text-slate-500 mb-1">Gate code</label>
+                        <input
+                          id="gate-code"
+                          type="text"
+                          inputMode="text"
+                          autoComplete="off"
+                          maxLength={40}
+                          value={formData.entryForm.gateCode}
+                          onChange={(e) => updateEntry('gateCode', e.target.value)}
+                          placeholder="e.g. 1234#"
+                          className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm bg-white"
+                        />
+                        <p className="text-[11px] text-slate-500 mt-1">Only your booked pro sees this, after they accept the job.</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {formData.instructionTags.includes('pets') && (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <p className="text-xs font-bold text-slate-800 mb-2">🐶 During the visit, pets will be:</p>
+                    <div className="grid grid-cols-1 gap-2">
+                      {PETS_OPTIONS.map((o) => (
+                        <button
+                          key={o.id}
+                          type="button"
+                          onClick={() => updateEntry('pets', o.id)}
+                          aria-pressed={formData.entryForm.pets === o.id}
+                          className={`min-h-[44px] px-3 border rounded-xl text-left text-xs font-semibold transition-all ${
+                            formData.entryForm.pets === o.id ? 'border-[#22C55E] bg-green-50 text-[#16A34A]' : 'border-slate-200 bg-white text-slate-700'
+                          }`}
+                        >
+                          {o.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {formData.instructionTags.includes('overgrown_grass') && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                    🌱 Expect a <span className="font-bold">+${overgrownCap} overgrown fee</span> (already included in your card hold). The pro photographs it first.
+                  </div>
+                )}
+
+                {([
+                  { tag: 'water_features', field: 'waterWhere', icon: '💧', label: 'Water features' },
+                  { tag: 'fragile', field: 'fragileWhere', icon: '🌷', label: 'Fragile landscaping' },
+                  { tag: 'obstacles', field: 'obstaclesWhere', icon: '⚠️', label: 'Obstacles' },
+                ] as const).filter((w) => formData.instructionTags.includes(w.tag)).map((w) => (
+                  <div key={w.tag} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <label htmlFor={`where-${w.tag}`} className="block text-xs font-bold text-slate-800 mb-2">
+                      {w.icon} {w.label}: where? <span className="font-normal text-slate-400">(optional)</span>
+                    </label>
+                    <input
+                      id={`where-${w.tag}`}
+                      type="text"
+                      maxLength={200}
+                      value={formData.entryForm[w.field]}
+                      onChange={(e) => updateEntry(w.field, e.target.value)}
+                      placeholder={w.tag === 'water_features' ? 'e.g. pond by the back fence' : w.tag === 'fragile' ? 'e.g. tulip bed along the driveway' : 'e.g. sprinkler heads in the front yard'}
+                      className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm bg-white"
+                    />
+                  </div>
+                ))}
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-500 mb-1">Special Instructions for the Pro</label>

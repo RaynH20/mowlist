@@ -12,6 +12,8 @@ interface OvergrownFlagProps {
   surchargeAmount: number
   /** Re-fetch the job after a change */
   onChanged?: () => void
+  /** Told the new state after a successful add / remove */
+  onFlagChange?: (flag: boolean) => void
 }
 
 /**
@@ -20,7 +22,7 @@ interface OvergrownFlagProps {
  * (see pro_flag_overgrown in 2026-12-21_trust_features.sql), so this can't
  * be used to add a surprise charge.
  */
-export default function OvergrownFlag({ bookingId, surchargeMax, surchargeAmount, onChanged }: OvergrownFlagProps) {
+export default function OvergrownFlag({ bookingId, surchargeMax, surchargeAmount, onChanged, onFlagChange }: OvergrownFlagProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [applied, setApplied] = useState(surchargeAmount > 0)
@@ -41,6 +43,7 @@ export default function OvergrownFlag({ bookingId, surchargeMax, surchargeAmount
       return
     }
     setApplied(flag)
+    onFlagChange?.(flag)
     onChanged?.()
   }
 
@@ -56,7 +59,7 @@ export default function OvergrownFlag({ bookingId, surchargeMax, surchargeAmount
           <button
             onClick={() => toggle(false)}
             disabled={busy}
-            className="text-xs font-semibold text-amber-800 underline disabled:opacity-50"
+            className="text-xs font-semibold text-amber-800 underline disabled:opacity-50 min-h-[44px] min-w-[44px] px-2 -my-2 -mr-2"
           >
             {busy ? 'Removing…' : 'Remove'}
           </button>
@@ -71,7 +74,7 @@ export default function OvergrownFlag({ bookingId, surchargeMax, surchargeAmount
       <button
         onClick={() => toggle(true)}
         disabled={busy}
-        className="w-full flex items-center justify-center gap-2 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-sm py-2.5 disabled:opacity-50"
+        className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-sm py-2.5 disabled:opacity-50"
       >
         {busy ? <Loader2 size={16} className="animate-spin" /> : <AlertTriangle size={16} />}
         Grass over {OVERGROWN_HEIGHT_INCHES}"? Add +${surchargeMax.toFixed(0)} surcharge

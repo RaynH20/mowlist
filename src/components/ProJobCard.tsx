@@ -10,6 +10,9 @@ import { hydrateAddons } from '../lib/addons'
 import { stageStyle, shortStatusLabel } from '../lib/jobStages'
 import PerServicePhotoUploader from './PerServicePhotoUploader'
 import OvergrownFlag from './OvergrownFlag'
+import { supabase } from '../lib/supabase'
+import { OVERGROWN_HEIGHT_INCHES } from '../lib/addons'
+import { parseEntryDetails, accessRowsForPro } from '../lib/entryDetails'
 import { releaseVisit } from '../lib/plans'
 import { reportError } from '../lib/errorReporting'
 import CustomerPhotoViewer from './CustomerPhotoViewer'
@@ -80,6 +83,24 @@ export default function ProJobCard({
 }: ProJobCardProps) {
   const [searchParams] = useSearchParams()
   const showingOnlyThisJob = searchParams.get('booking') === job.id
+
+  // Overgrown question (asked right after the before photo). The answer is
+  // kept per booking on this device; "yes" is also on the booking itself
+  // (surcharge_amount > 0), which wins.
+  const [overgrownAnswer, setOvergrownAnswerState] = useState<OvergrownAnswer>(() => readOvergrownAnswer(job.id))
+  const setOvergrownAnswer = (a: OvergrownAnswer) => {
+    setOvergrownAnswerState(a)
+    writeOvergrownAnswer(job.id, a)
+  }
+  const surchargeMax = Number(job.overgrown_surcharge_max || 0)
+  const surchargeApplied = Number(job.surcharge_amount || 0) > 0
+  const effectiveOvergrown: OvergrownAnswer = surchargeApplied ? 'yes' : overgrownAnswer
+  const entry = parseEntryDetails(job.entry_details)
+  const customerSaysOvergrown = !!entry?.overgrown || !!job.customer_says_overgrown
+  // Ask only while mowing hasn't finished, the fee is possible, and it's unanswered.
+  const askOvergrown =
+    ['in_progress', 'mowing'].includes(job.booking_status) &&
+    !job.after_photo_url && surchargeMax > 0 && effectiveOvergrown === null
   const stage = stageStyle(job as any)
   const badgeLabel = shortStatusLabel(job as any, 'pro')
   const isClaimable = CLAIMABLE_STATUSES.has(job.booking_status)
@@ -161,9 +182,9 @@ export default function ProJobCard({
               <span>{truncateAddress(job.address_line)}, {job.address_city}</span>
             </p>
           )}
-          {!isClaimable && nextStepHint(job.booking_status as string, !!job.after_photo_url) && (
+          {!isClaimable && nextStepHint(job.booking_status as string, !!job.after_photo_url, askOvergrown) && (
             <p className={`text-xs font-semibold mt-1 ${stage.text}`}>
-              {nextStepHint(job.booking_status as string, !!job.after_photo_url)}
+              {nextStepHint(job.booking_status as string, !!job.after_photo_url, askOvergrown)}
             </p>
           )}
         </div>
@@ -245,6 +266,25 @@ export default function ProJobCard({
             </div>
           </div>
 
+          {/* Access & yard — only on jobs this pro has claimed (the Job Board
+              and offers never get these details; see migration 38). */}
+          {!isClaimable && entry && accessRowsForPro(entry).length > 0 && (
+            <div className="rounded-xl border-2 border-slate-300 bg-slate-50 p-3">
+              <p className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Access &amp; yard</p>
+              <ul className="space-y-2">
+                {accessRowsForPro(entry).map((r) => (
+                  <li key={r.label} className="flex items-start gap-2 text-sm">
+                    <span aria-hidden="true" className="w-5 text-center flex-shrink-0">{r.icon}</span>
+                    <span className="min-w-0">
+                      <span className="text-xs text-slate-500 block">{r.label}</span>
+                      <span className={`break-words ${r.strong ? 'font-bold text-slate-900' : 'text-slate-800'}`}>{r.value}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {/* Customer notes */}
           {job.notes && (
             <div className="flex items-start gap-2 p-3 bg-amber-50 border border-amber-200 rounded-lg">
@@ -314,13 +354,17 @@ export default function ProJobCard({
                   }
                 }}
               />
-              {['arrived', 'in_progress'].includes(job.booking_status) && (
+              {/* After the overgrown question is answered: change your mind
+                  (add or remove the fee) during this visit. */}
+              {job.booking_status === 'in_progress' && effectiveOvergrown !== null && (
                 <div className="mt-3">
                   <OvergrownFlag
+                    key={effectiveOvergrown}
                     bookingId={job.id}
-                    surchargeMax={Number((job as any).overgrown_surcharge_max || 0)}
-                    surchargeAmount={Number((job as any).surcharge_amount || 0)}
+                    surchargeMax={surchargeMax}
+                    surchargeAmount={effectiveOvergrown === 'yes' ? surchargeMax : 0}
                     onChanged={onPhotoUploaded}
+                    onFlagChange={(flag) => setOvergrownAnswer(flag ? 'yes' : 'no')}
                   />
                 </div>
               )}
@@ -374,6 +418,13 @@ export default function ProJobCard({
                   busy={actionInProgress}
                   onUpdate={onUpdate}
                   onMarkReadyForReview={onMarkReadyForReview}
+                  askOvergrown={askOvergrown}
+                  surchargeMax={surchargeMax}
+                  customerSaysOvergrown={customerSaysOvergrown}
+                  onOvergrownAnswered={(a) => {
+                    setOvergrownAnswer(a)
+                    if (a === 'yes') onPhotoUploaded?.()
+                  }}
                 />
               )}
 
@@ -510,12 +561,23 @@ function ProNextStep({
   busy,
   onUpdate,
   onMarkReadyForReview,
+  askOvergrown = false,
+  surchargeMax = 0,
+  customerSaysOvergrown = false,
+  onOvergrownAnswered,
 }: {
   job: ProBookingWithDetails
   busy: boolean
   onUpdate?: (job: ProBookingWithDetails, status: 'on_the_way' | 'arrived' | 'in_progress' | 'completed') => void
   onMarkReadyForReview?: (job: ProBookingWithDetails) => void
+  askOvergrown?: boolean
+  surchargeMax?: number
+  customerSaysOvergrown?: boolean
+  onOvergrownAnswered?: (answer: 'yes' | 'no') => void
 }) {
+  // Hooks first (before any early return).
+  const [ogBusy, setOgBusy] = useState(false)
+  const [ogError, setOgError] = useState<string | null>(null)
   const st = stageStyle(job as any)
   const status = job.booking_status as string
   const payout = (job.provider_payout_amount ?? job.estimated_price ?? 0).toFixed(2)
@@ -536,7 +598,7 @@ function ProNextStep({
     step = { n: 2, title: 'Next: tell them you’re here', detail: 'Tap when you pull up.',
       button: "I'm here", action: () => onUpdate?.(job, 'arrived') }
   } else if (status === 'arrived') {
-    step = { n: 3, title: 'Next: take the before photo', detail: 'Use the Lawn Mowing “Before” box above. Work starts by itself once it’s in. Grass over 9"? Flag it after the photo.' }
+    step = { n: 3, title: 'Next: take the before photo', detail: `Use the Lawn Mowing “Before” box above. Work starts by itself once it’s in.${surchargeMax > 0 ? ` If the grass is over ${OVERGROWN_HEIGHT_INCHES}", get it in the photo (boot or mower beside it).` : ''}` }
   } else if (status === 'in_progress' || status === 'mowing') {
     const hasAfter = !!job.after_photo_url
     step = hasAfter
@@ -551,6 +613,64 @@ function ProNextStep({
   } else if (status === 'completed') {
     step = { title: `Paid $${payout}`, detail: 'Nice work.' }
   }
+  if (askOvergrown) {
+    const fee = `+$${surchargeMax.toFixed(0)}`
+    const answerYes = async () => {
+      setOgBusy(true)
+      setOgError(null)
+      const { error: rpcErr } = await supabase.rpc('pro_flag_overgrown', { p_booking_id: job.id, p_flag: true })
+      setOgBusy(false)
+      if (rpcErr) {
+        setOgError(rpcErr.message)
+        reportError(rpcErr, 'overgrown_question_yes', { booking_id: job.id })
+        return
+      }
+      onOvergrownAnswered?.('yes')
+    }
+    return (
+      <div className={`rounded-xl border-2 ${st.border} ${st.soft} p-3`}>
+        <div className="flex items-start gap-2">
+          <span className={`w-6 h-6 rounded-full ${st.dot} text-white text-xs font-bold flex items-center justify-center flex-shrink-0`}>4</span>
+          <div>
+            <p className={`font-bold ${st.text}`}>Is the grass over {OVERGROWN_HEIGHT_INCHES} inches?</p>
+            <p className={`text-xs mt-0.5 ${st.text} opacity-90`}>
+              Look at your before photo. If yes, the customer pays {fee} more and sees that photo. They can dispute it.
+            </p>
+            {customerSaysOvergrown && (
+              <p className="text-xs font-semibold text-amber-800 bg-amber-100 rounded-md px-2 py-1 mt-2 inline-block">
+                🌱 Customer said the lawn is overgrown.
+              </p>
+            )}
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-2 mt-3">
+          <button
+            onClick={() => onOvergrownAnswered?.('no')}
+            disabled={ogBusy}
+            className={`w-full min-h-[48px] rounded-xl font-bold text-base disabled:opacity-50 ${
+              customerSaysOvergrown ? 'bg-white border border-slate-300 text-slate-700' : st.button
+            }`}
+          >
+            No, start mowing
+          </button>
+          <button
+            onClick={answerYes}
+            disabled={ogBusy}
+            className={`w-full min-h-[48px] rounded-xl font-bold text-base flex items-center justify-center gap-2 disabled:opacity-50 ${
+              customerSaysOvergrown
+                ? 'bg-amber-500 hover:bg-amber-600 text-white ring-4 ring-amber-200'
+                : 'bg-white border-2 border-amber-400 text-amber-900'
+            }`}
+          >
+            {ogBusy && <Loader2 size={18} className="animate-spin" />}
+            Yes, add {fee}
+          </button>
+        </div>
+        {ogError && <p className="text-xs text-red-600 mt-2">{ogError}</p>}
+      </div>
+    )
+  }
+
   if (!step) return null
 
   return (
@@ -580,7 +700,8 @@ function ProNextStep({
   )
 }
 
-function nextStepHint(status: string, hasAfter: boolean): string | null {
+function nextStepHint(status: string, hasAfter: boolean, askOvergrown = false): string | null {
+  if (askOvergrown) return `Next: is the grass over ${OVERGROWN_HEIGHT_INCHES}"?`
   switch (status) {
     case 'provider_assigned':
     case 'booked': return 'Next: tap “I’m on my way”'
@@ -591,5 +712,26 @@ function nextStepHint(status: string, hasAfter: boolean): string | null {
     case 'pending_review': return 'Waiting for customer OK'
     case 'disputed': return 'Fix needed: see details'
     default: return null
+  }
+}
+
+type OvergrownAnswer = 'yes' | 'no' | null
+const OVERGROWN_KEY = (id: string) => `mowlist.overgrownAnswer.${id}`
+
+function readOvergrownAnswer(bookingId: string): OvergrownAnswer {
+  try {
+    const v = window.localStorage.getItem(OVERGROWN_KEY(bookingId))
+    return v === 'yes' || v === 'no' ? v : null
+  } catch {
+    return null
+  }
+}
+
+function writeOvergrownAnswer(bookingId: string, a: OvergrownAnswer) {
+  try {
+    if (a) window.localStorage.setItem(OVERGROWN_KEY(bookingId), a)
+    else window.localStorage.removeItem(OVERGROWN_KEY(bookingId))
+  } catch {
+    // storage off — the question just shows again on reload
   }
 }

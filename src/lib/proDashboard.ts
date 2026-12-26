@@ -41,6 +41,16 @@ export interface ProBookingWithDetails {
   // Migration 32: fence gate width bucket + steep slopes (null on older bookings)
   gate_access?: string | null
   steep_slope?: boolean | null
+  // Migration 38. Job Board / offer: three yes/no flags only. Assigned
+  // jobs (select *) also carry entry_details (gate code etc.).
+  has_pets_in_yard?: boolean | null
+  has_locked_gate?: boolean | null
+  customer_says_overgrown?: boolean | null
+  entry_details?: Record<string, unknown> | null
+  overgrown_surcharge_max?: number | null
+  surcharge_amount?: number | null
+  before_photo_url?: string | null
+  after_photo_url?: string | null
 }
 
 /**

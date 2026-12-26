@@ -1,3 +1,4 @@
+import EntryFlagChips from '../../components/pro/EntryFlagChips'
 import { StandbyToggle } from "../../components/pro/StandbyToggle";
 import { useState, useEffect, useRef } from 'react'
 import { useLiveRefresh } from '../../lib/useLiveBooking'
@@ -711,6 +712,12 @@ function AvailableJobCard({
               {accessLabel}
             </span>
           )}
+          <EntryFlagChips
+            className="contents"
+            petsInYard={job.has_pets_in_yard}
+            lockedGate={job.has_locked_gate}
+            overgrown={job.customer_says_overgrown}
+          />
         </div>
 
         {/* Add-ons the customer selected (lawn mowing only) */}
