@@ -92,6 +92,7 @@ function CheckoutForm() {
 
   // Fetch the existing booking details so we can show them in the summary
   const [existingBooking, setExistingBooking] = useState<any | null>(null)
+  const [bookingLookupDone, setBookingLookupDone] = useState(false)
   useEffect(() => {
     if (!existingBookingId || !user) return
     let cancelled = false
@@ -107,6 +108,7 @@ function CheckoutForm() {
       .maybeSingle()
       .then(({ data, error }) => {
         if (cancelled) return
+        setBookingLookupDone(true)
         if (error) {
           console.error('Failed to load existing booking:', error)
           return
@@ -294,6 +296,51 @@ function CheckoutForm() {
   // booking afterwards — if that failed, the customer paid for nothing.
   if (!isPayingExisting) {
     return <Navigate to="/book" replace />
+  }
+
+  // Never show a made-up price: until this customer's own booking has loaded,
+  // there is nothing to pay. (Before, a signed-out visitor or another account
+  // saw an old $45 + $2.99 "service fee" checkout.)
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-slate-50 p-4 flex items-center justify-center">
+        <div className="bg-white rounded-xl p-6 max-w-md w-full border border-slate-200 text-center">
+          <Lock className="text-[#22C55E] mx-auto mb-3" size={32} />
+          <h2 className="text-lg font-bold text-slate-900 mb-2">Sign in to finish booking</h2>
+          <p className="text-slate-600 text-sm mb-5">Sign in with the account you booked with to confirm your mow.</p>
+          <Link
+            to="/login/customer"
+            state={{ from: `${location.pathname}${location.search}` }}
+            className="inline-flex items-center justify-center w-full min-h-[44px] bg-[#22C55E] text-white rounded-xl font-semibold hover:bg-[#16A34A]"
+          >
+            Sign in
+          </Link>
+        </div>
+      </div>
+    )
+  }
+  if (!existingBooking) {
+    return (
+      <div className="min-h-screen bg-slate-50 p-4 flex items-center justify-center">
+        <div className="bg-white rounded-xl p-6 max-w-md w-full border border-slate-200 text-center">
+          {!bookingLookupDone ? (
+            <>
+              <Loader2 className="animate-spin text-[#22C55E] mx-auto mb-3" size={32} />
+              <p className="text-slate-600 text-sm">Loading your booking…</p>
+            </>
+          ) : (
+            <>
+              <AlertCircle className="text-amber-500 mx-auto mb-3" size={32} />
+              <h2 className="text-lg font-bold text-slate-900 mb-2">We couldn’t find this booking on your account</h2>
+              <p className="text-slate-600 text-sm mb-5">Make sure you’re signed in with the account you booked with, or start a new booking.</p>
+              <Link to="/book" className="inline-flex items-center justify-center w-full min-h-[44px] bg-[#22C55E] text-white rounded-xl font-semibold hover:bg-[#16A34A]">
+                Book a mow
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    )
   }
 
   if (!stripePromise) {
