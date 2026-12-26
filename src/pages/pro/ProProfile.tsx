@@ -845,7 +845,7 @@ function StripeConnectSection({
               <p className="font-medium text-slate-900">Why Stripe?</p>
               <ul className="space-y-1.5 text-xs text-slate-600">
                 <li className="flex gap-2"><Lock size={12} className="text-slate-400 flex-shrink-0 mt-0.5" />MowList never sees your bank account — Stripe keeps it encrypted and secure.</li>
-                <li className="flex gap-2"><FileText size={12} className="text-slate-400 flex-shrink-0 mt-0.5" />Your 1099 tax form is generated automatically — no paperwork.</li>
+                <li className="flex gap-2"><FileText size={12} className="text-slate-400 flex-shrink-0 mt-0.5" />Keep track of your earnings on the Earnings page. Tax form details are coming before tax season.</li>
                 <li className="flex gap-2"><Shield size={12} className="text-slate-400 flex-shrink-0 mt-0.5" />Stripe verifies your identity, which protects customers and you.</li>
                 <li className="flex gap-2"><Clock size={12} className="text-slate-400 flex-shrink-0 mt-0.5" />You're paid when the customer approves, or automatically 24 hours after you finish. Stripe deposits it in your bank in about 2 business days (your first payout can take up to a week). Trip fees are paid the same way.</li>
               </ul>
@@ -872,7 +872,7 @@ function StripeConnectSection({
       </div>
 
       <p className="text-xs text-slate-500 mt-3">
-        Stripe handles your bank info, tax forms (1099s), and identity verification. MowList never sees your bank account.
+        Stripe handles your bank info and identity verification. MowList never sees your bank account.
       </p>
     </div>
   )
