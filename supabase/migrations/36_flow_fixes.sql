@@ -506,7 +506,7 @@ BEGIN
     COALESCE(b.provider_payout_amount, ROUND(b.estimated_price * 0.85, 2))::NUMERIC,
     b.booking_status::TEXT,
     b.payment_status::TEXT,
-    b.notes::TEXT,
+    NULL::TEXT,  -- customer notes (gate codes etc.) only shown after a pro claims the job
     b.created_at,
     to_jsonb(b.selected_addons),
     a.city::TEXT,

@@ -269,11 +269,12 @@ export default function ServiceAreasPage() {
               Current coverage
             </h2>
             <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-              We're live in Texas and actively launching in Northeast Pennsylvania. New cities open every month.
+              We're launching first in Northeast Pennsylvania, starting with Wilkes-Barre. More cities will follow.
             </p>
           </div>
 
-          {/* Live now */}
+          {/* Live now (hidden until a city is live) */}
+          {ACTIVE_CITIES.some(c => c.status === 'live') && (
           <div className="mb-12">
             <div className="flex items-center gap-2 mb-5">
               <div className="w-3 h-3 rounded-full bg-[#22C55E] animate-pulse" />
@@ -296,6 +297,7 @@ export default function ServiceAreasPage() {
               ))}
             </div>
           </div>
+          )}
 
           {/* Launching now */}
           <div>

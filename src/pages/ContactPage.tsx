@@ -1,4 +1,4 @@
-import { Mail, Phone, MapPin } from 'lucide-react'
+import { Mail, MapPin } from 'lucide-react'
 
 export default function ContactPage() {
   return (
@@ -13,21 +13,16 @@ export default function ContactPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
           <div className="text-center p-6 bg-slate-50 rounded-xl">
             <Mail className="w-10 h-10 text-[#22C55E] mx-auto mb-4" />
             <h3 className="font-semibold text-slate-900 mb-2">Email</h3>
             <p className="text-slate-600">contact@mowlist.com</p>
           </div>
           <div className="text-center p-6 bg-slate-50 rounded-xl">
-            <Phone className="w-10 h-10 text-[#22C55E] mx-auto mb-4" />
-            <h3 className="font-semibold text-slate-900 mb-2">Phone</h3>
-            <p className="text-slate-600">1-800-MOW-LIST</p>
-          </div>
-          <div className="text-center p-6 bg-slate-50 rounded-xl">
             <MapPin className="w-10 h-10 text-[#22C55E] mx-auto mb-4" />
-            <h3 className="font-semibold text-slate-900 mb-2">Address</h3>
-            <p className="text-slate-600">Austin, TX</p>
+            <h3 className="font-semibold text-slate-900 mb-2">Based in</h3>
+            <p className="text-slate-600">Wilkes-Barre, PA</p>
           </div>
         </div>
 

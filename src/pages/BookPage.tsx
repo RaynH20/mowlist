@@ -995,13 +995,13 @@ export default function BookPage() {
                     value={formData.date}
                     onChange={(e) => updateForm('date', e.target.value)}
                     className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
-                    min={new Date().toISOString().split('T')[0]}
+                    min={new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })}
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-500 mb-2">Preferred Time Window</label>
                   <div className="grid grid-cols-2 gap-2">
-                    {timeSlots.slice(0, 6).map((t) => (
+                    {timeSlots.map((t) => (
                       <button
                         key={t}
                         onClick={() => updateForm('time', t)}

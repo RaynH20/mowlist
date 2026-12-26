@@ -83,6 +83,7 @@ interface StageInput {
   booking_status: string
   payment_status?: string | null
   plan_id?: string | null
+  hold_scheduled?: boolean | null
 }
 
 export function jobStage(b: StageInput): JobStage {
@@ -117,6 +118,9 @@ export function customerStatusLine(b: StageInput & { provider_name?: string | nu
   const pro = b.provider_name || 'Your pro'
   if (b.payment_status === 'failed' && !['cancelled', 'completed'].includes(b.booking_status)) {
     return { title: 'Your card didn’t go through', detail: 'Add a working card under Payment. We’ll try again tomorrow.' }
+  }
+  if (b.hold_scheduled && b.payment_status !== 'authorized' && ['requested', 'pushed_to_radar'].includes(b.booking_status)) {
+    return { title: 'Visit set up', detail: 'We’ll hold your card 2 days before and start finding your pro then. You’re only charged after you approve the mow.' }
   }
   switch (b.booking_status) {
     case 'requested':
@@ -155,6 +159,9 @@ export function customerStatusLine(b: StageInput & { provider_name?: string | nu
 export function shortStatusLabel(b: StageInput, viewer: 'customer' | 'pro' = 'customer'): string {
   if (b.payment_status === 'failed' && !['cancelled', 'completed', 'refunded'].includes(b.booking_status)) {
     return viewer === 'customer' ? 'Card issue' : 'Payment issue'
+  }
+  if (viewer === 'customer' && b.hold_scheduled && b.payment_status !== 'authorized' && ['requested', 'pushed_to_radar'].includes(b.booking_status)) {
+    return 'Set up'
   }
   switch (b.booking_status) {
     case 'requested':

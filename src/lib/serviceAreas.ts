@@ -75,7 +75,7 @@ export const ALL_STATES: StateInfo[] = [
   { code: 'SC', name: 'South Carolina', status: 'coming_soon', cityCount: 0 },
   { code: 'SD', name: 'South Dakota', status: 'coming_soon', cityCount: 0 },
   { code: 'TN', name: 'Tennessee', status: 'coming_soon', cityCount: 0 },
-  { code: 'TX', name: 'Texas', status: 'live', cityCount: 6 },
+  { code: 'TX', name: 'Texas', status: 'coming_soon', cityCount: 0 },
   { code: 'UT', name: 'Utah', status: 'coming_soon', cityCount: 0 },
   { code: 'VT', name: 'Vermont', status: 'coming_soon', cityCount: 0 },
   { code: 'VA', name: 'Virginia', status: 'coming_soon', cityCount: 0 },
@@ -87,13 +87,6 @@ export const ALL_STATES: StateInfo[] = [
 
 // Live + launching cities (the ones with real status)
 export const ACTIVE_CITIES: CityInfo[] = [
-  // === LIVE: Austin metro ===
-  { city: 'Austin', stateCode: 'TX', status: 'live', zipPrefixes: ['787', '733'], lat: 30.2672, lng: -97.7431, radiusMiles: 20, note: 'Pros available now' },
-  { city: 'Round Rock', stateCode: 'TX', status: 'live', zipPrefixes: ['78664', '78665', '78681'], lat: 30.5083, lng: -97.6789, radiusMiles: 10, note: 'Pros available now' },
-  { city: 'Cedar Park', stateCode: 'TX', status: 'live', zipPrefixes: ['78613'], lat: 30.5052, lng: -97.8203, radiusMiles: 10, note: 'Pros available now' },
-  { city: 'Pflugerville', stateCode: 'TX', status: 'live', zipPrefixes: ['78660'], lat: 30.4394, lng: -97.6200, radiusMiles: 10, note: 'Pros available now' },
-  { city: 'Lakeway', stateCode: 'TX', status: 'live', zipPrefixes: ['78734'], lat: 30.3638, lng: -97.9845, radiusMiles: 8, note: 'Pros available now' },
-  { city: 'Georgetown', stateCode: 'TX', status: 'live', zipPrefixes: ['78626', '78628'], lat: 30.6332, lng: -97.6779, radiusMiles: 10, note: 'Pros available now' },
 
   // === LAUNCHING: Wilkes-Barre / NE Pennsylvania (Rachel's local promotion) ===
   { city: 'Wilkes-Barre', stateCode: 'PA', status: 'launching', zipPrefixes: ['187', '18702', '18705', '18706', '18711'], lat: 41.2459, lng: -75.8813, radiusMiles: 15, note: 'Be the first pro here' },
