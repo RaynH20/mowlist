@@ -25,9 +25,8 @@ export interface Addon {
 }
 
 // Bookable add-ons (launch list, Dec 2026). Driveway/walkway blow-off is
-// INCLUDED in every mow, so it is not an add-on. Weed control and
-// fertilization were removed: applying pesticides for hire in PA needs a
-// state license most mowing pros don't have.
+// INCLUDED in every mow, so it is not an add-on. Nothing that needs a PA
+// pesticide applicator license is offered. This is the only add-on list.
 export const ADDON_CATALOG: Addon[] = [
   {
     id: 'edging',
@@ -59,18 +58,8 @@ export const ADDON_CATALOG: Addon[] = [
   },
 ]
 
-// Retired add-ons. Not bookable anymore, but kept so older bookings that
-// include them still display correctly.
-const LEGACY_ADDONS: Addon[] = [
-  { id: 'leaf_blowing', name: 'Leaf Blowing', price: 20, icon: '🍂', description: 'Blow off driveways, walkways, and patio after mowing' },
-  { id: 'fertilization', name: 'Fertilization', price: 55, icon: '🌾', description: 'Seasonal fertilizer application' },
-  { id: 'weed_control', name: 'Weed Control', price: 35, icon: '🌿', description: 'Spot treatment of broadleaf weeds' },
-  { id: 'aeration', name: 'Lawn Aeration', price: 65, icon: '💨', description: 'Core aeration' },
-  { id: 'mulching', name: 'Mulching', price: 75, icon: '🪴', description: 'Refresh mulch in beds' },
-]
-
 // Quick lookup by id
-export const ADDON_BY_ID: Record<string, Addon> = [...ADDON_CATALOG, ...LEGACY_ADDONS].reduce(
+export const ADDON_BY_ID: Record<string, Addon> = ADDON_CATALOG.reduce(
   (acc, a) => ({ ...acc, [a.id]: a }),
   {}
 )
@@ -94,13 +83,19 @@ export function calculateAddonTotal(selectedAddons: any[] | null | undefined): n
 // Format selected addons for display: fill in name/icon from the catalog,
 // but keep the price stored on the booking (what the customer was charged),
 // so later price changes never rewrite old bookings.
+// An id that is no longer in the catalog (an old test booking) still shows,
+// with the name and price stored on that booking, so totals keep adding up.
+// It can never be booked: booking only offers ADDON_CATALOG.
 export function hydrateAddons(stored: any[] | null | undefined): Addon[] {
   if (!Array.isArray(stored)) return []
   return stored
     .map((a) => {
-      const base = ADDON_BY_ID[a?.id]
-      if (!base) return null
       const storedPrice = Number(a?.price)
+      const base = ADDON_BY_ID[a?.id]
+      if (!base) {
+        if (!a?.id || !(Number.isFinite(storedPrice) && storedPrice > 0)) return null
+        return { id: String(a.id), name: String(a.name || 'Extra service'), price: storedPrice, icon: '➕', description: '' }
+      }
       return { ...base, price: Number.isFinite(storedPrice) && storedPrice > 0 ? storedPrice : base.price }
     })
     .filter(Boolean) as Addon[]

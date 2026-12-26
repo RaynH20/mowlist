@@ -194,7 +194,9 @@ serve(async (req) => {
     // the pro had been paid, leaving the booking looking unpaid.
     const payoutCents = Math.round(capturedCents * (100 - feePercent) / 100)
     const proProfile: any = (booking as any).provider_profiles
-    const chargeId: string | null = captureData.latest_charge || null
+    // Older Stripe API versions return charges.data[0] instead of latest_charge.
+    const chargeId: string | null = captureData.latest_charge || captureData.charges?.data?.[0]?.id || null
+    const capturedAtIso = new Date().toISOString()
 
     if (proProfile?.stripe_connect_account_id && proProfile?.stripe_connect_payouts_enabled && chargeId) {
 
@@ -239,25 +241,72 @@ serve(async (req) => {
     // customer approval), because the second call will match the row from
     // the first and update it in place instead of inserting a duplicate.
     // Matches the stripe-webhook upsert pattern for the `payments` table.
-    if (transferId) {
-      await supabaseAdmin.from('payouts').upsert(
+    //
+    // A failed transfer still gets a row, as 'pending' with no transfer id, so
+    // money owed to a pro always shows up in the books (and in the
+    // "captured with no payout" check) instead of disappearing.
+    if (booking.provider_id && payoutCents > 0) {
+      const { error: payoutErr } = await supabaseAdmin.from('payouts').upsert(
         {
           provider_id: booking.provider_id,
           booking_id,
           stripe_transfer_id: transferId,
           amount: payoutCents / 100,
           currency: 'usd',
-          status: 'paid',
-          payout_date: new Date().toISOString(),
+          status: transferId ? 'paid' : 'pending',
+          payout_date: transferId ? capturedAtIso : null,
+          updated_at: capturedAtIso,
         },
         { onConflict: 'booking_id' }
       )
+      if (payoutErr) console.error('payouts upsert failed:', booking_id, payoutErr.message)
     }
+    if (transferId) {
+      await supabaseAdmin.from('provider_profiles')
+        .update({ payout_status: 'active' })
+        .eq('id', booking.provider_id)
+        .neq('payout_status', 'active')
+    }
+
+    // Record the charge in payments right here, from the capture itself, so
+    // captured_at, the charge id and the receipt never depend on a webhook
+    // arriving (or arriving late). The webhook writes the same row by
+    // payment intent id, so whichever lands second just fills the same fields.
+    let receiptUrl: string | null = null
+    if (chargeId) {
+      try {
+        const chargeResp = await fetch(`https://api.stripe.com/v1/charges/${chargeId}`, {
+          headers: { 'Authorization': `Bearer ${STRIPE_SECRET_KEY}` },
+        })
+        if (chargeResp.ok) receiptUrl = (await chargeResp.json()).receipt_url || null
+      } catch (e) {
+        console.error('Could not fetch charge for receipt URL:', e)
+      }
+    }
+    const { error: payErr } = await supabaseAdmin.from('payments').upsert(
+      {
+        booking_id,
+        customer_id: booking.customer_id,
+        stripe_payment_intent_id: paymentIntentId,
+        stripe_charge_id: chargeId,
+        amount: capturedCents / 100,
+        platform_fee: (capturedCents - payoutCents) / 100,
+        pro_payout_amount: payoutCents / 100,
+        currency: captureData.currency || 'usd',
+        status: 'captured',
+        captured_at: capturedAtIso,
+        ...(captureData.created ? { created_at: new Date(captureData.created * 1000).toISOString() } : {}),
+        ...(receiptUrl ? { receipt_url: receiptUrl } : {}),
+        updated_at: capturedAtIso,
+      },
+      { onConflict: 'stripe_payment_intent_id' }
+    )
+    if (payErr) console.error('payments upsert failed:', booking_id, payErr.message)
 
     // Update the booking
     const updates: any = {
       payment_status: 'captured',
-      payment_captured_at: new Date().toISOString(),
+      payment_captured_at: capturedAtIso,
       final_price: capturedCents / 100,
       platform_fee: (capturedCents - payoutCents) / 100,
       provider_payout_amount: payoutCents / 100,

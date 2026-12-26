@@ -101,6 +101,19 @@ async function markEventProcessed(eventId: string, error?: string) {
     .eq('stripe_event_id', eventId)
 }
 
+// The charge behind a PaymentIntent. Newer Stripe API versions send
+// `latest_charge`; older ones send `charges.data[0]`. Missing both left
+// payments.stripe_charge_id (and so the receipt) empty on one job.
+function chargeIdOf(pi: any): string | null {
+  return pi?.latest_charge || pi?.charges?.data?.[0]?.id || null
+}
+
+// When the hold was placed, from Stripe — not when this row happened to be
+// written (a retried event once stamped a row two hours late).
+function piCreatedIso(pi: any): string | undefined {
+  return pi?.created ? new Date(pi.created * 1000).toISOString() : undefined
+}
+
 serve(async (req) => {
   console.log('[stripe-webhook] hit:', req.method, new URL(req.url).pathname)
   if (req.method === 'OPTIONS') {
@@ -168,14 +181,27 @@ serve(async (req) => {
         const platformFee = platformFeeCents / 100
         const proPayout = (pi.amount - platformFeeCents) / 100
 
+        // Stripe can deliver events out of order. Never move a row that is
+        // already captured, released or refunded back to 'authorized'.
+        const { data: existingPay } = await supabaseAdmin
+          .from('payments')
+          .select('status')
+          .eq('stripe_payment_intent_id', pi.id)
+          .maybeSingle()
+        if (existingPay && existingPay.status !== 'pending' && existingPay.status !== 'authorized') {
+          console.log(`Skipping late authorized event for ${pi.id} (row is ${existingPay.status})`)
+          break
+        }
+
         const { error: dbErr1 } = await supabaseAdmin.from('payments').upsert(
           {
             booking_id: bookingId,
             customer_id: userId,
             stripe_payment_intent_id: pi.id,
-            stripe_charge_id: pi.latest_charge,
+            stripe_charge_id: chargeIdOf(pi),
             stripe_payment_method_id: pi.payment_method,
             amount: totalAmount,
+            ...(piCreatedIso(pi) ? { created_at: piCreatedIso(pi) } : {}),
             platform_fee: platformFee,
             pro_payout_amount: proPayout,
             currency: pi.currency,
@@ -212,11 +238,24 @@ serve(async (req) => {
 
         // Fetch the charge to get the receipt URL (PaymentIntent's receipt_email
         // gets a Stripe-hosted receipt, but the URL lives on the charge object)
+        // When the money actually moved, per Stripe.
+        const capturedAtIso = new Date((event.created || Math.floor(Date.now() / 1000)) * 1000).toISOString()
+        let chargeId: string | null = chargeIdOf(pi)
+        if (!chargeId) {
+          try {
+            const fresh = await fetch(`https://api.stripe.com/v1/payment_intents/${pi.id}`, {
+              headers: { 'Authorization': `Bearer ${STRIPE_SECRET_KEY}` },
+            })
+            if (fresh.ok) chargeId = chargeIdOf(await fresh.json())
+          } catch (e) {
+            console.error('Failed to re-fetch PaymentIntent for its charge:', e)
+          }
+        }
         let receiptUrl: string | null = null
-        if (pi.latest_charge) {
+        if (chargeId) {
           try {
             const chargeResp = await fetch(
-              `https://api.stripe.com/v1/charges/${pi.latest_charge}`,
+              `https://api.stripe.com/v1/charges/${chargeId}`,
               { headers: { 'Authorization': `Bearer ${STRIPE_SECRET_KEY}` } }
             )
             const chargeData = await chargeResp.json()
@@ -256,7 +295,8 @@ serve(async (req) => {
             booking_id: bookingId,
             customer_id: userId,
             stripe_payment_intent_id: pi.id,
-            stripe_charge_id: pi.latest_charge,
+            // Never blank out a charge id / receipt that capture-payment wrote.
+            ...(chargeId ? { stripe_charge_id: chargeId } : {}),
             stripe_payment_method_id: paymentMethodId,
             amount: totalAmount,
             platform_fee: platformFee,
@@ -266,8 +306,10 @@ serve(async (req) => {
             // (pending / authorized / captured / failed / refunded /
             // partially_refunded) — writing it silently failed the insert.
             status: 'captured',
+            captured_at: capturedAtIso,
+            ...(piCreatedIso(pi) ? { created_at: piCreatedIso(pi) } : {}),
             payment_method_type: pi.payment_method_types?.[0] || null,
-            receipt_url: receiptUrl,
+            ...(receiptUrl ? { receipt_url: receiptUrl } : {}),
             metadata_json: pi.metadata || {},
             updated_at: new Date().toISOString(),
           },
@@ -287,7 +329,7 @@ serve(async (req) => {
             .from('bookings')
             .update({
               payment_status: 'captured',
-              payment_captured_at: new Date().toISOString(),
+              payment_captured_at: capturedAtIso,
               final_price: totalAmount,
               platform_fee: platformFee,
               provider_payout_amount: proPayout,
@@ -346,6 +388,47 @@ serve(async (req) => {
         break
       }
 
+      case 'payment_intent.canceled': {
+        // A card hold was released (customer cancelled for free, a duplicate
+        // hold, or Stripe let an uncaptured hold expire). Nothing was charged,
+        // so this is 'canceled' — never 'refunded'.
+        const pi = event.data.object
+        const bookingId = pi.metadata?.booking_id
+        const canceledAtIso = pi.canceled_at
+          ? new Date(pi.canceled_at * 1000).toISOString()
+          : new Date((event.created || Math.floor(Date.now() / 1000)) * 1000).toISOString()
+
+        const { error: dbErrC } = await supabaseAdmin.from('payments').upsert(
+          {
+            booking_id: bookingId,
+            customer_id: pi.metadata?.mowlist_user_id,
+            stripe_payment_intent_id: pi.id,
+            amount: pi.amount / 100,
+            currency: pi.currency,
+            status: 'canceled',
+            canceled_at: canceledAtIso,
+            ...(piCreatedIso(pi) ? { created_at: piCreatedIso(pi) } : {}),
+            metadata_json: { ...(pi.metadata || {}), cancellation_reason: pi.cancellation_reason || null },
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'stripe_payment_intent_id' }
+        )
+        if (dbErrC) throw new Error(`payments upsert failed: ${dbErrC.message}`)
+
+        // Only touch a booking that is itself cancelled and still points at
+        // this hold (a released duplicate hold must not relabel a live job).
+        if (bookingId) {
+          await supabaseAdmin
+            .from('bookings')
+            .update({ payment_status: 'canceled' })
+            .eq('id', bookingId)
+            .eq('payment_intent_id', pi.id)
+            .eq('booking_status', 'cancelled')
+            .in('payment_status', ['authorized', 'refunded'])
+        }
+        break
+      }
+
       case 'payment_intent.payment_failed': {
         const pi = event.data.object
         const bookingId = pi.metadata?.booking_id
@@ -380,10 +463,16 @@ serve(async (req) => {
         const charge = event.data.object
         const piId = charge.payment_intent
 
+        const refundedAmount = Number(charge.amount_refunded || 0) / 100
+        const fullyRefunded = !!charge.refunded || (charge.amount_refunded ?? 0) >= (charge.amount_captured ?? charge.amount ?? 0)
         if (piId) {
           await supabaseAdmin
             .from('payments')
-            .update({ status: 'refunded', updated_at: new Date().toISOString() })
+            .update({
+              status: fullyRefunded ? 'refunded' : 'partially_refunded',
+              refunded_amount: refundedAmount,
+              updated_at: new Date().toISOString(),
+            })
             .eq('stripe_payment_intent_id', piId)
         }
 
@@ -396,7 +485,9 @@ serve(async (req) => {
         if (payment?.booking_id) {
           await supabaseAdmin
             .from('bookings')
-            .update({ booking_status: 'cancelled', payment_status: 'refunded' })
+            .update(fullyRefunded
+              ? { booking_status: 'cancelled', payment_status: 'refunded' }
+              : { payment_status: 'partially_refunded' })
             .eq('id', payment.booking_id)
         }
         break
@@ -413,6 +504,8 @@ serve(async (req) => {
             stripe_connect_charges_enabled: account.charges_enabled || false,
             stripe_connect_payouts_enabled: account.payouts_enabled || false,
             stripe_connect_onboarding_complete: account.details_submitted || false,
+            // Was never updated, so every pro stayed 'pending' forever.
+            payout_status: account.payouts_enabled ? 'active' : 'pending',
           })
           .eq('stripe_connect_account_id', connectId)
 

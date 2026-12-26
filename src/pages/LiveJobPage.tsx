@@ -294,7 +294,7 @@ export default function LiveJobPage() {
                     ? 'Held on your card. Charged only after you approve the work.'
                     : booking.hold_scheduled || booking.plan_id
                       ? 'Card saved. We hold it 2 days before your visit and charge only after you approve.'
-                      : booking.payment_status === 'refunded' ? 'Released. You weren’t charged.' : 'Not charged'}
+                      : ['canceled', 'refunded'].includes(booking.payment_status) ? 'Released. You weren’t charged.' : 'Not charged'}
               </p>
             </div>
           </div>

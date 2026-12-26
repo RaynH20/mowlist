@@ -7,9 +7,6 @@ export const SERVICE_TYPE_LABELS: Record<string, string> = {
   edging: 'Edging',
   hedge_trimming: 'Hedge Trimming',
   leaf_removal: 'Leaf Removal',
-  fertilization: 'Fertilization',
-  aeration: 'Lawn Aeration',
-  weed_control: 'Weed Control',
 }
 
 export const YARD_SIZE_LABELS: Record<string, string> = {

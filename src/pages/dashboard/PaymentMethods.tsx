@@ -28,6 +28,7 @@ const PAY_STATUS_LABELS: Record<string, string> = {
   partially_refunded: 'Part refunded',
   failed: 'Card failed',
   cancelled: 'Released',
+  canceled: 'Released',
 }
 function payStatusLabel(status: string | null | undefined): string {
   return PAY_STATUS_LABELS[status || 'pending'] || (status || '').replace(/_/g, ' ')
@@ -241,6 +242,8 @@ export default function PaymentMethods() {
                 const isRefunded = payment.status === 'refunded'
                 const isPartiallyRefunded = payment.status === 'partially_refunded'
                 const isSucceeded = payment.status === 'captured'
+                // A released hold: nothing was charged.
+                const isReleased = payment.status === 'canceled' || payment.status === 'cancelled'
                 const amount = Number(payment.amount || 0)
                 const date = payment.created_at ? new Date(payment.created_at) : null
                 return (
@@ -258,7 +261,7 @@ export default function PaymentMethods() {
                       <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                         <p className="font-medium text-slate-900">
                           {(payment.booking as any)?.booking_status === 'cancelled'
-                            ? 'Trip fee · cancelled mow'
+                            ? isReleased ? 'Cancelled mow · not charged' : 'Trip fee · cancelled mow'
                             : payment.booking?.service_type === 'lawn_mowing' ? 'Lawn mowing' : (payment.booking?.service_type || 'Service')}
                           {(payment.booking as any)?.booking_status !== 'cancelled' && payment.booking?.service_frequency && payment.booking.service_frequency !== 'one_time' && (
                             <span className="text-slate-500 font-normal"> · {payment.booking.service_frequency.replace('_', '-')}</span>
@@ -289,7 +292,7 @@ export default function PaymentMethods() {
                       </div>
                     </div>
                     <div className="text-right flex-shrink-0">
-                      <div className={`text-base font-bold ${isRefunded ? 'text-amber-600' : 'text-slate-900'}`}>
+                      <div className={`text-base font-bold ${isRefunded ? 'text-amber-600' : isReleased ? 'text-slate-400 line-through' : 'text-slate-900'}`}>
                         {isRefunded ? '−' : ''}${amount.toFixed(2)}
                       </div>
                       {payment.receipt_url && (

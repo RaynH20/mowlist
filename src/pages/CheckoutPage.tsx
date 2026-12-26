@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { SHOW_TEST_CARD_HINT } from '../lib/testCardHint'
 import { Link, Navigate, useSearchParams, useNavigate, useLocation } from 'react-router-dom'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements, CardElement, useElements, useStripe } from '@stripe/react-stripe-js'
@@ -130,7 +131,7 @@ function CheckoutForm() {
 
   // Add-ons the customer picked at booking time. BookPage already rolled their
   // price into estimated_price, so the charge has always been correct — but
-  // nothing on this page ever displayed them, which is why mulching seemed to
+  // nothing on this page ever displayed them, which is why add-ons seemed to
   // vanish between booking and checkout. Derive the base by subtracting the
   // add-on total back out so the summary adds up to what we're charging.
   const bookingAddons = isPayingExisting
@@ -557,8 +558,8 @@ function CheckoutForm() {
                 <p className="text-xs text-slate-500 mt-3 flex items-center gap-1">
                   <Lock size={12} /> Secured by Stripe. We never see your card details.
                 </p>
-                {/* Only in Stripe test mode — never show a test card to real customers */}
-                {String(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '').startsWith('pk_test_') && (
+                {/* Local / preview testing only — never on mowlist.com (src/lib/testCardHint.ts) */}
+                {SHOW_TEST_CARD_HINT && (
                   <p className="text-xs text-slate-400 mt-1">
                     Test card: <span className="font-mono">4242 4242 4242 4242</span> · any future date · any CVC
                   </p>

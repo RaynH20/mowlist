@@ -121,7 +121,7 @@ export interface QuoteRequestImage {
 }
 
 export type BookingStatus = 'requested' | 'booked' | 'provider_assigned' | 'on_the_way' | 'arrived' | 'in_progress' | 'mowing' | 'pending_review' | 'completed' | 'cancelled' | 'disputed' | 'refunded' | 'pushed_to_radar' | 'matching_pending' | 'searching_failed'
-export type PaymentStatus = 'pending' | 'authorized' | 'captured' | 'failed' | 'refunded' | 'partially_refunded'
+export type PaymentStatus = 'pending' | 'authorized' | 'captured' | 'failed' | 'refunded' | 'partially_refunded' | 'canceled'
 
 export interface Booking {
   id: string
@@ -192,6 +192,7 @@ export interface Payment {
   currency: string
   status: PaymentStatus
   captured_at: string | null
+  canceled_at?: string | null
   refunded_amount: number
   created_at: string
   updated_at: string

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { SHOW_TEST_CARD_HINT } from '../lib/testCardHint'
 import { Link, useNavigate } from 'react-router-dom'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements, CardElement, useElements, useStripe } from '@stripe/react-stripe-js'
@@ -192,8 +193,8 @@ function AddCardForm() {
               <p className="text-xs text-slate-500 flex items-center gap-1">
                 <Lock size={12} /> Secured by Stripe. We never see your card details.
               </p>
-              {/* Only in Stripe test mode — never show a test card to real customers */}
-              {String(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '').startsWith('pk_test_') && (
+              {/* Local / preview testing only — never on mowlist.com (src/lib/testCardHint.ts) */}
+              {SHOW_TEST_CARD_HINT && (
                 <p className="text-xs text-slate-400">
                   Test card: <span className="font-mono">4242 4242 4242 4242</span> · any future date · any CVC
                 </p>

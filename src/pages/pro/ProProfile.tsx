@@ -20,9 +20,8 @@ interface ProSkill {
 }
 
 // Services a pro can list. Matches the bookable add-ons in src/lib/addons.ts.
-// Driveway blow-off is included in every mow, so it isn't listed. Fertilization,
-// weed control, aeration and mulching were removed: weed killer and fertilizer
-// with herbicide need a PA pesticide license, and mulching/aeration aren't offered.
+// Driveway blow-off is included in every mow, so it isn't listed. Nothing that
+// needs a PA pesticide applicator license is offered.
 const SERVICE_CATALOG = [
   { key: 'lawn_mowing', name: 'Lawn Mowing', icon: '🌱' },
   { key: 'edging', name: 'Edging', icon: '✂️' },

@@ -103,6 +103,9 @@ serve(async (req) => {
     let released = false
     let feeCharged = 0
     let feePaidOut = false
+    let feeTransferId: string | null = null
+    let feeChargeId: string | null = null
+    const nowIso = new Date().toISOString()
 
     if (withFee && (pi?.status === 'requires_capture' || feeAlreadyTaken)) {
       let chargeId: string | null = pi.latest_charge || null
@@ -122,6 +125,8 @@ serve(async (req) => {
         }
         chargeId = cap.data.latest_charge || cap.data.charges?.data?.[0]?.id || null
       }
+      if (!chargeId) chargeId = pi?.latest_charge || pi?.charges?.data?.[0]?.id || null
+      feeChargeId = chargeId
       feeCharged = TRIP_FEE
 
       // The whole fee goes to the pro.
@@ -141,6 +146,7 @@ serve(async (req) => {
           'metadata[kind]': 'trip_fee',
         }), `mowlist_tripfee_payout_${booking_id}`)
         feePaidOut = tr.ok
+        if (tr.ok) feeTransferId = tr.data?.id || null
         if (!tr.ok) console.error('Trip fee transfer failed (pay manually):', booking_id, JSON.stringify(tr.data))
       } else {
         console.error('Trip fee not transferred: pro has no payout account yet', booking_id)
@@ -161,6 +167,74 @@ serve(async (req) => {
       released = true
     }
 
+    // ── Keep payments / payouts in step with what just happened in Stripe ──
+    if (pi && feeCharged) {
+      // The trip fee was captured: record the charge, then what the pro is
+      // owed for it. A payout row is written even if the transfer failed
+      // ('pending', no transfer id) so the $15 never goes missing from the books.
+      let receiptUrl: string | null = null
+      if (feeChargeId) {
+        try {
+          const ch = await fetch(`https://api.stripe.com/v1/charges/${feeChargeId}`, {
+            headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` },
+          })
+          if (ch.ok) receiptUrl = (await ch.json()).receipt_url || null
+        } catch (e) {
+          console.error('Could not fetch trip fee charge for receipt:', e)
+        }
+      }
+      const { error: payErr } = await supabaseAdmin.from('payments').upsert({
+        booking_id,
+        customer_id: booking.customer_id,
+        stripe_payment_intent_id: pi.id,
+        ...(feeChargeId ? { stripe_charge_id: feeChargeId } : {}),
+        amount: TRIP_FEE,
+        platform_fee: 0,
+        pro_payout_amount: TRIP_FEE,
+        currency: pi.currency || 'usd',
+        status: 'captured',
+        captured_at: nowIso,
+        ...(pi.created ? { created_at: new Date(pi.created * 1000).toISOString() } : {}),
+        ...(receiptUrl ? { receipt_url: receiptUrl } : {}),
+        metadata_json: { ...(pi.metadata || {}), kind: 'trip_fee' },
+        updated_at: nowIso,
+      }, { onConflict: 'stripe_payment_intent_id' })
+      if (payErr) console.error('payments upsert failed (trip fee):', booking_id, payErr.message)
+
+      const { error: payoutErr } = await supabaseAdmin.from('payouts').upsert({
+        provider_id: booking.provider_id,
+        booking_id,
+        stripe_transfer_id: feeTransferId,
+        amount: TRIP_FEE,
+        currency: 'usd',
+        status: feeTransferId ? 'paid' : 'pending',
+        payout_date: feeTransferId ? nowIso : null,
+        updated_at: nowIso,
+      }, { onConflict: 'booking_id' })
+      if (payoutErr) console.error('payouts upsert failed (trip fee):', booking_id, payoutErr.message)
+      if (feeTransferId) {
+        await supabaseAdmin.from('provider_profiles')
+          .update({ payout_status: 'active' })
+          .eq('id', booking.provider_id)
+          .neq('payout_status', 'active')
+      }
+    } else if (pi && released) {
+      // Free cancel: the hold was released, nothing was charged. That is
+      // 'canceled', never 'refunded' (there was no charge to refund).
+      const { error: payErr } = await supabaseAdmin.from('payments').upsert({
+        booking_id,
+        customer_id: booking.customer_id,
+        stripe_payment_intent_id: pi.id,
+        amount: Number(pi.amount || 0) / 100,
+        currency: pi.currency || 'usd',
+        status: 'canceled',
+        canceled_at: nowIso,
+        ...(pi.created ? { created_at: new Date(pi.created * 1000).toISOString() } : {}),
+        updated_at: nowIso,
+      }, { onConflict: 'stripe_payment_intent_id' })
+      if (payErr) console.error('payments upsert failed (release):', booking_id, payErr.message)
+    }
+
     const note = feeCharged
       ? `Cancelled by customer after pro was on the way: $${feeCharged} trip fee${feePaidOut ? ' paid to pro' : ' (payout to pro pending)'}`
       : reason ? `Cancelled by customer: ${String(reason).slice(0, 300)}` : 'Cancelled by customer'
@@ -169,9 +243,11 @@ serve(async (req) => {
       .from('bookings')
       .update({
         booking_status: 'cancelled',
-        payment_status: feeCharged ? 'captured' : (booking.payment_status === 'authorized' || released ? 'refunded' : booking.payment_status),
+        // A released hold is 'canceled'. 'refunded' is only for money that was
+        // actually charged and then given back (stripe-webhook, charge.refunded).
+        payment_status: feeCharged ? 'captured' : (released ? 'canceled' : booking.payment_status),
         cancelled_by: 'customer',
-        cancelled_at: new Date().toISOString(),
+        cancelled_at: nowIso,
         cancellation_fee: feeCharged,
         ...(feeCharged ? { final_price: feeCharged, platform_fee: 0, provider_payout_amount: feeCharged } : {}),
         notes: booking.notes ? `${booking.notes}\n\n${note}` : note,

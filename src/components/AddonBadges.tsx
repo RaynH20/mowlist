@@ -11,7 +11,7 @@ interface AddonBadgesProps {
  * Display a booking's selected add-ons. Renders nothing if no add-ons.
  *
  * Variants:
- * - 'inline': compact list like "✂️ Edging · 🍂 Leaf Blowing"  (for tight rows)
+ * - 'inline': compact list like "✂️ Edging · 🍂 Leaf Cleanup"  (for tight rows)
  * - 'chips': individual pill-shaped chips (for cards/expanded views)
  * - 'card': vertical list with prices, like a mini receipt
  */
