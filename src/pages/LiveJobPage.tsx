@@ -128,7 +128,7 @@ export default function LiveJobPage() {
     }
   }
 
-  const helpHref = `mailto:hello@mowlist.com?subject=${encodeURIComponent(
+  const helpHref = `mailto:contact@mowlist.com?subject=${encodeURIComponent(
     `Help with booking #${booking.id.slice(0, 8)}`
   )}&body=${encodeURIComponent('Tell us what happened:\n\n')}`
 

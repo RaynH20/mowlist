@@ -77,7 +77,7 @@ export default function GuaranteePage() {
           <p>
             Open the job in <Link to="/dashboard/services" className="text-[#16A34A] font-semibold underline">My Services</Link>,
             then tap <span className="font-semibold">Dispute</span> (during review) or <span className="font-semibold">Get help</span> (anytime).
-            You can also email <a href="mailto:hello@mowlist.com" className="text-[#16A34A] font-semibold underline">hello@mowlist.com</a>.
+            You can also email <a href="mailto:contact@mowlist.com" className="text-[#16A34A] font-semibold underline">contact@mowlist.com</a>.
           </p>
           <p className="mt-3 text-xs text-slate-500">
             This guarantee covers the mowing and add-ons you booked through MowList. Full details are in our{' '}

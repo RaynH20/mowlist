@@ -17,7 +17,7 @@ export default function ContactPage() {
           <div className="text-center p-6 bg-slate-50 rounded-xl">
             <Mail className="w-10 h-10 text-[#22C55E] mx-auto mb-4" />
             <h3 className="font-semibold text-slate-900 mb-2">Email</h3>
-            <p className="text-slate-600">hello@mowlist.com</p>
+            <p className="text-slate-600">contact@mowlist.com</p>
           </div>
           <div className="text-center p-6 bg-slate-50 rounded-xl">
             <Phone className="w-10 h-10 text-[#22C55E] mx-auto mb-4" />

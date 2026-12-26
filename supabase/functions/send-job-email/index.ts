@@ -51,7 +51,7 @@ function emailHtml(opts: { color: string; tag: string; title: string; body: stri
 <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#334155">${opts.body}</p>
 ${opts.button ? `<a href="${opts.button.url}" style="display:inline-block;background:${opts.color};color:#ffffff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">${esc(opts.button.label)}</a>` : ''}
 </td></tr>
-<tr><td style="padding:16px 24px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b">MowList · Questions? Reply to this email or write hello@mowlist.com</td></tr>
+<tr><td style="padding:16px 24px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b">MowList · Questions? Reply to this email or write contact@mowlist.com</td></tr>
 </table></td></tr></table></body></html>`
 }
 
@@ -60,7 +60,7 @@ async function send(to: string | null | undefined, subject: string, html: string
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: MAIL_FROM, to: [to], subject, html, reply_to: 'hello@mowlist.com' }),
+    body: JSON.stringify({ from: MAIL_FROM, to: [to], subject, html, reply_to: 'contact@mowlist.com' }),
   })
   if (!res.ok) return `resend ${res.status}: ${await res.text()}`
   return 'sent'
