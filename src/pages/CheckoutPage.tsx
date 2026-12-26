@@ -544,6 +544,11 @@ function CheckoutForm() {
                   </>
                 )}
               </button>
+              {!stripe && (
+                <p className="text-sm text-slate-500 mt-2 text-center" role="status">
+                  Loading the secure card form… If this button stays gray, refresh the page.
+                </p>
+              )}
 
               <p className="text-xs text-slate-600 text-center leading-relaxed">
                 {holdLater && <>We'll hold ${(total + surchargeCap).toFixed(2)} on this card 2 days before your visit. </>}
