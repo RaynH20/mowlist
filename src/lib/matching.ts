@@ -56,6 +56,9 @@ export interface ActiveOffer {
   has_pets_in_yard?: boolean | null
   has_locked_gate?: boolean | null
   customer_says_overgrown?: boolean | null
+  /** Migration 39: APPROXIMATE pin (0.1–0.25 mi off, rounded). Never the house. */
+  approx_lat?: number | null
+  approx_lng?: number | null
 }
 
 export interface JobBoardRow {
@@ -138,6 +141,8 @@ export async function getJobBoard(): Promise<{ data: JobBoardRow[]; error: any }
     estimated_price: Number(r.estimated_price) || 0,
     provider_payout_amount: r.provider_payout_amount == null ? null : Number(r.provider_payout_amount),
     distance_miles: r.distance_miles == null ? null : Number(r.distance_miles),
+    approx_lat: r.approx_lat == null ? null : Number(r.approx_lat),
+    approx_lng: r.approx_lng == null ? null : Number(r.approx_lng),
   }))
   return { data: rows as JobBoardRow[], error: null }
 }

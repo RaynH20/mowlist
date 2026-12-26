@@ -13,6 +13,7 @@ import { loadBookingDraft, saveBookingDraft, clearBookingDraft, type BookingDraf
 import { PRO_PREFERENCES, createServicePlan, isMissingPlansSchema, type ProPreference } from '../lib/plans'
 import { reportError } from '../lib/errorReporting'
 import { GATE_WIDTH_OPTIONS, isGateAccess, describeGateForCustomer, isMissingColumnError } from '../lib/equipment'
+import { resizeToJpeg, uploadInstructionPhotos, MAX_INSTRUCTION_PHOTOS } from '../lib/instructionPhotos'
 import { ENTRY_TAGS, GATE_HOW_OPTIONS, PETS_OPTIONS, EMPTY_ENTRY_FORM, buildEntryDetails, entryNotesLines, type EntryForm } from '../lib/entryDetails'
 
 type SelectedAddon = { id: string; name: string; price: number; icon: string }
@@ -226,7 +227,6 @@ export default function BookPage() {
     phone: '',
     // Special Instructions fields
     specialInstructions: initialDraft?.specialInstructions ?? '',
-    instructionPhotos: [] as string[],
     // "Steep slopes / hills" used to be a tag here; step 1 asks it now, so an
     // old draft's tag becomes the step-1 answer.
     instructionTags: (initialDraft?.instructionTags ?? ([] as string[])).filter((t) => t !== 'hills_slopes'),
@@ -377,18 +377,41 @@ export default function BookPage() {
     })
   }
 
-  const handleInstructionPhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files
-    if (files) {
-      const newPhotos = Array.from(files).slice(0, 5 - formData.instructionPhotos.length).map((_, idx) =>
-        `https://picsum.photos/seed/${Date.now() + idx}/400/300`
-      )
-      setFormData(prev => ({ ...prev, instructionPhotos: [...prev.instructionPhotos, ...newPhotos].slice(0, 5) }))
+  // Optional photos for the pro (step 4). Kept in memory, resized, and
+  // uploaded once the booking exists (they can't survive the sign-in trip).
+  const [instrPhotos, setInstrPhotos] = useState<{ blob: Blob; url: string }[]>([])
+  const [instrPhotoBusy, setInstrPhotoBusy] = useState(false)
+  const [instrPhotoError, setInstrPhotoError] = useState<string | null>(null)
+  const instrPhotosRef = useRef(instrPhotos)
+  instrPhotosRef.current = instrPhotos
+  useEffect(() => () => { instrPhotosRef.current.forEach((p) => URL.revokeObjectURL(p.url)) }, [])
+
+  const handleInstructionPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target
+    const files = Array.from(input.files || []).slice(0, MAX_INSTRUCTION_PHOTOS - instrPhotos.length)
+    input.value = '' // let the same photo be picked again after removing it
+    if (files.length === 0) return
+    setInstrPhotoBusy(true)
+    setInstrPhotoError(null)
+    const added: { blob: Blob; url: string }[] = []
+    for (const f of files) {
+      try {
+        const blob = await resizeToJpeg(f)
+        added.push({ blob, url: URL.createObjectURL(blob) })
+      } catch (err: any) {
+        setInstrPhotoError(err?.message || "That photo couldn't be opened. Try a JPG or PNG.")
+      }
     }
+    setInstrPhotos((prev) => [...prev, ...added].slice(0, MAX_INSTRUCTION_PHOTOS))
+    setInstrPhotoBusy(false)
   }
 
   const removeInstructionPhoto = (index: number) => {
-    setFormData(prev => ({ ...prev, instructionPhotos: prev.instructionPhotos.filter((_, i) => i !== index) }))
+    setInstrPhotos((prev) => {
+      const gone = prev[index]
+      if (gone) URL.revokeObjectURL(gone.url)
+      return prev.filter((_, i) => i !== index)
+    })
   }
 
   // Entry tags (src/lib/entryDetails.ts). "Steep slopes" was removed — step 1 asks it.
@@ -596,6 +619,12 @@ export default function BookPage() {
         if (planError && !isMissingPlansSchema(planError)) {
           reportError(planError, 'create_service_plan', { booking_id: newBooking.id })
         }
+      }
+
+      // Optional step-4 photos. A failed upload never blocks the booking.
+      if (instrPhotos.length > 0) {
+        const up = await uploadInstructionPhotos(newBooking.id, instrPhotos.map((p) => p.blob))
+        if (up.error) reportError(up.error, 'upload_instruction_photos', { booking_id: newBooking.id, uploaded: up.uploaded })
       }
 
       clearBookingDraft()
@@ -1155,6 +1184,57 @@ export default function BookPage() {
                     placeholder="E.g. Please close gate tightly, dog is friendly but fast. Do not cut backyard herbs."
                     className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-xs"
                   />
+                </div>
+
+                {/* Optional photos for the pro */}
+                <div>
+                  <p className="block text-xs font-semibold text-slate-500 mb-1">
+                    Add a photo <span className="font-normal text-slate-400">(optional, up to {MAX_INSTRUCTION_PHOTOS})</span>
+                  </p>
+                  <p className="text-[11px] text-slate-500 mb-2">Show the pro things that are easy to miss, like hidden sprinkler heads or a bed not to mow. Only your booked pro sees them.</p>
+                  {!user ? (
+                    <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 text-xs text-slate-600">
+                      📷 You can add photos after signing in. Come back to this step after the Account step.
+                    </div>
+                  ) : (
+                    <>
+                      {instrPhotos.length > 0 && (
+                        <div className="grid grid-cols-3 gap-2 mb-2">
+                          {instrPhotos.map((p, i) => (
+                            <div key={p.url} className="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                              <img src={p.url} alt={`Photo ${i + 1} for the pro`} className="w-full h-full object-cover" />
+                              <button
+                                type="button"
+                                onClick={() => removeInstructionPhoto(i)}
+                                className="absolute top-0 right-0 w-11 h-11 flex items-start justify-end p-1.5"
+                                aria-label={`Remove photo ${i + 1}`}
+                              >
+                                <span className="w-6 h-6 rounded-full bg-black/60 text-white flex items-center justify-center"><X size={14} /></span>
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {instrPhotos.length < MAX_INSTRUCTION_PHOTOS && (
+                        <label className={`flex items-center justify-center gap-2 min-h-[44px] px-3 border-2 border-dashed rounded-xl text-sm font-semibold cursor-pointer transition-all ${instrPhotoBusy ? 'border-slate-200 text-slate-400' : 'border-slate-300 text-slate-600 hover:border-[#22C55E] hover:text-[#16A34A]'}`}>
+                          {instrPhotoBusy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+                          {instrPhotoBusy ? 'Getting photo ready…' : instrPhotos.length === 0 ? 'Add a photo' : 'Add another photo'}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            className="sr-only"
+                            disabled={instrPhotoBusy}
+                            onChange={handleInstructionPhotoUpload}
+                          />
+                        </label>
+                      )}
+                      {instrPhotoError && <p className="text-[11px] text-red-600 mt-1">{instrPhotoError}</p>}
+                      {instrPhotos.length > 0 && (
+                        <p className="text-[11px] text-slate-400 mt-1">Photos are sent when you finish booking. If you leave this page before then, add them again.</p>
+                      )}
+                    </>
+                  )}
                 </div>
 
                 <div className="flex gap-3 mt-6">

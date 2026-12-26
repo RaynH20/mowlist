@@ -9,7 +9,7 @@ import {
   MapPin, Clock, DollarSign, Check, X, Briefcase, Calendar,
   CheckCircle, ChevronDown, ChevronUp, RefreshCw, Phone, AlertCircle,
   User, Mail, Loader2, ExternalLink, CreditCard, Camera, Image as ImageIcon, FileText,
-  Shield, Upload
+  Shield, Upload, List as ListIcon, Map as MapIcon, Navigation
 } from 'lucide-react'
 import { useAuth } from '../../lib/auth-context'
 import { acceptJob, declineJob, updateProviderProfile, getProviderProfile } from '../../lib/api'
@@ -33,6 +33,17 @@ import { useProLocation } from '../../hooks/useProLocation'
 import { parseLocalDate } from '../../lib/dates'
 import { formatGateSlope } from '../../lib/equipment'
 import { checkGeofence } from '../../lib/geo'
+import LazyJobsMap, { MapSheet, type MapPin as JobMapPin } from '../../components/pro/LazyJobsMap'
+import { orderStops, buildGoogleRouteUrl, stopAddressText, hasCoords, ROUTE_MAX_STOPS } from '../../lib/proMap'
+
+const FIND_VIEW_KEY = 'mowlist:pro-find-view'
+const TODAY_MAP_KEY = 'mowlist:pro-today-map'
+function readPref(key: string): string | null {
+  try { return localStorage.getItem(key) } catch { return null }
+}
+function writePref(key: string, value: string) {
+  try { localStorage.setItem(key, value) } catch { /* private mode */ }
+}
 
 export type ProJobsView = 'today' | 'find' | 'mine'
 
@@ -73,6 +84,13 @@ export default function ProJobs({ view = 'today' }: { view?: ProJobsView }) {
   const [recentCancels, setRecentCancels] = useState<ProCancellation[]>([])
   const [tripFeeTotal, setTripFeeTotal] = useState(0)
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
+  // Maps: Find Jobs List|Map (remembered), Today map open/closed (remembered)
+  const [findMode, setFindModeState] = useState<'list' | 'map'>(() => (readPref(FIND_VIEW_KEY) === 'map' ? 'map' : 'list'))
+  const setFindMode = (m: 'list' | 'map') => { setFindModeState(m); writePref(FIND_VIEW_KEY, m) }
+  const [todayMapOpen, setTodayMapOpenState] = useState<boolean>(() => readPref(TODAY_MAP_KEY) === '1')
+  const setTodayMapOpen = (o: boolean) => { setTodayMapOpenState(o); writePref(TODAY_MAP_KEY, o ? '1' : '0') }
+  const [mapSelected, setMapSelected] = useState<string | null>(null)
+  const [proGeo, setProGeo] = useState<{ lat: number; lng: number; radiusMiles: number } | null>(null)
   const loadedOnce = useRef(false)
   // Live: when a customer cancels, approves, or reports a problem, this page
   // updates by itself.
@@ -96,6 +114,10 @@ export default function ProJobs({ view = 'today' }: { view?: ProJobsView }) {
       const pd: any = profileRes.data
       if (pd?.id) {
         setProviderProfileId(pd.id)
+        const lat = Number(pd.last_lat), lng = Number(pd.last_lng)
+        setProGeo(pd.last_lat != null && pd.last_lng != null && isFinite(lat) && isFinite(lng)
+          ? { lat, lng, radiusMiles: Number(pd.service_radius_miles) || 15 }
+          : null)
         getRecentCancellations(pd.id).then(setRecentCancels).catch(() => {})
         getTripFeesForProfile(pd.id).then((fees) => setTripFeeTotal(fees.reduce((t, f) => t + f.amount, 0))).catch(() => {})
       }
@@ -308,6 +330,50 @@ const openJobs = availableJobs;
     .filter((j) => j.booking_status === 'provider_assigned' && j.scheduled_date && j.scheduled_date > todayStr)
     .sort((a, b) => String(a.scheduled_date).localeCompare(String(b.scheduled_date)))[0]
 
+  // ---- Find Jobs map: APPROXIMATE pins only (migration 39). Never the house.
+  const findPins: JobMapPin[] = openJobs
+    .filter((j) => j.approx_lat != null && j.approx_lng != null && isFinite(Number(j.approx_lat)) && isFinite(Number(j.approx_lng)))
+    .map((j) => {
+      const pay = j.provider_payout_amount ?? calculateProPayout(j.estimated_price)
+      return {
+        id: j.id,
+        lat: Number(j.approx_lat),
+        lng: Number(j.approx_lng),
+        kind: 'payout' as const,
+        label: `$${Math.round(pay)}`,
+        title: `$${Math.round(pay)} job${j.address_city ? ` near ${j.address_city}` : ''}, ${formatDate(j.scheduled_date)}`,
+        approximate: true,
+      }
+    })
+  const findNoPin = openJobs.length - findPins.length
+  const selectedFindJob = view === 'find' && findMode === 'map' ? openJobs.find((j) => j.id === mapSelected) : undefined
+
+  // ---- Today map: the pro's own jobs, EXACT pins (they're assigned).
+  const todayStops = orderStops([...groups.now, ...groups.fix, ...groups.overdue, ...groups.today], todayStr)
+  const weekEnd = (() => { const d = new Date(); d.setDate(d.getDate() + 7); return d.toLocaleDateString('en-CA') })()
+  const weekStops = orderStops(groups.coming.filter((j) => !!j.scheduled_date && j.scheduled_date > todayStr && j.scheduled_date <= weekEnd), todayStr)
+  const todayPins: JobMapPin[] = [
+    ...weekStops.filter(hasCoords).map((j) => ({
+      id: j.id,
+      lat: Number(j.address_latitude),
+      lng: Number(j.address_longitude),
+      kind: 'later' as const,
+      label: shortWeekday(j.scheduled_date),
+      title: `${formatDate(j.scheduled_date)}: ${stopAddressText(j)}`,
+    })),
+    ...todayStops.map((j, i) => ({ j, n: i + 1 })).filter(({ j }) => hasCoords(j)).map(({ j, n }) => ({
+      id: j.id,
+      lat: Number(j.address_latitude),
+      lng: Number(j.address_longitude),
+      kind: (isNow(j) ? 'now' : j.booking_status === 'disputed' || (!!j.scheduled_date && j.scheduled_date < todayStr) ? 'problem' : 'stop') as JobMapPin['kind'],
+      label: String(n),
+      title: `Stop ${n}: ${stopAddressText(j)}`,
+    })),
+  ]
+  const todayNoPin = todayStops.length + weekStops.length - todayPins.length
+  const routeUrl = buildGoogleRouteUrl(todayStops)
+  const selectedTodayJob = view === 'today' && todayMapOpen ? [...todayStops, ...weekStops].find((j) => j.id === mapSelected) : undefined
+
   if (loading) {
     return (
       <div className="p-4 md:p-6 flex items-center justify-center min-h-[400px]">
@@ -417,7 +483,7 @@ const openJobs = availableJobs;
       {/* Toast */}
       {toast && (
         <div
-          className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg text-white font-medium animate-pulse ${
+          className={`fixed top-4 right-4 z-[1200] px-4 py-3 rounded-lg shadow-lg text-white font-medium animate-pulse ${
             toast.type === 'success' ? 'bg-[#22C55E]' : 'bg-red-500'
           }`}
         >
@@ -549,6 +615,59 @@ const openJobs = availableJobs;
               )}
             </div>
           )}
+          {todayStops.length + weekStops.length > 0 && (
+            <section className="mt-2 mb-4 bg-white rounded-xl border border-slate-100 shadow-sm p-3">
+              <div className="flex items-center gap-2">
+                <MapIcon size={18} className="text-[#16A34A]" />
+                <h2 className="text-base font-bold text-slate-900">Map</h2>
+                <span className="text-xs text-slate-500">
+                  {todayStops.length} today{weekStops.length > 0 ? ` · ${weekStops.length} this week` : ''}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setTodayMapOpen(!todayMapOpen)}
+                  aria-expanded={todayMapOpen}
+                  className="ml-auto min-h-[44px] px-3 text-sm font-semibold text-[#16A34A]"
+                >
+                  {todayMapOpen ? 'Hide map' : 'Show map'}
+                </button>
+              </div>
+              {routeUrl && (
+                <a
+                  href={routeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 w-full min-h-[44px] rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm flex items-center justify-center gap-2"
+                >
+                  <Navigation size={16} /> Open route in Google Maps
+                  {todayStops.length > ROUTE_MAX_STOPS && <span className="font-normal">(next {ROUTE_MAX_STOPS} stops)</span>}
+                </a>
+              )}
+              {todayMapOpen && (
+                <div className="mt-3">
+                  <LazyJobsMap
+                    pins={todayPins}
+                    selectedId={mapSelected}
+                    onSelect={(id) => { setMapSelected(id); setExpandedJob(id) }}
+                    heightClass="h-[50vh]"
+                    ariaLabel="Map of your jobs"
+                  />
+                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                    <span className="flex items-center gap-1.5"><span className="w-4 h-4 rounded-full bg-blue-600 text-white text-[9px] font-bold flex items-center justify-center">1</span> Today, in order</span>
+                    {weekStops.length > 0 && (
+                      <span className="flex items-center gap-1.5"><span className="w-4 h-4 rounded-full bg-blue-100 border border-blue-300" /> Next 7 days</span>
+                    )}
+                    <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-blue-600 ring-2 ring-white shadow" /> You</span>
+                  </div>
+                  {todayNoPin > 0 && (
+                    <p className="mt-1 text-xs text-slate-500">
+                      {todayNoPin} job{todayNoPin === 1 ? '' : 's'} without a map location {todayNoPin === 1 ? 'is' : 'are'} in the list.
+                    </p>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
           {openJobs.length > 0 && (
             <Link to="/pro/available" className="mt-4 block rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
               {openJobs.length} open job{openJobs.length === 1 ? '' : 's'} near you. Find Jobs →
@@ -560,9 +679,29 @@ const openJobs = availableJobs;
       {/* Job Board — open jobs to claim */}
       {view === 'find' && (
       <div className="mb-8">
-        <h2 className="text-lg font-semibold text-slate-900 mb-4">
-          Job Board {!isAvailable && <span className="text-sm font-normal text-slate-500">(paused)</span>}
-        </h2>
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <h2 className="text-lg font-semibold text-slate-900">
+            Job Board {!isAvailable && <span className="text-sm font-normal text-slate-500">(paused)</span>}
+          </h2>
+          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1" role="group" aria-label="Show jobs as">
+            {([
+              { id: 'list', label: 'List', Icon: ListIcon },
+              { id: 'map', label: 'Map', Icon: MapIcon },
+            ] as const).map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => { setFindMode(id); setMapSelected(null) }}
+                aria-pressed={findMode === id}
+                className={`min-h-[44px] min-w-[64px] px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                  findMode === id ? 'bg-[#22C55E] text-white' : 'text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <Icon size={16} /> {label}
+              </button>
+            ))}
+          </div>
+        </div>
         {openJobs.length === 0 ? (
           <div className="text-center py-12 bg-white rounded-xl border border-slate-100">
             <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -576,6 +715,29 @@ const openJobs = availableJobs;
                 ? "We'll show new jobs here as they come in. Check back soon!"
                 : 'Toggle "Go online" above to start seeing and accepting jobs again.'}
             </p>
+          </div>
+        ) : findMode === 'map' ? (
+          <div>
+            <LazyJobsMap
+              pins={findPins}
+              selectedId={mapSelected}
+              onSelect={setMapSelected}
+              serviceArea={proGeo}
+              ariaLabel="Map of open jobs"
+            />
+            <p className="mt-2 text-xs text-slate-500">
+              Pins show the general area (within about ¼ mile). You get the exact address after you claim.
+              {proGeo && ' The dashed circle is how far you travel.'}
+            </p>
+            {findNoPin > 0 && (
+              <button
+                type="button"
+                onClick={() => setFindMode('list')}
+                className="mt-2 w-full min-h-[44px] rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 px-3"
+              >
+                {findNoPin} job{findNoPin === 1 ? '' : 's'} without a map location {findNoPin === 1 ? 'is' : 'are'} in the list →
+              </button>
+            )}
           </div>
         ) : (
           <div className="space-y-4">
@@ -618,8 +780,46 @@ const openJobs = availableJobs;
         </div>
       )}
 
+      {/* Tapped a pin → the same job card, in a bottom sheet */}
+      <MapSheet open={!!selectedFindJob} onClose={() => setMapSelected(null)} title="Open job">
+        {selectedFindJob && (
+          <AvailableJobCard
+            job={selectedFindJob}
+            expanded={expandedJob === selectedFindJob.id}
+            onToggle={() => setExpandedJob(expandedJob === selectedFindJob.id ? null : selectedFindJob.id)}
+            onAccept={() => handleAccept(selectedFindJob)}
+            onDecline={() => handleDecline(selectedFindJob)}
+            actionInProgress={actionInProgress === selectedFindJob.id}
+            formatDate={formatDate}
+            formatAddress={formatAddress}
+          />
+        )}
+      </MapSheet>
+      <MapSheet open={!!selectedTodayJob} onClose={() => setMapSelected(null)} title={selectedTodayJob && todayStops.includes(selectedTodayJob) ? `Stop ${todayStops.indexOf(selectedTodayJob) + 1} of ${todayStops.length}` : 'Coming up'}>
+        {selectedTodayJob && (
+          <ProJobCard
+            job={selectedTodayJob}
+            expanded={expandedJob === selectedTodayJob.id}
+            onToggle={() => setExpandedJob(expandedJob === selectedTodayJob.id ? null : selectedTodayJob.id)}
+            onUpdate={handleProgressUpdate}
+            onMarkReadyForReview={handleMarkReadyForReview}
+            actionInProgress={actionInProgress === selectedTodayJob.id}
+            onPhotoUploaded={() => fetchJobs()}
+          />
+        )}
+      </MapSheet>
     </div>
   )
+}
+
+/** "Tue" for a YYYY-MM-DD date. */
+function shortWeekday(dateStr: string | null): string {
+  if (!dateStr) return '•'
+  try {
+    return parseLocalDate(dateStr).toLocaleDateString('en-US', { weekday: 'short' })
+  } catch {
+    return '•'
+  }
 }
 
 function AvailableJobCard({
@@ -685,7 +885,7 @@ function AvailableJobCard({
           </div>
           <button
             onClick={onToggle}
-            className="text-[#22C55E] text-sm font-medium flex items-center gap-1"
+            className="text-[#22C55E] text-sm font-medium flex items-center gap-1 min-h-[44px] -my-2 flex-shrink-0"
           >
             {expanded ? 'Hide details' : 'View details'}
             {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}

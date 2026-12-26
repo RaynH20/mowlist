@@ -46,6 +46,9 @@ export interface ProBookingWithDetails {
   has_pets_in_yard?: boolean | null
   has_locked_gate?: boolean | null
   customer_says_overgrown?: boolean | null
+  // Migration 39, Job Board only: approximate map pin (never the house).
+  approx_lat?: number | null
+  approx_lng?: number | null
   entry_details?: Record<string, unknown> | null
   overgrown_surcharge_max?: number | null
   surcharge_amount?: number | null

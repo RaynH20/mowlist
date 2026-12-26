@@ -17,6 +17,7 @@ import { releaseVisit } from '../lib/plans'
 import { reportError } from '../lib/errorReporting'
 import CustomerPhotoViewer from './CustomerPhotoViewer'
 import AddonBadges from './AddonBadges'
+import { getInstructionPhotoUrls } from '../lib/instructionPhotos'
 
 export type ProJobCardSize = 'compact' | 'full'
 
@@ -104,6 +105,19 @@ export default function ProJobCard({
   const stage = stageStyle(job as any)
   const badgeLabel = shortStatusLabel(job as any, 'pro')
   const isClaimable = CLAIMABLE_STATUSES.has(job.booking_status)
+
+  // Customer's optional booking photos (migration 39) — claimed jobs only,
+  // fetched when the card is opened. Signed URLs, private bucket.
+  const [instructionPhotos, setInstructionPhotos] = useState<string[]>([])
+  const [zoomPhoto, setZoomPhoto] = useState<string | null>(null)
+  useEffect(() => {
+    if (!expanded || isClaimable) return
+    let cancelled = false
+    getInstructionPhotoUrls(job.id)
+      .then((urls) => { if (!cancelled) setInstructionPhotos(urls) })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [expanded, isClaimable, job.id])
   const isDisputed = job.booking_status === 'disputed'
   const isPendingReview = job.booking_status === 'pending_review'
   const isCompleted = job.booking_status === 'completed'
@@ -142,6 +156,13 @@ export default function ProJobCard({
         expanded ? 'shadow-md' : 'hover:border-slate-300'
       }`}
     >
+      {zoomPhoto && (
+        <div className="fixed inset-0 z-[1300] bg-black/85 flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="Customer photo">
+          <button type="button" onClick={() => setZoomPhoto(null)} className="absolute inset-0" aria-label="Close photo" />
+          <img src={zoomPhoto} alt="Customer photo" className="relative max-w-full max-h-full rounded-lg pointer-events-none" />
+          <button type="button" onClick={() => setZoomPhoto(null)} className="absolute top-3 right-3 w-11 h-11 rounded-full bg-white/90 text-slate-900 font-bold text-lg" aria-label="Close photo">✕</button>
+        </div>
+      )}
       {/* ============= COLLAPSED HEADER ============= */}
       <button
         onClick={onToggle}
@@ -268,11 +289,11 @@ export default function ProJobCard({
 
           {/* Access & yard — only on jobs this pro has claimed (the Job Board
               and offers never get these details; see migration 38). */}
-          {!isClaimable && entry && accessRowsForPro(entry).length > 0 && (
+          {!isClaimable && ((entry && accessRowsForPro(entry).length > 0) || instructionPhotos.length > 0) && (
             <div className="rounded-xl border-2 border-slate-300 bg-slate-50 p-3">
               <p className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Access &amp; yard</p>
               <ul className="space-y-2">
-                {accessRowsForPro(entry).map((r) => (
+                {(entry ? accessRowsForPro(entry) : []).map((r) => (
                   <li key={r.label} className="flex items-start gap-2 text-sm">
                     <span aria-hidden="true" className="w-5 text-center flex-shrink-0">{r.icon}</span>
                     <span className="min-w-0">
@@ -282,6 +303,24 @@ export default function ProJobCard({
                   </li>
                 ))}
               </ul>
+              {instructionPhotos.length > 0 && (
+                <div className="mt-3">
+                  <p className="text-xs text-slate-500 mb-1">📷 Photos from the customer</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {instructionPhotos.map((url, i) => (
+                      <button
+                        key={url}
+                        type="button"
+                        onClick={() => setZoomPhoto(url)}
+                        className="aspect-square min-h-[44px] rounded-lg overflow-hidden border border-slate-200 bg-white"
+                        aria-label={`Open customer photo ${i + 1}`}
+                      >
+                        <img src={url} alt={`Customer photo ${i + 1}`} className="w-full h-full object-cover" loading="lazy" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
