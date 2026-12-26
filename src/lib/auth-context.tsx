@@ -154,7 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (expectedRole && profile.role !== expectedRole) {
           // Wrong role — sign out before setting any state
-          await supabase.auth.signOut()
+          await supabase.auth.signOut({ scope: 'local' })
           setUser(null)
           setSession(null)
           const wrongRole = profile.role
@@ -177,7 +177,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       // Authentication can succeed while the application profile lookup
       // fails. Do not leave a partially authenticated session behind.
-      await supabase.auth.signOut()
+      await supabase.auth.signOut({ scope: 'local' })
       setUser(null)
       setSession(null)
       return { error: error as Error }
@@ -185,7 +185,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const signOut = async () => {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'local' })
     setUser(null)
     setSession(null)
   }
