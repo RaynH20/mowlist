@@ -167,7 +167,7 @@ export function shortStatusLabel(b: StageInput, viewer: 'customer' | 'pro' = 'cu
     case 'requested':
     case 'pushed_to_radar':
     case 'matching_pending':
-    case 'searching_failed': return viewer === 'customer' ? 'Finding pro' : 'Open job'
+    case 'searching_failed': return viewer === 'customer' ? 'Finding a pro' : 'Open job'
     case 'booked':
     case 'provider_assigned': return 'Scheduled'
     case 'on_the_way': return 'On the way'

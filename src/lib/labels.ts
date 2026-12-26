@@ -44,7 +44,7 @@ export function serviceFrequencyLabel(value: string | null | undefined): string 
 }
 
 export const BOOKING_STATUS_LABELS: Record<string, string> = {
-  requested: 'Awaiting Pro',
+  requested: 'Finding a pro',
   booked: 'Booked',
   provider_assigned: 'Confirmed',
   on_the_way: 'On the way',

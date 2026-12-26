@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Loader2, AlertCircle, Scissors, Zap, CheckCircle2, ChevronDown } from 'lucide-react'
+import { Loader2, AlertCircle, Scissors, ChevronDown, Plus, CalendarDays, Repeat, History } from 'lucide-react'
 import { useAuth } from '../../lib/auth-context'
 import { getCustomerDashboardBookings, type CustomerBookingDetails } from '../../lib/customerDashboard'
 import CustomerJobCard from '../../components/CustomerJobCard'
@@ -8,20 +8,7 @@ import PlanCard from '../../components/PlanCard'
 import StageLegend from '../../components/StageLegend'
 import { useLiveRefresh } from '../../lib/useLiveBooking'
 import { getMyPlans, type ServicePlan } from '../../lib/plans'
-
-const YARD_SIZE_LABELS: Record<string, string> = {
-  small: 'Small Yard',
-  standard: 'Medium Yard',
-  large: 'Large Yard',
-  custom_quote: 'Custom Quote',
-}
-
-const FREQUENCY_LABELS: Record<string, string> = {
-  one_time: 'One-time',
-  weekly: 'Weekly',
-  biweekly: 'Bi-weekly',
-  monthly: 'Monthly',
-}
+import { jobStage } from '../../lib/jobStages'
 
 // Use Record lookups instead of string comparisons to avoid TypeScript's strict
 // literal-type comparison warnings (TS2367) on union types.
@@ -30,18 +17,91 @@ const TERMINAL_STATUSES: Record<string, boolean> = {
   refunded: true,
   completed: true,
 }
-// Note: custom quotes have been removed — all bookings now use the standard
-// booking flow with a fixed price from the yard-size selector.
 
-function isActive(b: CustomerBookingDetails): boolean {
-  return !TERMINAL_STATUSES[b.booking_status]
+/** Still waiting on a pro, or a pro has it but hasn't started. These can go stale. */
+const EXPIRABLE_STATUSES: Record<string, boolean> = {
+  requested: true,
+  pushed_to_radar: true,
+  matching_pending: true,
+  searching_failed: true,
+  booked: true,
+  provider_assigned: true,
 }
 
-function isUpcoming(b: CustomerBookingDetails): boolean {
-  if (!b.scheduled_date) return false
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return new Date(b.scheduled_date + 'T00:00:00') >= today
+/** A visit with no date yet still counts as "coming up" for this long. */
+const TBD_GRACE_MS = 14 * 24 * 60 * 60 * 1000
+const HISTORY_PAGE = 10
+
+/** Today's date in Wilkes-Barre, as YYYY-MM-DD. */
+function todayInWilkesBarre(): string {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
+}
+
+function isTerminal(b: CustomerBookingDetails): boolean {
+  return !!TERMINAL_STATUSES[b.booking_status]
+}
+
+function createdRecently(b: CustomerBookingDetails): boolean {
+  const created = (b as any).created_at ? new Date((b as any).created_at).getTime() : 0
+  return Date.now() - created <= TBD_GRACE_MS
+}
+
+/**
+ * An old open visit that never happened: its date has passed (or it never got
+ * a date and is over 2 weeks old). Display only — the database isn't changed.
+ * Nobody was charged: the card is only charged after the customer approves.
+ */
+function isExpired(b: CustomerBookingDetails, today: string): boolean {
+  if (!EXPIRABLE_STATUSES[b.booking_status]) return false
+  return b.scheduled_date ? b.scheduled_date < today : !createdRecently(b)
+}
+
+function needsCustomer(b: CustomerBookingDetails, today: string): boolean {
+  if (b.booking_status === 'pending_review' || b.booking_status === 'disputed') return true
+  return b.payment_status === 'failed' && !isTerminal(b) && !isExpired(b, today)
+}
+
+function shortStreet(street: string | null | undefined): string | null {
+  return street ? street.split(',')[0].trim() : null
+}
+
+function JobLink({ booking, expired = false, showCharge = false }: {
+  booking: CustomerBookingDetails
+  expired?: boolean
+  showCharge?: boolean
+}) {
+  return (
+    <Link to={`/job/${booking.id}`} className="block">
+      <CustomerJobCard
+        booking={booking}
+        address={booking.address}
+        expanded={false}
+        onToggle={() => {}}
+        asLink
+        expired={expired}
+        showCharge={showCharge}
+      />
+    </Link>
+  )
+}
+
+function SectionTitle({ icon, title, count, countClass }: {
+  icon: React.ReactNode
+  title: string
+  count?: number
+  countClass?: string
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      {icon}
+      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+      {count !== undefined && (
+        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${countClass || 'bg-slate-100 text-slate-600'}`}>
+          {count}
+        </span>
+      )}
+    </div>
+  )
 }
 
 export default function MyServices() {
@@ -49,7 +109,8 @@ export default function MyServices() {
   const [bookings, setBookings] = useState<CustomerBookingDetails[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [showPastServices, setShowPastServices] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
+  const [historyAll, setHistoryAll] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
   const [plans, setPlans] = useState<ServicePlan[]>([])
 
@@ -100,55 +161,62 @@ export default function MyServices() {
     )
   }
 
-  const activeServices = bookings.filter((b) => isActive(b) && isUpcoming(b))
-  const pastServices = bookings.filter((b) => !isActive(b) || !isUpcoming(b))
-  const openQuotes: never[] = []
-  const pastQuotes: never[] = []
+  const today = todayInWilkesBarre()
 
-  // NEEDS REVIEW: the pro marked the job done and the 24h clock is running.
-  // These must never be buried — if the customer doesn't act, the payment
-  // auto-releases. Pulled from the full list (not activeServices) because a job
-  // finished yesterday isn't "upcoming" and would otherwise land in Past.
-  const needsReview = bookings.filter((b) => b.booking_status === 'pending_review')
-  const needsReviewIds = new Set(needsReview.map((b) => b.id))
+  // ---- Sort every visit into exactly one section ----
+  const needsYou: CustomerBookingDetails[] = []
+  const comingUp: CustomerBookingDetails[] = []
+  const history: CustomerBookingDetails[] = []
+  const expiredIds = new Set<string>()
+  for (const b of bookings) {
+    if (needsCustomer(b, today)) needsYou.push(b)
+    else if (isTerminal(b)) history.push(b)
+    else if (isExpired(b, today)) { history.push(b); expiredIds.add(b.id) }
+    else comingUp.push(b)
+  }
 
-  // ACTIVE NOW: jobs happening right now (the pro is on their way, on-site, or mowing)
-  const ACTIVE_NOW_STATUSES = ['on_the_way', 'arrived', 'in_progress', 'mowing']
-  // A reported problem stays here (not in Past) until it's fixed, even if the
-  // mow date has passed.
-  const activeNow = bookings.filter(
-    (b) => (isActive(b) && isUpcoming(b) && ACTIVE_NOW_STATUSES.includes(b.booking_status)) || b.booking_status === 'disputed'
-  )
-  const activeNowIds = new Set(activeNow.map((b) => b.id))
+  // Coming up: happening now first, then soonest date, then "date to be set".
+  const rank = (b: CustomerBookingDetails) =>
+    jobStage(b as any) === 'happening' ? 0 : b.scheduled_date ? 1 : 2
+  comingUp.sort((a, b) => {
+    const r = rank(a) - rank(b)
+    if (r !== 0) return r
+    if (a.scheduled_date && b.scheduled_date) return a.scheduled_date.localeCompare(b.scheduled_date)
+    return String((b as any).created_at || '').localeCompare(String((a as any).created_at || ''))
+  })
+  const happeningNow = comingUp.filter((b) => rank(b) === 0)
+  const laterOn = comingUp.filter((b) => rank(b) !== 0)
 
-  // RECENTLY COMPLETED: finished in the last 7 days
-  const sevenDaysAgo = new Date()
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
-  const recentlyCompleted = bookings.filter(
-    (b) => b.booking_status === 'completed' &&
-    b.completed_at && new Date(b.completed_at) >= sevenDaysAgo
-  )
+  // History: newest first.
+  const historyKey = (b: CustomerBookingDetails) =>
+    b.scheduled_date || String((b as any).created_at || '').slice(0, 10)
+  history.sort((a, b) => historyKey(b).localeCompare(historyKey(a)))
+  const historyShown = historyAll ? history : history.slice(0, HISTORY_PAGE)
 
-  // UPCOMING: future scheduled services (not active now, not awaiting review)
-  const upcoming = activeServices
-    .filter((b) => !activeNowIds.has(b.id) && !needsReviewIds.has(b.id))
-    .sort((a, b) => (a.scheduled_date || '').localeCompare(b.scheduled_date || ''))
+  const activePlans = plans.filter((p) => p.status === 'active')
+  const streetByAddressId = new Map<string, string | null>()
+  for (const b of bookings) {
+    if (b.address && !streetByAddressId.has((b as any).address_id)) {
+      streetByAddressId.set((b as any).address_id, shortStreet(b.address.street_1))
+    }
+  }
 
-  // PAST: cancelled, refunded, or completed > 7 days ago
-  const olderCompleted = bookings.filter(
-    (b) => b.booking_status === 'completed' &&
-    (!b.completed_at || new Date(b.completed_at) < sevenDaysAgo)
-  )
-  const pastOnly = pastServices.filter(
-    (b) => b.booking_status !== 'completed' && !needsReviewIds.has(b.id) && !activeNowIds.has(b.id)
-  )
-  const allPast = [...pastOnly, ...olderCompleted]
-
-  const isEmpty = bookings.length === 0 && plans.length === 0
+  const isEmpty = bookings.length === 0 && activePlans.length === 0
+  const hasReview = needsYou.some((b) => b.booking_status === 'pending_review')
+  const hasCardIssue = needsYou.some((b) => b.payment_status === 'failed')
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-slate-900 mb-2">My Mows</h1>
+      <div className="flex items-center justify-between gap-3 mb-2">
+        <h1 className="text-2xl font-bold text-slate-900">My Mows</h1>
+        <Link
+          to="/book"
+          className="inline-flex items-center gap-1.5 bg-[#22C55E] hover:bg-[#16A34A] text-white px-4 min-h-[44px] rounded-lg text-sm font-semibold transition-colors flex-shrink-0"
+        >
+          <Plus size={16} />
+          Book a mow
+        </Link>
+      </div>
       <p className="text-sm text-slate-500 mb-3">Tap any mow to see it live.</p>
       <StageLegend />
       <div className="mb-6" />
@@ -158,168 +226,136 @@ export default function MyServices() {
           <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <Scissors className="text-slate-400" size={32} />
           </div>
-          <h2 className="text-lg font-semibold text-slate-900 mb-2">No services yet</h2>
-          <p className="text-slate-600 mb-6">Book your first lawn care service to get started.</p>
+          <h2 className="text-lg font-semibold text-slate-900 mb-2">No mows yet</h2>
+          <p className="text-slate-600 mb-6">Pick your yard size and a date. A local pro takes it from there.</p>
           <Link
             to="/book"
-            className="inline-flex items-center gap-2 bg-[#22C55E] text-white px-6 py-2.5 rounded-lg font-medium hover:bg-[#16A34A] transition-colors"
+            className="inline-flex items-center gap-2 bg-[#22C55E] text-white px-6 min-h-[44px] rounded-lg font-medium hover:bg-[#16A34A] transition-colors"
           >
             <Scissors size={18} />
-            Book a Service
+            Book a mow
           </Link>
         </div>
       ) : (
         <>
-          {/* ============ 0. YOUR PLAN (weekly / every 2 weeks) ============ */}
-          {plans.length > 0 && (
-            <div className="mb-8 space-y-3">
-              {plans.map((plan) => (
-                <PlanCard key={plan.id} plan={plan} onChanged={() => setReloadKey((k) => k + 1)} />
-              ))}
-            </div>
-          )}
-
-          {/* ============ 1. NEEDS YOUR REVIEW (24h clock is running) ============ */}
-          {needsReview.length > 0 && (
-            <div className="mb-8">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-7 h-7 bg-amber-500 rounded-full flex items-center justify-center">
-                  <AlertCircle className="text-white" size={16} />
-                </div>
-                <h2 className="text-lg font-semibold text-slate-900">Needs Your Review</h2>
-                <span className="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-medium">
-                  {needsReview.length}
-                </span>
-              </div>
-              <p className="text-sm text-slate-500 mb-3">
-                Approve to pay, or report a problem if something's wrong. Payment
-                releases automatically 24 hours after the pro marks a job done.
+          {/* ============ 1. NEEDS YOU (review, problem, card issue) ============ */}
+          {needsYou.length > 0 && (
+            <section className="mb-8 rounded-2xl border-2 border-orange-300 bg-orange-50 p-3">
+              <SectionTitle
+                icon={
+                  <div className="w-7 h-7 bg-orange-500 rounded-full flex items-center justify-center">
+                    <AlertCircle className="text-white" size={16} />
+                  </div>
+                }
+                title="Needs you"
+                count={needsYou.length}
+                countClass="bg-orange-500 text-white"
+              />
+              <p className="text-sm text-orange-900 mt-1 mb-3">
+                {hasReview && 'Check the photos, then approve to pay or report a problem. Payment releases automatically 24 hours after the pro marks a job done. '}
+                {hasCardIssue && 'A card didn’t go through. Tap the visit to fix it.'}
+                {!hasReview && !hasCardIssue && 'Tap a visit to see what’s happening.'}
               </p>
               <div className="space-y-3">
-                {needsReview.map((booking) => (
-                  <Link key={booking.id} to={`/job/${booking.id}`} className="block">
-                    <CustomerJobCard
-                      booking={booking}
-                      address={booking.address}
-                      expanded={false}
-                      onToggle={() => {}}
-                    />
-                  </Link>
-                ))}
+                {needsYou.map((b) => <JobLink key={b.id} booking={b} />)}
               </div>
-            </div>
+            </section>
           )}
 
-          {/* ============ 2. ACTIVE NOW (happening right now) ============ */}
-          {activeNow.length > 0 && (
-            <div className="mb-8">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="relative">
-                  <div className="w-7 h-7 bg-[#22C55E] rounded-full flex items-center justify-center">
-                    <Zap className="text-white" size={16} />
-                  </div>
-                  <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#22C55E] rounded-full ring-2 ring-white animate-pulse" />
-                </div>
-                <h2 className="text-lg font-semibold text-slate-900">Active Now</h2>
-                <span className="text-xs bg-[#22C55E] text-white px-2 py-0.5 rounded-full font-medium">
-                  {activeNow.length}
-                </span>
+          {/* ============ 2. COMING UP (happening now first, then soonest) ============ */}
+          <section className="mb-8">
+            <div className="mb-3">
+              <SectionTitle
+                icon={<CalendarDays size={18} className="text-[#22C55E]" />}
+                title="Coming up"
+                count={comingUp.length}
+                countClass="bg-green-100 text-[#16A34A]"
+              />
+            </div>
+            {comingUp.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4 flex items-center justify-between gap-3">
+                <p className="text-sm text-slate-600">Nothing coming up.</p>
+                <Link to="/book" className="text-sm font-semibold text-[#16A34A] min-h-[44px] inline-flex items-center px-2">
+                  Book a mow
+                </Link>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {happeningNow.length > 0 && (
+                  <p className="flex items-center gap-2 text-xs font-semibold text-violet-800 uppercase tracking-wide">
+                    <span className="relative flex w-2.5 h-2.5">
+                      <span className="absolute inset-0 rounded-full bg-violet-500 animate-ping opacity-75" />
+                      <span className="relative w-2.5 h-2.5 rounded-full bg-violet-600" />
+                    </span>
+                    Happening now
+                  </p>
+                )}
+                {happeningNow.map((b) => <JobLink key={b.id} booking={b} />)}
+                {happeningNow.length > 0 && laterOn.length > 0 && (
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide pt-1">Next</p>
+                )}
+                {laterOn.map((b) => <JobLink key={b.id} booking={b} />)}
+              </div>
+            )}
+          </section>
+
+          {/* ============ 3. YOUR PLANS (one row each, tap to change) ============ */}
+          {activePlans.length > 0 && (
+            <section className="mb-8">
+              <div className="mb-3">
+                <SectionTitle
+                  icon={<Repeat size={18} className="text-[#22C55E]" />}
+                  title={activePlans.length === 1 ? 'Your plan' : 'Your plans'}
+                />
               </div>
               <div className="space-y-3">
-                {activeNow.map((booking) => (
-                  <Link key={booking.id} to={`/job/${booking.id}`} className="block">
-                    <CustomerJobCard
-                      booking={booking}
-                      address={booking.address}
-                      expanded={false}
-                      onToggle={() => {}}
-                    />
-                  </Link>
+                {activePlans.map((plan) => (
+                  <PlanCard
+                    key={plan.id}
+                    plan={plan}
+                    collapsible
+                    addressLabel={streetByAddressId.get(plan.address_id) || null}
+                    onChanged={() => setReloadKey((k) => k + 1)}
+                  />
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
-          {/* ============ 3. RECENTLY COMPLETED (last 7 days) ============ */}
-          {recentlyCompleted.length > 0 && (
-            <div className="mb-8">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-7 h-7 bg-emerald-100 rounded-full flex items-center justify-center">
-                  <CheckCircle2 className="text-emerald-600" size={16} />
-                </div>
-                <h2 className="text-lg font-semibold text-slate-900">Recently Completed</h2>
-                <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium">
-                  {recentlyCompleted.length}
-                </span>
-              </div>
-              <div className="space-y-3">
-                {recentlyCompleted.map((booking) => (
-                  <Link key={booking.id} to={`/job/${booking.id}`} className="block">
-                    <CustomerJobCard
-                      booking={booking}
-                      address={booking.address}
-                      expanded={false}
-                      onToggle={() => {}}
-                    />
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* ============ 4. UPCOMING SERVICES (scheduled future) ============ */}
-          {upcoming.length > 0 && (
-            <div className="mb-8">
-              <div className="flex items-center gap-2 mb-3">
-                <Scissors size={18} className="text-[#22C55E]" />
-                <h2 className="text-lg font-semibold text-slate-900">Upcoming</h2>
-                <span className="text-xs bg-green-100 text-[#22C55E] px-2 py-0.5 rounded-full font-medium">
-                  {upcoming.length}
-                </span>
-              </div>
-              <div className="space-y-3">
-                {upcoming.map((booking) => (
-                  <Link key={booking.id} to={`/job/${booking.id}`} className="block">
-                    <CustomerJobCard
-                      booking={booking}
-                      address={booking.address}
-                      expanded={false}
-                      onToggle={() => {}}
-                    />
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* ============ 5. PAST SERVICES (cancelled, refunded, or completed > 7 days ago) ============ */}
-          {allPast.length > 0 && (
-            <div className="mb-8">
+          {/* ============ 4. HISTORY (done, cancelled, expired) ============ */}
+          {history.length > 0 && (
+            <section className="mb-8">
               <button
-                onClick={() => setShowPastServices(!showPastServices)}
-                className="flex items-center gap-2 mb-3 hover:opacity-80 transition-opacity"
+                onClick={() => setShowHistory((s) => !s)}
+                aria-expanded={showHistory}
+                className="w-full flex items-center justify-between gap-2 min-h-[44px] rounded-xl bg-white border border-slate-200 px-3 hover:border-slate-300 transition-colors"
               >
-                <h2 className="text-lg font-semibold text-slate-900">Past</h2>
-                <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">
-                  {allPast.length}
+                <SectionTitle
+                  icon={<History size={18} className="text-slate-500" />}
+                  title="History"
+                  count={history.length}
+                />
+                <span className="flex items-center gap-1 text-xs text-slate-500">
+                  {showHistory ? 'Hide' : 'Show'}
+                  <ChevronDown size={18} className={`text-slate-500 transition-transform ${showHistory ? 'rotate-180' : ''}`} />
                 </span>
-                <ChevronDown size={18} className={`text-slate-500 transition-transform ${showPastServices ? 'rotate-180' : ''}`} />
               </button>
-              {showPastServices && (
-                <div className="space-y-3">
-                  {allPast.slice(0, 10).map((booking) => (
-                    <Link key={booking.id} to={`/job/${booking.id}`} className="block">
-                      <CustomerJobCard
-                        booking={booking}
-                        address={booking.address}
-                        expanded={false}
-                        onToggle={() => {}}
-                      />
-                    </Link>
+              {showHistory && (
+                <div className="space-y-3 mt-3">
+                  {historyShown.map((b) => (
+                    <JobLink key={b.id} booking={b} expired={expiredIds.has(b.id)} showCharge />
                   ))}
+                  {history.length > HISTORY_PAGE && !historyAll && (
+                    <button
+                      onClick={() => setHistoryAll(true)}
+                      className="w-full min-h-[44px] text-sm font-semibold text-slate-600 hover:text-slate-900"
+                    >
+                      Show all {history.length}
+                    </button>
+                  )}
                 </div>
               )}
-            </div>
+            </section>
           )}
         </>
       )}

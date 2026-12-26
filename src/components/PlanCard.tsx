@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Repeat, Loader2, Check, XCircle } from 'lucide-react'
+import { Repeat, Loader2, Check, XCircle, ChevronDown } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import {
   PRO_PREFERENCES, setPlanPreference, cancelServicePlan, frequencyLabel,
@@ -11,10 +11,15 @@ import { reportError } from '../lib/errorReporting'
 interface PlanCardProps {
   plan: ServicePlan
   onChanged?: () => void
+  /** Show as one tappable summary row; the choices and "Stop plan" open on tap. */
+  collapsible?: boolean
+  /** Short street for the summary row, e.g. "1 Public Square". */
+  addressLabel?: string | null
 }
 
 /** A customer's weekly / every-2-weeks plan: next visit, who mows, cancel. */
-export default function PlanCard({ plan, onChanged }: PlanCardProps) {
+export default function PlanCard({ plan, onChanged, collapsible = false, addressLabel }: PlanCardProps) {
+  const [open, setOpen] = useState(!collapsible)
   const [preference, setPreference] = useState<ProPreference>(plan.pro_preference)
   const [regularName, setRegularName] = useState<string | null>(null)
   const [saving, setSaving] = useState<ProPreference | null>(null)
@@ -66,8 +71,29 @@ export default function PlanCard({ plan, onChanged }: PlanCardProps) {
     ? next.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
     : '—'
 
+  const prefLabel = PRO_PREFERENCES.find((p) => p.id === preference)?.label || ''
+  const summary = [frequencyLabel(plan.frequency), addressLabel || null].filter(Boolean).join(' · ')
+
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+      {collapsible ? (
+        <button
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="w-full flex items-center gap-3 text-left min-h-[44px] -my-1"
+        >
+          <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+            <Repeat size={18} className="text-[#16A34A]" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-slate-900">{summary}</p>
+            <p className="text-xs text-slate-600">
+              {prefLabel} · Next visit <span className="font-medium text-slate-800">{nextLabel}</span>
+            </p>
+          </div>
+          <ChevronDown size={18} className={`text-slate-400 flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
+      ) : (
       <div className="flex items-start gap-3">
         <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
           <Repeat size={18} className="text-[#16A34A]" />
@@ -82,7 +108,9 @@ export default function PlanCard({ plan, onChanged }: PlanCardProps) {
           </p>
         </div>
       </div>
+      )}
 
+      {open && (<>
       <p className="text-xs font-semibold text-slate-500 mt-4 mb-2">Who mows each visit?</p>
       <div className="grid grid-cols-1 gap-2">
         {PRO_PREFERENCES.map((p) => (
@@ -144,6 +172,7 @@ export default function PlanCard({ plan, onChanged }: PlanCardProps) {
           </button>
         )}
       </div>
+      </>)}
     </div>
   )
 }

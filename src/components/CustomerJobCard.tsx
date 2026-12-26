@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
 import {
   MapPin, Clock, ChevronDown, ChevronUp, Phone, ExternalLink, AlertCircle,
-  Loader2, Camera, Shield, Scissors, AlertTriangle, CheckCircle2, LifeBuoy, XCircle
+  Loader2, Camera, Shield, Scissors, AlertTriangle, CheckCircle2, LifeBuoy, XCircle, ChevronRight
 } from 'lucide-react'
 import type { Booking, Address } from '../lib/database.types'
 import { yardSizeLabel } from '../lib/labels'
 import { hydrateAddons } from '../lib/addons'
-import { stageStyle, shortStatusLabel } from '../lib/jobStages'
+import { stageStyle, shortStatusLabel, jobStage, STAGE_STYLES } from '../lib/jobStages'
 import CustomerPhotoViewer from './CustomerPhotoViewer'
 import AddonBadges from './AddonBadges'
 import BookingStatusTracker from './BookingStatusTracker'
@@ -29,6 +29,12 @@ interface CustomerJobCardProps {
   onAction?: () => void  // generic re-fetch callback after mutations
   onApproved?: () => void  // flip this booking to completed in parent state
   onDisputed?: () => void  // flip this booking to disputed in parent state
+  /** The whole card is wrapped in a link (My Mows list): show a "go" arrow, no expand button. */
+  asLink?: boolean
+  /** Old open visit whose date passed without a pro: gray "Expired" chip (display only). */
+  expired?: boolean
+  /** Show what the customer actually paid under the price (Paid / Not charged / trip fee). */
+  showCharge?: boolean
 }
 
 
@@ -38,7 +44,7 @@ interface CustomerJobCardProps {
  * surface that needs to show jobs.
  *
  * Two states:
- *   - Collapsed: pro name (or "Awaiting Pro"), date+time, short address,
+ *   - Collapsed: pro name (or "Finding a pro"), date+time, short address,
  *     price, status badge, color-coded icon.
  *   - Expanded: full status tracker, photos (read-only), addons, action
  *     buttons (Approve/Dispute for pending_review).
@@ -51,9 +57,13 @@ export default function CustomerJobCard({
   onAction,
   onApproved,
   onDisputed,
+  asLink = false,
+  expired = false,
+  showCharge = false,
 }: CustomerJobCardProps) {
-  const stage = stageStyle(booking as any)
-  const badgeLabel = shortStatusLabel(booking as any, 'customer')
+  const stageKey = expired ? 'cancelled' : jobStage(booking as any)
+  const stage = STAGE_STYLES[stageKey]
+  const badgeLabel = expired ? 'Expired' : shortStatusLabel(booking as any, 'customer')
   const proName = (booking as any).provider_name || null
   const proImage = (booking as any).provider_image_url || null
   const proEquipment: string = (booking as any).provider_equipment_line || ''
@@ -117,18 +127,25 @@ export default function CustomerJobCard({
 
   const statusBorder = stage.bar
 
-  return (
-    <div
-      className={`rounded-xl border border-slate-200 border-l-4 ${statusBorder} transition-all overflow-hidden bg-white ${
-        expanded ? 'shadow-md' : 'hover:border-slate-300'
-      }`}
-    >
-      {/* ============= COLLAPSED HEADER ============= */}
-      <button
-        onClick={onToggle}
-        className="w-full p-3 flex items-center gap-3 text-left"
-        aria-expanded={expanded}
-      >
+  // What the customer was actually charged — same rules as the live job page.
+  const price = Number((booking as any).final_price ?? (Number(booking.estimated_price || 0) + Number((booking as any).surcharge_amount || 0)))
+  const tripFee = Number((booking as any).cancellation_fee || 0)
+  const isCancelledStage = stageKey === 'cancelled'
+  const chargeLine: string | null = !showCharge
+    ? null
+    : isCancelledStage
+      ? booking.booking_status === 'refunded'
+        ? 'Refunded'
+        : tripFee > 0 ? `$${tripFee.toFixed(0)} trip fee` : 'Not charged'
+      : isCompleted
+        ? `Paid $${price.toFixed(0)}`
+        : null
+  const finding = stageKey === 'finding' && !expired
+  const isPlanSetUp = badgeLabel === 'Set up'
+  const title = proName || (isPlanSetUp ? 'Plan visit' : finding ? 'Finding a pro' : `${yardSizeLabel(booking.yard_size_category)} mow`)
+
+  const headerInner = (
+    <>
         {/* Pro avatar — neutral background, not a status indicator */}
         <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-semibold text-sm flex-shrink-0">
           {proImage ? (
@@ -146,41 +163,79 @@ export default function CustomerJobCard({
 
         {/* Center: pro name + meta */}
         <div className="flex-1 min-w-0 text-left">
-          <p className="font-medium text-slate-900 text-sm truncate">
-            {proName || 'Awaiting Pro'}
-          </p>
-          {proName && proEquipment && (
+          <p className="font-medium text-slate-900 text-sm truncate">{title}</p>
+          {proName && proEquipment && !asLink && (
             <p className="text-[11px] text-slate-400 truncate">{proEquipment}</p>
           )}
-          <p className="text-xs text-slate-500 truncate flex items-center gap-1 mt-0.5">
+          <p className="text-xs text-slate-600 truncate flex items-center gap-1 mt-0.5">
             <Clock size={11} className="flex-shrink-0" />
             <span>{formatDate(booking.scheduled_date)}</span>
-            {booking.scheduled_time_window && (
+            {booking.scheduled_date && booking.scheduled_time_window && (
               <>
                 <span className="text-slate-400">·</span>
-                <span>{booking.scheduled_time_window}</span>
+                <span className="capitalize">{booking.scheduled_time_window}</span>
               </>
             )}
-            {shortAddress && (
+            {shortAddress && !asLink && (
               <>
                 <span className="text-slate-400">·</span>
                 <span className="truncate">{shortAddress}</span>
               </>
             )}
           </p>
+          {address?.street_1 && asLink && (
+            <p className="text-xs text-slate-500 truncate flex items-center gap-1 mt-0.5">
+              <MapPin size={11} className="flex-shrink-0" />
+              <span className="truncate">{address.street_1.split(',')[0]}</span>
+            </p>
+          )}
         </div>
 
         {/* Right: price + status badge */}
         <div className="text-right flex-shrink-0">
           <div className="text-sm font-semibold text-slate-900 tabular-nums">
-            ${Number((booking as any).final_price ?? (Number(booking.estimated_price || 0) + Number((booking as any).surcharge_amount || 0))).toFixed(0)}
+            {showCharge && isCancelledStage
+              ? <s className="text-slate-400 font-medium">${price.toFixed(0)}</s>
+              : `$${price.toFixed(0)}`}
           </div>
           <span
-            className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-full mt-0.5 ${stage.pill}`}
+            className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap ${stage.pill}`}
           >
             {badgeLabel}
           </span>
+          {chargeLine && (
+            <div className={`text-[11px] mt-0.5 whitespace-nowrap ${tripFee > 0 && isCancelledStage ? 'text-slate-700 font-medium' : 'text-slate-500'}`}>
+              {chargeLine}
+            </div>
+          )}
         </div>
+    </>
+  )
+
+  if (asLink) {
+    return (
+      <div className={`rounded-xl border border-slate-200 border-l-4 ${statusBorder} bg-white hover:border-slate-300 transition-all overflow-hidden`}>
+        <div className="w-full p-3 min-h-[64px] flex items-center gap-3 text-left">
+          {headerInner}
+          <ChevronRight size={18} className="text-slate-400 flex-shrink-0 self-center" />
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div
+      className={`rounded-xl border border-slate-200 border-l-4 ${statusBorder} transition-all overflow-hidden bg-white ${
+        expanded ? 'shadow-md' : 'hover:border-slate-300'
+      }`}
+    >
+      {/* ============= COLLAPSED HEADER ============= */}
+      <button
+        onClick={onToggle}
+        className="w-full p-3 flex items-center gap-3 text-left"
+        aria-expanded={expanded}
+      >
+        {headerInner}
 
         {expanded ? (
           <ChevronUp size={18} className="text-slate-400 flex-shrink-0 self-center" />
@@ -333,10 +388,13 @@ export default function CustomerJobCard({
 }
 
 function formatDate(iso: string | null): string {
-  if (!iso) return 'TBD'
+  if (!iso) return 'Date to be set'
   try {
-    return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', {
-      weekday: 'short', month: 'short', day: 'numeric', year: 'numeric',
+    const d = new Date(iso + 'T00:00:00')
+    // Year only when it's far off (an old visit), not for next week's mow in January.
+    const sameYear = Math.abs(d.getTime() - Date.now()) < 300 * 24 * 60 * 60 * 1000
+    return d.toLocaleDateString('en-US', {
+      weekday: 'short', month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }),
     })
   } catch {
     return iso
