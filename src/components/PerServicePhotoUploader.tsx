@@ -17,9 +17,9 @@ interface PerServicePhotoUploaderProps {
   /** Called after a successful upload so the parent can re-fetch the booking
    * row (which carries the legacy before_photo_url/after_photo_url columns the
    * Mark complete / Start work buttons key off of). */
-  onPhotoUploaded?: (info?: { service: string; role: string   /** True while the pro still has to answer the overgrown question. */
+  onPhotoUploaded?: (info?: { service: string; role: string }) => void
+  /** True while the pro still has to answer the overgrown question. */
   waitingOnOvergrown?: boolean
-}) => void
 }
 
 type PhotoRole = 'before' | 'after'
