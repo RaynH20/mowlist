@@ -258,8 +258,8 @@ export default function HomePage() {
             <div className="order-2 md:order-1">
               <div className="relative rounded-3xl overflow-hidden shadow-2xl">
                 <img
-                  src="/before-after.jpg"
-                  alt="Lawn before and after MowList service"
+                  src="/before-after-v2.jpg"
+                  alt="Overgrown lawn before and freshly striped lawn after a MowList mow"
                   className="w-full h-auto"
                 />
               </div>
@@ -383,7 +383,7 @@ export default function HomePage() {
             <div className="relative">
               <div className="rounded-3xl overflow-hidden shadow-2xl">
                 <img
-                  src="/pro-at-work.jpg"
+                  src="/pro-at-work-v2.jpg"
                   alt="MowList pro at work"
                   className="w-full h-auto"
                 />
