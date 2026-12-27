@@ -47,11 +47,11 @@ export default function ForProsPage() {
         <div className="relative overflow-hidden rounded-3xl mb-16 min-h-[460px] md:min-h-[520px] flex items-center">
           <img
             src="/earn-mowing-lawns-with-your-own-mower.webp"
-            alt="Man standing in his open garage next to his push mower, looking at his phone before signing up to mow lawns with MowList"
+            alt="Man in his open garage looking at his phone beside his push mower, thinking about mowing lawns for extra income with MowList"
             width={1600}
             height={900}
             decoding="async"
-            className="absolute inset-0 w-full h-full object-cover object-[70%_center]"
+            className="absolute inset-0 w-full h-full object-cover object-[75%_center]"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-slate-900/85 via-slate-900/55 to-transparent" aria-hidden="true" />
           <div className="relative px-6 sm:px-10 md:px-14 py-14 max-w-xl text-left">
