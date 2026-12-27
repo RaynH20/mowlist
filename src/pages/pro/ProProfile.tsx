@@ -261,7 +261,7 @@ export default function ProProfile() {
   if (loading) {
     return (
       <div className="p-4 md:p-6 flex items-center justify-center min-h-[400px]">
-        <Loader2 size={32} className="animate-spin text-[#22C55E]" />
+        <Loader2 size={32} className="animate-spin text-[#2E7D46]" />
       </div>
     )
   }
@@ -275,7 +275,7 @@ export default function ProProfile() {
       {toast && (
         <div
           className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg text-white font-medium ${
-            toast.type === 'success' ? 'bg-[#22C55E]' : 'bg-red-500'
+            toast.type === 'success' ? 'bg-[#2E7D46]' : 'bg-red-500'
           }`}
         >
           {toast.message}
@@ -292,7 +292,7 @@ export default function ProProfile() {
       {/* Photo & basic info */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-5 mb-4">
         <div className="flex items-center gap-4 mb-5">
-          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#22C55E] to-emerald-600 flex items-center justify-center text-white text-2xl font-bold flex-shrink-0 overflow-hidden">
+          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#2E7D46] to-emerald-600 flex items-center justify-center text-white text-2xl font-bold flex-shrink-0 overflow-hidden">
             {profile.profile_image_url ? (
               <img src={profile.profile_image_url} alt="Profile" className="w-full h-full object-cover" />
             ) : (
@@ -303,7 +303,7 @@ export default function ProProfile() {
             <h2 className="font-semibold text-slate-900 leading-snug break-words">{profile.display_name || 'Add your name'}</h2>
             <p className="text-sm text-slate-500 truncate">{user?.email}</p>
             <div className="flex items-center gap-3 mt-1">
-              <label className="text-sm text-[#22C55E] hover:text-[#16A34A] font-medium inline-flex items-center gap-1 cursor-pointer">
+              <label className="text-sm text-[#2E7D46] hover:text-[#1F5135] font-medium inline-flex items-center gap-1 cursor-pointer">
                 <Camera size={14} /> {profile.profile_image_url ? 'Change photo' : 'Add photo'}
                 <input
                   type="file"
@@ -367,7 +367,7 @@ export default function ProProfile() {
               rows={4}
               maxLength={500}
               placeholder="Tell customers about yourself, your experience, and what makes you great at what you do…"
-              className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-transparent resize-none"
+              className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent resize-none"
             />
             <p className="text-xs text-slate-400 mt-1 text-right">
               {profile.bio.length}/500
@@ -385,7 +385,7 @@ export default function ProProfile() {
                 max="50"
                 value={profile.service_radius_miles}
                 onChange={(e) => setProfile({ ...profile, service_radius_miles: parseInt(e.target.value) })}
-                className="flex-1 accent-[#22C55E]"
+                className="flex-1 accent-[#2E7D46]"
               />
               <span className="text-sm font-semibold text-slate-900 w-12 text-right">
                 {profile.service_radius_miles} mi
@@ -405,7 +405,7 @@ export default function ProProfile() {
               type="checkbox"
               checked={profile.is_available}
               onChange={(e) => setProfile({ ...profile, is_available: e.target.checked })}
-              className="w-5 h-5 accent-[#22C55E]"
+              className="w-5 h-5 accent-[#2E7D46]"
             />
           </label>
         </div>
@@ -414,7 +414,7 @@ export default function ProProfile() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="w-full mt-5 bg-[#22C55E] text-white py-3 rounded-xl font-semibold hover:bg-[#16A34A] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full mt-5 bg-[#2E7D46] text-white py-3 rounded-xl font-semibold hover:bg-[#1F5135] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {saving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
             Save profile
@@ -466,7 +466,7 @@ export default function ProProfile() {
                         <span className="text-xs text-slate-500">years</span>
                         <button
                           onClick={() => handleSaveExperience(skill.service_key)}
-                          className="text-xs text-[#22C55E] font-semibold"
+                          className="text-xs text-[#2E7D46] font-semibold"
                         >
                           Save
                         </button>
@@ -518,7 +518,7 @@ export default function ProProfile() {
                 <button
                   key={svc.key}
                   onClick={() => handleAddSkill(svc.key)}
-                  className="flex items-center gap-2 p-2 text-left border border-slate-200 rounded-lg hover:border-[#22C55E] hover:bg-green-50 transition-colors"
+                  className="flex items-center gap-2 p-2 text-left border border-slate-200 rounded-lg hover:border-[#2E7D46] hover:bg-green-50 transition-colors"
                 >
                   <span className="text-xl flex-shrink-0">{svc.icon}</span>
                   <span className="text-sm font-medium text-slate-700 truncate">{svc.name}</span>
@@ -552,14 +552,14 @@ export default function ProProfile() {
                   <label
                     key={opt.id}
                     className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition-colors ${
-                      checked ? 'border-[#22C55E] bg-green-50' : 'border-slate-200 hover:border-slate-300'
+                      checked ? 'border-[#2E7D46] bg-green-50' : 'border-slate-200 hover:border-slate-300'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleEquipment(opt.id)}
-                      className="w-5 h-5 accent-[#22C55E] flex-shrink-0"
+                      className="w-5 h-5 accent-[#2E7D46] flex-shrink-0"
                     />
                     <span className="text-lg leading-none flex-shrink-0">{opt.icon}</span>
                     <span className="text-sm font-medium text-slate-800">{opt.label}</span>
@@ -581,7 +581,7 @@ export default function ProProfile() {
                   value={equip.maxDeck}
                   onChange={(e) => setEquip({ ...equip, maxDeck: e.target.value.replace(/\D/g, '').slice(0, 3) })}
                   placeholder="e.g. 42"
-                  className="w-32 px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-32 px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                 />
                 <p className="text-xs text-slate-400 mt-1">
                   Your riding / zero-turn deck width. Add it to get yards with a 36–48 in gate (deck 46 in or less).
@@ -599,7 +599,7 @@ export default function ProProfile() {
                     type="button"
                     onClick={() => setEquip({ ...equip, hasTrailer: equip.hasTrailer === o.v ? null : o.v })}
                     className={`px-5 py-2 rounded-lg border text-sm font-medium transition-colors ${
-                      equip.hasTrailer === o.v ? 'border-[#22C55E] bg-green-50 text-green-700' : 'border-slate-200 text-slate-600 hover:border-slate-300'
+                      equip.hasTrailer === o.v ? 'border-[#2E7D46] bg-green-50 text-green-700' : 'border-slate-200 text-slate-600 hover:border-slate-300'
                     }`}
                   >
                     {o.label}
@@ -624,7 +624,7 @@ export default function ProProfile() {
               <button
                 onClick={handleSaveEquipment}
                 disabled={savingEquip || deckInvalid}
-                className="w-full mt-4 bg-[#22C55E] text-white py-3 rounded-xl font-semibold hover:bg-[#16A34A] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full mt-4 bg-[#2E7D46] text-white py-3 rounded-xl font-semibold hover:bg-[#1F5135] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {savingEquip ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
                 Save equipment
@@ -666,7 +666,7 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+        className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
       />
     </div>
   )
@@ -762,7 +762,7 @@ function StripeConnectSection({
         <button
           onClick={handleConnect}
           disabled={loading}
-          className="w-full bg-[#22C55E] text-white py-3 rounded-lg font-semibold hover:bg-[#16A34A] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+          className="w-full bg-[#2E7D46] text-white py-3 rounded-lg font-semibold hover:bg-[#1F5135] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
         >
           {loading ? (
             <Loader2 size={18} className="animate-spin" />
@@ -855,7 +855,7 @@ function StripeConnectSection({
             {/* Need help link */}
             <div className="text-xs text-slate-500 pt-2">
               Questions?{' '}
-              <Link to="/contact" className="text-[#22C55E] hover:underline font-medium">
+              <Link to="/contact" className="text-[#2E7D46] hover:underline font-medium">
                 Contact us
               </Link>
               {' '}or check Stripe's{' '}
@@ -863,7 +863,7 @@ function StripeConnectSection({
                 href="https://support.stripe.com/topics/connect-onboarding"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#22C55E] hover:underline font-medium"
+                className="text-[#2E7D46] hover:underline font-medium"
               >
                 Connect onboarding guide
               </a>.
@@ -883,7 +883,7 @@ function StripeConnectSection({
 function Step({ num, title, desc }: { num: number; title: string; desc: string }) {
   return (
     <div className="flex gap-3">
-      <div className="w-7 h-7 rounded-full bg-[#22C55E] text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
+      <div className="w-7 h-7 rounded-full bg-[#2E7D46] text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
         {num}
       </div>
       <div className="flex-1 pt-0.5">

@@ -166,7 +166,7 @@ export default function ProArea() {
   if (loading) {
     return (
       <div className="p-4 md:p-6 flex items-center justify-center min-h-[400px]">
-        <Loader2 size={32} className="animate-spin text-[#22C55E]" />
+        <Loader2 size={32} className="animate-spin text-[#2E7D46]" />
       </div>
     )
   }
@@ -176,7 +176,7 @@ export default function ProArea() {
       {toast && (
         <div
           className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg text-white font-medium ${
-            toast.type === 'success' ? 'bg-[#22C55E]' : 'bg-red-500'
+            toast.type === 'success' ? 'bg-[#2E7D46]' : 'bg-red-500'
           }`}
         >
           {toast.message}
@@ -214,7 +214,7 @@ export default function ProArea() {
           <h2 className="text-lg font-semibold text-slate-900">Your Service Zones</h2>
           <button
             onClick={openAddModal}
-            className="bg-[#22C55E] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#16A34A] transition-colors flex items-center gap-2"
+            className="bg-[#2E7D46] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#1F5135] transition-colors flex items-center gap-2"
           >
             <Plus size={18} /> Add Zone
           </button>
@@ -227,7 +227,7 @@ export default function ProArea() {
             <p className="text-sm text-slate-400 mt-1">Add your first area to start receiving jobs</p>
             <button
               onClick={openAddModal}
-              className="mt-4 bg-[#22C55E] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#16A34A] transition-colors inline-flex items-center gap-2"
+              className="mt-4 bg-[#2E7D46] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#1F5135] transition-colors inline-flex items-center gap-2"
             >
               <Plus size={18} /> Add your first zone
             </button>
@@ -239,14 +239,14 @@ export default function ProArea() {
                 key={zone.id}
                 className={`p-4 rounded-lg border-2 transition-colors ${
                   zone.is_active
-                    ? 'border-[#22C55E] bg-green-50'
+                    ? 'border-[#2E7D46] bg-green-50'
                     : 'border-slate-200 bg-slate-50'
                 }`}
               >
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div className="flex items-center gap-3 flex-1 min-w-0">
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
-                      zone.is_active ? 'bg-[#22C55E]' : 'bg-slate-300'
+                      zone.is_active ? 'bg-[#2E7D46]' : 'bg-slate-300'
                     }`}>
                       <MapPin size={18} className="text-white" />
                     </div>
@@ -321,7 +321,7 @@ export default function ProArea() {
                   value={newCity}
                   onChange={(e) => setNewCity(e.target.value)}
                   placeholder="e.g., Wilkes-Barre"
-                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                 />
               </div>
 
@@ -330,7 +330,7 @@ export default function ProArea() {
                 <select
                   value={newState}
                   onChange={(e) => setNewState(e.target.value)}
-                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                 >
                   {US_STATES.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
@@ -343,7 +343,7 @@ export default function ProArea() {
                   value={newZip}
                   onChange={(e) => setNewZip(e.target.value)}
                   placeholder="e.g., 18701"
-                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                 />
               </div>
 
@@ -357,7 +357,7 @@ export default function ProArea() {
                   max="50"
                   value={newRadius}
                   onChange={(e) => setNewRadius(Number(e.target.value))}
-                  className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#22C55E]"
+                  className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#2E7D46]"
                 />
                 <div className="flex justify-between text-xs text-slate-500 mt-1">
                   <span>1 mile</span>
@@ -370,7 +370,7 @@ export default function ProArea() {
                   type="checkbox"
                   checked={newIsPrimary}
                   onChange={(e) => setNewIsPrimary(e.target.checked)}
-                  className="w-4 h-4 accent-[#22C55E]"
+                  className="w-4 h-4 accent-[#2E7D46]"
                 />
                 <span className="text-sm text-slate-700">Mark as primary service area</span>
               </label>
@@ -386,7 +386,7 @@ export default function ProArea() {
               <button
                 onClick={saveZone}
                 disabled={saving}
-                className="flex-1 px-4 py-3 bg-[#22C55E] text-white rounded-lg font-medium hover:bg-[#16A34A] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                className="flex-1 px-4 py-3 bg-[#2E7D46] text-white rounded-lg font-medium hover:bg-[#1F5135] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {saving ? <Loader2 size={18} className="animate-spin" /> : <CheckCircle size={18} />}
                 {editingZone ? 'Save' : 'Add Zone'}

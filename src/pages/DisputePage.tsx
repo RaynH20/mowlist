@@ -7,7 +7,7 @@ export default function DisputePage() {
         {/* Header */}
         <div className="text-center mb-12">
           <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Shield className="text-[#22C55E]" size={32} />
+            <Shield className="text-[#2E7D46]" size={32} />
           </div>
           <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">Dispute & Resolution Policy</h1>
           <p className="text-lg text-slate-600">Last updated: March 2026</p>
@@ -28,21 +28,21 @@ export default function DisputePage() {
             <h2 className="text-xl font-bold text-slate-900 mb-4">How to Report an Issue</h2>
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <MessageCircle className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <MessageCircle className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Step 1: Contact Us Immediately</h3>
                   <p className="text-slate-600">Report the issue within 48 hours of service completion. The sooner we know, the faster we can help.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <FileText className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <FileText className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Step 2: Provide Details</h3>
                   <p className="text-slate-600">Describe the issue in detail. Include photos if possible. This helps us understand and resolve the problem.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Clock className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <Clock className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Step 3: Allow Time for Investigation</h3>
                   <p className="text-slate-600">We'll investigate and get back to you within 3-5 business days with a resolution.</p>
@@ -121,15 +121,15 @@ export default function DisputePage() {
             <h2 className="text-xl font-bold text-slate-900 mb-4">How to File a Dispute</h2>
             <div className="space-y-3">
               <div className="flex items-center gap-3 text-slate-600">
-                <Mail className="text-[#22C55E]" size={20} />
+                <Mail className="text-[#2E7D46]" size={20} />
                 <span>Email: support@mowlist.com</span>
               </div>
               <div className="flex items-center gap-3 text-slate-600">
-                <Phone className="text-[#22C55E]" size={20} />
+                <Phone className="text-[#2E7D46]" size={20} />
                 <span>Call: 1-800-MOWLIST</span>
               </div>
               <div className="flex items-center gap-3 text-slate-600">
-                <MessageCircle className="text-[#22C55E]" size={20} />
+                <MessageCircle className="text-[#2E7D46]" size={20} />
                 <span>Use the chat feature in our app</span>
               </div>
             </div>

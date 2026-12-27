@@ -1,8 +1,9 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Home, Calendar, MapPin, CreditCard, Settings, LogOut, Menu, X, Plus, Scissors } from 'lucide-react'
+import { Home, Calendar, MapPin, CreditCard, Settings, LogOut, Menu, X, Plus } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useAuth } from '../lib/auth-context'
 import { supabase } from '../lib/supabase'
+import Logo from '../components/Logo'
 
 export default function DashboardLayout() {
   const location = useLocation()
@@ -49,12 +50,9 @@ export default function DashboardLayout() {
 
   const sidebarContent = (
     <>
-      <div className="p-6 border-b border-[#047857]">
-        <Link to="/" className="flex items-center gap-2 text-xl font-bold" onClick={() => setIsMobileMenuOpen(false)}>
-          <span className="w-8 h-8 bg-[#22C55E] rounded-lg flex items-center justify-center flex-shrink-0">
-            <Scissors className="text-white" size={16} />
-          </span>
-          <span className="text-white">MowList</span>
+      <div className="p-6 border-b border-white/15">
+        <Link to="/" className="flex items-center" onClick={() => setIsMobileMenuOpen(false)}>
+          <Logo variant="white" className="text-[26px]" />
         </Link>
         {(profileName || profileAvatar) && (
           <div className="flex items-center gap-2 mt-3">
@@ -82,7 +80,7 @@ export default function DashboardLayout() {
         <Link
           to="/book"
           onClick={() => setIsMobileMenuOpen(false)}
-          className="flex items-center justify-center gap-2 w-full bg-white text-[#047857] px-4 py-3 rounded-lg font-semibold hover:bg-green-50 transition-colors shadow-sm"
+          className="flex items-center justify-center gap-2 w-full bg-white text-[#1F5135] px-4 py-3 rounded-lg font-semibold hover:bg-green-50 transition-colors shadow-sm"
         >
           <Plus size={20} />
           Book a mow
@@ -122,11 +120,8 @@ export default function DashboardLayout() {
       {/* Mobile top bar: logo + menu button. A bar (not a floating button) so
           the button never sits on top of prices and status pills while scrolling. */}
       <div className="md:hidden sticky top-0 z-40 bg-white border-b border-slate-200 h-14 px-4 flex items-center justify-between">
-        <Link to="/dashboard" className="flex items-center gap-2 font-bold text-slate-900" onClick={() => setIsMobileMenuOpen(false)}>
-          <span className="w-7 h-7 bg-[#22C55E] rounded-lg flex items-center justify-center flex-shrink-0">
-            <Scissors className="text-white" size={14} />
-          </span>
-          MowList
+        <Link to="/dashboard" className="flex items-center" onClick={() => setIsMobileMenuOpen(false)}>
+          <Logo className="text-[22px]" />
         </Link>
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -144,7 +139,7 @@ export default function DashboardLayout() {
           onClick={() => setIsMobileMenuOpen(false)}
         >
           <aside
-            className="w-64 max-w-[85vw] bg-[#059669] text-white h-full relative flex flex-col overflow-y-auto"
+            className="w-64 max-w-[85vw] bg-[#1F5135] text-white h-full relative flex flex-col overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {sidebarContent}
@@ -153,7 +148,7 @@ export default function DashboardLayout() {
       )}
 
       {/* Desktop sidebar - always visible */}
-      <aside className="w-64 bg-[#059669] text-white hidden md:block fixed h-full flex flex-col">
+      <aside className="w-64 bg-[#1F5135] text-white hidden md:block fixed h-full flex flex-col">
         {sidebarContent}
       </aside>
 

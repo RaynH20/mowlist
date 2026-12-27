@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Mail, Lock, Eye, EyeOff, Shield, Briefcase, AlertCircle, CheckCircle, X, ArrowRight } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
+import Logo from '../components/Logo'
 
 export default function ProviderLoginPage() {
   const [showPassword, setShowPassword] = useState(false)
@@ -51,16 +52,8 @@ export default function ProviderLoginPage() {
           </div>
 
           <div className="text-center mb-8">
-            <Link to="/" className="inline-flex items-center gap-2 text-2xl font-bold">
-              <div className="w-10 h-10 bg-[#22C55E] rounded-lg flex items-center justify-center">
-                <svg className="text-white" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                  <path d="M2 17l10 5 10-5"/>
-                  <path d="M2 12l10 5 10-5"/>
-                </svg>
-              </div>
-              <span className="text-[#22C55E]">Mow</span>
-              <span className="text-[#1E40AF]">List</span>
+            <Link to="/" className="inline-flex items-center">
+              <Logo pro className="text-[32px]" />
             </Link>
             <h1 className="text-2xl font-bold text-slate-900 mt-6 mb-2">Lawn Pro Portal</h1>
             <p className="text-slate-600">Sign in to manage your jobs</p>
@@ -167,7 +160,7 @@ export default function ProviderLoginPage() {
           <div className="mt-4 p-4 bg-slate-50 rounded-lg">
             <p className="text-center text-slate-600 text-sm">
               Looking for lawn care?{' '}
-              <Link to="/login/customer" className="text-[#22C55E] font-semibold hover:underline">
+              <Link to="/login/customer" className="text-[#2E7D46] font-semibold hover:underline">
                 Sign in as Customer
               </Link>
             </p>
@@ -176,15 +169,15 @@ export default function ProviderLoginPage() {
           {/* Benefits */}
           <div className="mt-6 space-y-2">
             <div className="flex items-center gap-2 text-sm text-slate-600">
-              <CheckCircle className="text-[#22C55E]" size={16} />
+              <CheckCircle className="text-[#2E7D46]" size={16} />
               <span>Guaranteed payments</span>
             </div>
             <div className="flex items-center gap-2 text-sm text-slate-600">
-              <CheckCircle className="text-[#22C55E]" size={16} />
+              <CheckCircle className="text-[#2E7D46]" size={16} />
               <span>Job alerts by email</span>
             </div>
             <div className="flex items-center gap-2 text-sm text-slate-600">
-              <CheckCircle className="text-[#22C55E]" size={16} />
+              <CheckCircle className="text-[#2E7D46]" size={16} />
               <span>Professional tools included</span>
             </div>
           </div>
@@ -198,7 +191,7 @@ export default function ProviderLoginPage() {
 
         <p className="text-center text-sm text-slate-500 mt-6">
           Looking for customer login?{' '}
-          <Link to="/login/customer" className="text-[#22C55E] font-medium hover:underline">
+          <Link to="/login/customer" className="text-[#2E7D46] font-medium hover:underline">
             Sign in as customer
           </Link>
         </p>

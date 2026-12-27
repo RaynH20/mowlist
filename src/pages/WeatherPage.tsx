@@ -7,7 +7,7 @@ export default function WeatherPage() {
         {/* Header */}
         <div className="text-center mb-12">
           <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <CloudRain className="text-[#22C55E]" size={32} />
+            <CloudRain className="text-[#2E7D46]" size={32} />
           </div>
           <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">Weather Rescheduling Policy</h1>
           <p className="text-lg text-slate-600">Last updated: March 2026</p>
@@ -56,21 +56,21 @@ export default function WeatherPage() {
             <h2 className="text-xl font-bold text-slate-900 mb-4">What Happens When Weather Impacts Service</h2>
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <RefreshCw className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <RefreshCw className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Automatic Rescheduling</h3>
                   <p className="text-slate-600">If weather prevents service, we'll automatically reschedule to the next available slot that's convenient for you.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Calendar className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <Calendar className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Notification</h3>
                   <p className="text-slate-600">You'll receive an email and/or SMS notification about any changes to your service schedule.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <CheckCircle className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <CheckCircle className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Easy Rescheduling</h3>
                   <p className="text-slate-600">You can easily reschedule through your account if the proposed new time doesn't work for you.</p>
@@ -92,15 +92,15 @@ export default function WeatherPage() {
             <h2 className="text-xl font-bold text-slate-900 mb-4">Your Options</h2>
             <div className="space-y-3">
               <div className="flex items-center gap-3 text-slate-600">
-                <Clock className="text-[#22C55E]" size={20} />
+                <Clock className="text-[#2E7D46]" size={20} />
                 <span>Skip a service if you're going to be away</span>
               </div>
               <div className="flex items-center gap-3 text-slate-600">
-                <RefreshCw className="text-[#22C55E]" size={20} />
+                <RefreshCw className="text-[#2E7D46]" size={20} />
                 <span>Pause your recurring service during winter months</span>
               </div>
               <div className="flex items-center gap-3 text-slate-600">
-                <Calendar className="text-[#22C55E]" size={20} />
+                <Calendar className="text-[#2E7D46]" size={20} />
                 <span>Request a specific reschedule date that works for you</span>
               </div>
             </div>
@@ -110,7 +110,7 @@ export default function WeatherPage() {
           <section>
             <h2 className="text-xl font-bold text-slate-900 mb-4">Questions?</h2>
             <div className="flex items-start gap-3">
-              <Mail className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+              <Mail className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
               <div>
                 <p className="text-slate-600">If you have questions about weather-related rescheduling, please contact us at support@mowlist.com.</p>
               </div>

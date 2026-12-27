@@ -147,7 +147,7 @@ export default function MyServices() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="animate-spin text-[#22C55E]" size={32} />
+        <Loader2 className="animate-spin text-[#2E7D46]" size={32} />
       </div>
     )
   }
@@ -211,7 +211,7 @@ export default function MyServices() {
         <h1 className="text-2xl font-bold text-slate-900">My Mows</h1>
         <Link
           to="/book"
-          className="inline-flex items-center gap-1.5 bg-[#22C55E] hover:bg-[#16A34A] text-white px-4 min-h-[44px] rounded-lg text-sm font-semibold transition-colors flex-shrink-0"
+          className="inline-flex items-center gap-1.5 bg-[#2E7D46] hover:bg-[#1F5135] text-white px-4 min-h-[44px] rounded-lg text-sm font-semibold transition-colors flex-shrink-0"
         >
           <Plus size={16} />
           Book a mow
@@ -230,7 +230,7 @@ export default function MyServices() {
           <p className="text-slate-600 mb-6">Pick your yard size and a date. A local pro takes it from there.</p>
           <Link
             to="/book"
-            className="inline-flex items-center gap-2 bg-[#22C55E] text-white px-6 min-h-[44px] rounded-lg font-medium hover:bg-[#16A34A] transition-colors"
+            className="inline-flex items-center gap-2 bg-[#2E7D46] text-white px-6 min-h-[44px] rounded-lg font-medium hover:bg-[#1F5135] transition-colors"
           >
             <Scissors size={18} />
             Book a mow
@@ -266,16 +266,16 @@ export default function MyServices() {
           <section className="mb-8">
             <div className="mb-3">
               <SectionTitle
-                icon={<CalendarDays size={18} className="text-[#22C55E]" />}
+                icon={<CalendarDays size={18} className="text-[#2E7D46]" />}
                 title="Coming up"
                 count={comingUp.length}
-                countClass="bg-green-100 text-[#16A34A]"
+                countClass="bg-green-100 text-[#1F5135]"
               />
             </div>
             {comingUp.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4 flex items-center justify-between gap-3">
                 <p className="text-sm text-slate-600">Nothing coming up.</p>
-                <Link to="/book" className="text-sm font-semibold text-[#16A34A] min-h-[44px] inline-flex items-center px-2">
+                <Link to="/book" className="text-sm font-semibold text-[#1F5135] min-h-[44px] inline-flex items-center px-2">
                   Book a mow
                 </Link>
               </div>
@@ -304,7 +304,7 @@ export default function MyServices() {
             <section className="mb-8">
               <div className="mb-3">
                 <SectionTitle
-                  icon={<Repeat size={18} className="text-[#22C55E]" />}
+                  icon={<Repeat size={18} className="text-[#2E7D46]" />}
                   title={activePlans.length === 1 ? 'Your plan' : 'Your plans'}
                 />
               </div>

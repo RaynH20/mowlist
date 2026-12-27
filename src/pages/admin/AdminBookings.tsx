@@ -44,8 +44,8 @@ export default function AdminBookings() {
             onClick={() => setFilter(f)}
             className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
               filter === f
-                ? 'bg-[#22C55E] text-white'
-                : 'bg-white text-slate-600 border border-slate-200 hover:border-[#22C55E]'
+                ? 'bg-[#2E7D46] text-white'
+                : 'bg-white text-slate-600 border border-slate-200 hover:border-[#2E7D46]'
             }`}
           >
             {f.charAt(0).toUpperCase() + f.slice(1)}
@@ -71,7 +71,7 @@ export default function AdminBookings() {
             </div>
             <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
               <span className="text-sm text-slate-500">{booking.pro}</span>
-              <span className="font-semibold text-[#22C55E]">${booking.price}</span>
+              <span className="font-semibold text-[#2E7D46]">${booking.price}</span>
             </div>
           </div>
         ))}

@@ -4,6 +4,7 @@ import { Mail, Lock, Eye, EyeOff, User, Phone, AlertCircle, Check, X, Scissors, 
 import { useAuth } from '../lib/auth-context'
 import type { UserRole } from '../lib/database.types'
 import { getRedirectFromState } from '../lib/authRedirect'
+import Logo from '../components/Logo'
 
 export default function CustomerSignupPage() {
   const [showPassword, setShowPassword] = useState(false)
@@ -87,9 +88,8 @@ export default function CustomerSignupPage() {
           </div>
 
           <div className="text-center mb-8">
-            <Link to="/" className="text-2xl font-bold">
-              <span className="text-[#22C55E]">Mow</span>
-              <span className="text-[#1E40AF]">List</span>
+            <Link to="/" className="inline-flex items-center">
+              <Logo className="text-[32px]" />
             </Link>
             <h1 className="text-2xl font-bold text-slate-900 mt-6 mb-2">Create Account</h1>
             <p className="text-slate-600">Book your first lawn care service</p>
@@ -112,7 +112,7 @@ export default function CustomerSignupPage() {
                   placeholder="John"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                   required
                 />
               </div>
@@ -123,7 +123,7 @@ export default function CustomerSignupPage() {
                   placeholder="Doe"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                   required
                 />
               </div>
@@ -139,7 +139,7 @@ export default function CustomerSignupPage() {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                   required
                 />
               </div>
@@ -155,7 +155,7 @@ export default function CustomerSignupPage() {
                   placeholder="(555) 123-4567"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                   required
                 />
               </div>
@@ -171,7 +171,7 @@ export default function CustomerSignupPage() {
                   placeholder="123 Main Street"
                   value={streetAddress}
                   onChange={(e) => setStreetAddress(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                   required
                 />
               </div>
@@ -186,7 +186,7 @@ export default function CustomerSignupPage() {
                   placeholder="Wilkes-Barre"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                   required
                 />
               </div>
@@ -197,7 +197,7 @@ export default function CustomerSignupPage() {
                   placeholder="PA"
                   value={state}
                   onChange={(e) => setState(e.target.value)}
-                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                   required
                 />
               </div>
@@ -210,7 +210,7 @@ export default function CustomerSignupPage() {
                   placeholder="18701"
                   value={zipCode}
                   onChange={(e) => setZipCode(e.target.value)}
-                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                   required
                 />
               </div>
@@ -226,7 +226,7 @@ export default function CustomerSignupPage() {
                   placeholder="Create a strong password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent ${
+                  className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent ${
                     password && !isPasswordValid ? 'border-red-300 bg-red-50' : 'border-slate-300'
                   }`}
                   required
@@ -272,19 +272,19 @@ export default function CustomerSignupPage() {
 
             {/* Terms */}
             <label className="flex items-start gap-2">
-              <input type="checkbox" className="rounded text-[#22C55E] mt-1" required />
+              <input type="checkbox" className="rounded text-[#2E7D46] mt-1" required />
               <span className="text-sm text-slate-600">
                 I agree to the{' '}
-                <Link to="/terms" className="text-[#22C55E] hover:underline">Terms of Service</Link>
+                <Link to="/terms" className="text-[#2E7D46] hover:underline">Terms of Service</Link>
                 {' '}and{' '}
-                <Link to="/privacy" className="text-[#22C55E] hover:underline">Privacy Policy</Link>
+                <Link to="/privacy" className="text-[#2E7D46] hover:underline">Privacy Policy</Link>
               </span>
             </label>
 
             <button
               type="submit"
               disabled={loading || (password.length > 0 && !isPasswordValid)}
-              className="w-full bg-[#22C55E] text-white py-3 rounded-lg font-medium hover:bg-[#16A34A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+              className="w-full bg-[#2E7D46] text-white py-3 rounded-lg font-medium hover:bg-[#1F5135] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
             >
               {loading ? (
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
@@ -297,7 +297,7 @@ export default function CustomerSignupPage() {
           <div className="mt-4 p-4 bg-slate-50 rounded-lg">
             <p className="text-center text-slate-600 text-sm">
               Already have an account?{' '}
-              <Link to="/login/customer" state={redirectTo ? { from: redirectTo } : undefined} className="text-[#22C55E] font-semibold hover:underline">
+              <Link to="/login/customer" state={redirectTo ? { from: redirectTo } : undefined} className="text-[#2E7D46] font-semibold hover:underline">
                 Sign in
               </Link>
             </p>

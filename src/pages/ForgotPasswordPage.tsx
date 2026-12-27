@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Mail, Shield, Scissors, AlertCircle, CheckCircle, ArrowLeft } from 'lucide-react'
+import { Mail, Shield, AlertCircle, CheckCircle, ArrowLeft } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import Logo from '../components/Logo'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -40,7 +41,7 @@ export default function ForgotPasswordPage() {
           <div className="bg-white rounded-2xl shadow-lg p-8 border border-slate-100">
             <div className="text-center">
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <CheckCircle className="text-[#22C55E]" size={32} />
+                <CheckCircle className="text-[#2E7D46]" size={32} />
               </div>
               <h1 className="text-2xl font-bold text-slate-900 mb-2">Check Your Email</h1>
               <p className="text-slate-600 mb-6">
@@ -51,7 +52,7 @@ export default function ForgotPasswordPage() {
                   Didn't receive the email? Check your spam folder or{' '}
                   <button
                     onClick={() => setSuccess(false)}
-                    className="text-[#22C55E] hover:underline"
+                    className="text-[#2E7D46] hover:underline"
                   >
                     try again
                   </button>
@@ -59,7 +60,7 @@ export default function ForgotPasswordPage() {
               </div>
               <Link
                 to="/login"
-                className="inline-flex items-center gap-2 text-[#22C55E] hover:underline"
+                className="inline-flex items-center gap-2 text-[#2E7D46] hover:underline"
               >
                 <ArrowLeft size={18} />
                 Back to Sign In
@@ -82,12 +83,8 @@ export default function ForgotPasswordPage() {
       <div className="max-w-md mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="bg-white rounded-2xl shadow-lg p-8 border border-slate-100">
           <div className="text-center mb-8">
-            <Link to="/" className="inline-flex items-center gap-2 text-2xl font-bold">
-              <div className="w-10 h-10 bg-[#22C55E] rounded-lg flex items-center justify-center">
-                <Scissors className="text-white" size={20} />
-              </div>
-              <span className="text-[#22C55E]">Mow</span>
-              <span className="text-[#1E40AF]">List</span>
+            <Link to="/" className="inline-flex items-center">
+              <Logo className="text-[32px]" />
             </Link>
             <h1 className="text-2xl font-bold text-slate-900 mt-6 mb-2">Reset Your Password</h1>
             <p className="text-slate-600">Enter your email and we'll send you reset instructions</p>
@@ -110,7 +107,7 @@ export default function ForgotPasswordPage() {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent bg-slate-50 focus:bg-white transition-colors"
+                  className="w-full pl-10 pr-4 py-3.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent bg-slate-50 focus:bg-white transition-colors"
                   required
                 />
               </div>
@@ -119,7 +116,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#22C55E] text-white py-3.5 rounded-lg font-semibold hover:bg-[#16A34A] transition-colors shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+              className="w-full bg-[#2E7D46] text-white py-3.5 rounded-lg font-semibold hover:bg-[#1F5135] transition-colors shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
             >
               {loading ? (
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
@@ -132,7 +129,7 @@ export default function ForgotPasswordPage() {
           <div className="mt-6 pt-6 border-t border-slate-100">
             <p className="text-center text-slate-600">
               Remember your password?{' '}
-              <Link to="/login" className="text-[#22C55E] font-semibold hover:underline">
+              <Link to="/login" className="text-[#2E7D46] font-semibold hover:underline">
                 Sign in
               </Link>
             </p>
@@ -140,7 +137,7 @@ export default function ForgotPasswordPage() {
 
           {/* Trust Badge */}
           <div className="mt-6 flex items-center justify-center gap-2 text-slate-500 text-sm">
-            <Shield className="text-[#22C55E]" size={16} />
+            <Shield className="text-[#2E7D46]" size={16} />
             <span>Your data is secure</span>
           </div>
         </div>

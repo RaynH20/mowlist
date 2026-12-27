@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Mail, Lock, Eye, EyeOff, User, Phone, AlertCircle, Check, X, Briefcase, CheckCircle } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
 import type { UserRole } from '../lib/database.types'
+import Logo from '../components/Logo'
 
 export default function ProviderSignupPage() {
   const [showPassword, setShowPassword] = useState(false)
@@ -69,9 +70,8 @@ export default function ProviderSignupPage() {
           </div>
 
           <div className="text-center mb-8">
-            <Link to="/" className="text-2xl font-bold">
-              <span className="text-[#22C55E]">Mow</span>
-              <span className="text-[#1E40AF]">List</span>
+            <Link to="/" className="inline-flex items-center">
+              <Logo pro className="text-[32px]" />
             </Link>
             <h1 className="text-2xl font-bold text-slate-900 mt-6 mb-2">Become a Lawn Pro</h1>
             <p className="text-slate-600">Start earning by providing lawn care services</p>
@@ -80,15 +80,15 @@ export default function ProviderSignupPage() {
           {/* Benefits */}
           <div className="mb-6 p-4 bg-blue-50 rounded-lg space-y-2">
             <div className="flex items-center gap-2 text-sm text-slate-700">
-              <CheckCircle className="text-[#22C55E]" size={16} />
+              <CheckCircle className="text-[#2E7D46]" size={16} />
               <span>Guaranteed payments</span>
             </div>
             <div className="flex items-center gap-2 text-sm text-slate-700">
-              <CheckCircle className="text-[#22C55E]" size={16} />
+              <CheckCircle className="text-[#2E7D46]" size={16} />
               <span>Job alerts by email</span>
             </div>
             <div className="flex items-center gap-2 text-sm text-slate-700">
-              <CheckCircle className="text-[#22C55E]" size={16} />
+              <CheckCircle className="text-[#2E7D46]" size={16} />
               <span>Professional tools included</span>
             </div>
           </div>
@@ -243,7 +243,7 @@ export default function ProviderSignupPage() {
 
           <p className="mt-4 text-center text-slate-600 text-sm">
             Looking for lawn care?{' '}
-            <Link to="/signup/customer" className="text-[#22C55E] font-semibold hover:underline">
+            <Link to="/signup/customer" className="text-[#2E7D46] font-semibold hover:underline">
               Sign up as Customer
             </Link>
           </p>

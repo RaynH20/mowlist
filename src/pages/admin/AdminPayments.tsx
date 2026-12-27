@@ -201,8 +201,8 @@ export default function AdminPayments() {
             onClick={() => setFilter(f.id)}
             className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
               filter === f.id
-                ? 'bg-[#22C55E] text-white'
-                : 'bg-white text-slate-600 border border-slate-200 hover:border-[#22C55E]'
+                ? 'bg-[#2E7D46] text-white'
+                : 'bg-white text-slate-600 border border-slate-200 hover:border-[#2E7D46]'
             }`}
           >
             {f.label}

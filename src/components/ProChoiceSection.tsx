@@ -78,14 +78,14 @@ export default function ProChoiceSection({ providerId, proName, hadGateCode = fa
         <div className="grid grid-cols-1 gap-2 mt-2">
           <button onClick={() => act('keep')} disabled={busy !== null}
             className={`p-2.5 border rounded-lg text-left text-sm flex items-center gap-2 ${
-              current === 'keep' ? 'border-[#22C55E] bg-green-50/50' : 'border-slate-200'
+              current === 'keep' ? 'border-[#2E7D46] bg-green-50/50' : 'border-slate-200'
             }`}>
-            {busy === 'keep' ? <Loader2 size={14} className="animate-spin" /> : <Heart size={14} className="text-[#16A34A]" />}
+            {busy === 'keep' ? <Loader2 size={14} className="animate-spin" /> : <Heart size={14} className="text-[#1F5135]" />}
             <span><span className="font-semibold">Keep {first}</span><span className="text-slate-500 text-xs block">Make them your regular pro</span></span>
           </button>
           <button onClick={() => act('skip_next')} disabled={busy !== null}
             className={`p-2.5 border rounded-lg text-left text-sm flex items-center gap-2 ${
-              current === 'skip_next' ? 'border-[#22C55E] bg-green-50/50' : 'border-slate-200'
+              current === 'skip_next' ? 'border-[#2E7D46] bg-green-50/50' : 'border-slate-200'
             }`}>
             {busy === 'skip_next' ? <Loader2 size={14} className="animate-spin" /> : <Shuffle size={14} className="text-blue-600" />}
             <span>

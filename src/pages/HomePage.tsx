@@ -64,20 +64,20 @@ export default function HomePage() {
         {/* Dark overlay for legibility */}
         <div className="absolute inset-0 bg-gradient-to-br from-slate-900/80 via-slate-900/60 to-slate-900/80" aria-hidden="true" />
         {/* Subtle green tint at bottom */}
-        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#22C55E]/20 to-transparent" aria-hidden="true" />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#2E7D46]/20 to-transparent" aria-hidden="true" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 w-full">
           <div className="max-w-3xl">
             {/* Trust badge above headline */}
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 text-white text-sm font-medium px-3 py-1.5 rounded-full mb-6">
-              <Sparkles size={14} className="text-[#22C55E]" />
+              <Sparkles size={14} className="text-[#2E7D46]" />
               Now launching in Wilkes-Barre, PA
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-[1.05] tracking-tight mb-6">
               Your lawn,
               <br />
-              <span className="text-[#22C55E]">professionally mowed.</span>
+              <span className="text-[#2E7D46]">professionally mowed.</span>
             </h1>
 
             <p className="text-lg md:text-xl text-slate-200 mb-8 max-w-2xl leading-relaxed">
@@ -94,14 +94,14 @@ export default function HomePage() {
                     placeholder="Enter your ZIP code"
                     value={zipCode}
                     onChange={(e) => setZipCode(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3.5 rounded-xl text-slate-900 bg-white shadow-lg focus:ring-2 focus:ring-[#22C55E] focus:outline-none"
+                    className="w-full pl-10 pr-4 py-3.5 rounded-xl text-slate-900 bg-white shadow-lg focus:ring-2 focus:ring-[#2E7D46] focus:outline-none"
                     inputMode="numeric"
                     maxLength={5}
                   />
                 </div>
                 <button
                   type="submit"
-                  className="bg-[#22C55E] hover:bg-[#16A34A] text-white font-semibold px-6 py-3.5 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="bg-[#2E7D46] hover:bg-[#1F5135] text-white font-semibold px-6 py-3.5 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   Get Quote
                   <ArrowRight size={18} />
@@ -112,19 +112,19 @@ export default function HomePage() {
             {/* Trust indicators */}
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-200">
               <div className="flex items-center gap-1.5">
-                <CheckCircle size={14} className="text-[#22C55E]" />
+                <CheckCircle size={14} className="text-[#2E7D46]" />
                 <span>Card held, not charged, until you approve</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Award size={14} className="text-[#22C55E]" />
+                <Award size={14} className="text-[#2E7D46]" />
                 <span>Pros rated after every job</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Shield size={14} className="text-[#22C55E]" />
+                <Shield size={14} className="text-[#2E7D46]" />
                 <span>Before & after photos on every job</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle size={14} className="text-[#22C55E]" />
+                <CheckCircle size={14} className="text-[#2E7D46]" />
                 <span>24hr Done Right guarantee</span>
               </div>
             </div>
@@ -152,7 +152,7 @@ export default function HomePage() {
               { num: '24hr', label: 'Done Right guarantee' },
             ].map((s, i) => (
               <div key={i} className="text-center">
-                <div className="text-3xl md:text-4xl font-bold text-[#22C55E] mb-1">{s.num}</div>
+                <div className="text-3xl md:text-4xl font-bold text-[#3E9B55] mb-1">{s.num}</div>
                 <div className="text-sm text-slate-400">{s.label}</div>
               </div>
             ))}
@@ -163,7 +163,7 @@ export default function HomePage() {
       {/* ================================================================
           DONE RIGHT GUARANTEE — prominent trust banner
           ================================================================ */}
-      <section className="bg-gradient-to-r from-[#22C55E] to-[#16A34A] text-white">
+      <section className="bg-gradient-to-r from-[#2E7D46] to-[#1F5135] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12">
           <div className="grid md:grid-cols-3 gap-8 items-center">
             <div className="md:col-span-2 flex items-start gap-4">
@@ -201,9 +201,9 @@ export default function HomePage() {
       <section className="py-20 md:py-28 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
-            <p className="text-sm font-semibold text-[#22C55E] uppercase tracking-wider mb-2">How it works</p>
+            <p className="text-sm font-semibold text-[#2E7D46] uppercase tracking-wider mb-2">How it works</p>
             <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4">
-              A great-looking lawn in <span className="text-[#22C55E]">3 simple steps</span>
+              A great-looking lawn in <span className="text-[#2E7D46]">3 simple steps</span>
             </h2>
             <p className="text-lg text-slate-600 max-w-2xl mx-auto">
               No phone calls, no contracts, no haggling. Book online and we'll handle the rest.
@@ -236,7 +236,7 @@ export default function HomePage() {
             ].map((s, i) => (
               <div key={i} className="relative">
                 <div className="bg-white border border-slate-200 rounded-2xl p-6 hover:shadow-lg transition-shadow">
-                  <div className="w-12 h-12 bg-[#22C55E] rounded-xl flex items-center justify-center text-white font-bold text-lg mb-4 relative z-10">
+                  <div className="w-12 h-12 bg-[#2E7D46] rounded-xl flex items-center justify-center text-white font-bold text-lg mb-4 relative z-10">
                     {s.step}
                   </div>
                   <s.icon className="text-slate-400 mb-3" size={28} />
@@ -265,9 +265,9 @@ export default function HomePage() {
               </div>
             </div>
             <div className="order-1 md:order-2">
-              <p className="text-sm font-semibold text-[#22C55E] uppercase tracking-wider mb-2">The proof</p>
+              <p className="text-sm font-semibold text-[#2E7D46] uppercase tracking-wider mb-2">The proof</p>
               <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-6 leading-tight">
-                From overgrown to <span className="text-[#22C55E]">Instagram-worthy</span> in one visit.
+                From overgrown to <span className="text-[#2E7D46]">Instagram-worthy</span> in one visit.
               </h2>
               <p className="text-lg text-slate-600 mb-6">
                 Every MowList job ends with before and after photos, so you can see exactly what you're paying for before you approve it.
@@ -280,7 +280,7 @@ export default function HomePage() {
                   'Grass clippings removed from beds and curbs',
                 ].map((item, i) => (
                   <li key={i} className="flex items-start gap-2 text-slate-700">
-                    <CheckCircle size={20} className="text-[#22C55E] flex-shrink-0 mt-0.5" />
+                    <CheckCircle size={20} className="text-[#2E7D46] flex-shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -296,7 +296,7 @@ export default function HomePage() {
       <section className="py-20 md:py-28 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
-            <p className="text-sm font-semibold text-[#22C55E] uppercase tracking-wider mb-2">Why MowList</p>
+            <p className="text-sm font-semibold text-[#2E7D46] uppercase tracking-wider mb-2">Why MowList</p>
             <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4">
               Better than the guy down the street.
             </h2>
@@ -328,9 +328,9 @@ export default function HomePage() {
                 desc: 'Powered by Stripe. You only pay after the job is done. Refunded if you\'re not happy.',
               },
             ].map((b, i) => (
-              <div key={i} className="bg-slate-50 border border-slate-100 rounded-2xl p-6 hover:border-[#22C55E] hover:shadow-md transition-all">
-                <div className="w-11 h-11 bg-[#22C55E]/10 rounded-xl flex items-center justify-center mb-4">
-                  <b.icon className="text-[#22C55E]" size={22} />
+              <div key={i} className="bg-slate-50 border border-slate-100 rounded-2xl p-6 hover:border-[#2E7D46] hover:shadow-md transition-all">
+                <div className="w-11 h-11 bg-[#2E7D46]/10 rounded-xl flex items-center justify-center mb-4">
+                  <b.icon className="text-[#2E7D46]" size={22} />
                 </div>
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">{b.title}</h3>
                 <p className="text-slate-600 text-sm leading-relaxed">{b.desc}</p>
@@ -347,34 +347,34 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
-              <p className="text-sm font-semibold text-[#22C55E] uppercase tracking-wider mb-2">The people behind the mower</p>
+              <p className="text-sm font-semibold text-[#2E7D46] uppercase tracking-wider mb-2">The people behind the mower</p>
               <h2 className="text-3xl md:text-5xl font-bold mb-6 leading-tight">
-                Real pros. Real neighbors. <span className="text-[#22C55E]">Real accountability.</span>
+                Real pros. Real neighbors. <span className="text-[#2E7D46]">Real accountability.</span>
               </h2>
               <p className="text-lg text-slate-300 mb-8">
                 MowList pros are independent local lawn care businesses. They have skin in the game — their reputation, their earnings, their next booking all depend on doing right by you.
               </p>
               <div className="grid grid-cols-2 gap-6">
                 <div>
-                  <div className="text-3xl font-bold text-[#22C55E] mb-1">85%</div>
+                  <div className="text-3xl font-bold text-[#2E7D46] mb-1">85%</div>
                   <div className="text-sm text-slate-400">Of every job goes to the pro</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-[#22C55E] mb-1">90%</div>
+                  <div className="text-3xl font-bold text-[#2E7D46] mb-1">90%</div>
                   <div className="text-sm text-slate-400">For founding pros</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-[#22C55E] mb-1">$0</div>
+                  <div className="text-3xl font-bold text-[#2E7D46] mb-1">$0</div>
                   <div className="text-sm text-slate-400">Lead fees or sign-up costs</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-[#22C55E] mb-1">You</div>
+                  <div className="text-3xl font-bold text-[#2E7D46] mb-1">You</div>
                   <div className="text-sm text-slate-400">Choose which jobs to take</div>
                 </div>
               </div>
               <Link
                 to="/for-pros"
-                className="inline-flex items-center gap-2 mt-8 text-[#22C55E] hover:text-white font-semibold transition-colors"
+                className="inline-flex items-center gap-2 mt-8 text-[#2E7D46] hover:text-white font-semibold transition-colors"
               >
                 Learn how to become a MowList pro
                 <ArrowRight size={18} />
@@ -399,9 +399,9 @@ export default function HomePage() {
       <section className="py-20 md:py-28 bg-slate-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
-            <p className="text-sm font-semibold text-[#22C55E] uppercase tracking-wider mb-2">Pricing</p>
+            <p className="text-sm font-semibold text-[#2E7D46] uppercase tracking-wider mb-2">Pricing</p>
             <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4">
-              Simple, flat pricing. <span className="text-[#22C55E]">No surprises.</span>
+              Simple, flat pricing. <span className="text-[#2E7D46]">No surprises.</span>
             </h2>
             <p className="text-lg text-slate-600 max-w-2xl mx-auto">
               Lawn mowing only. Add extras at checkout. Cancel anytime.
@@ -423,7 +423,7 @@ export default function HomePage() {
                 }`}
               >
                 {plan.highlight && (
-                  <span className="inline-block text-xs font-bold bg-[#22C55E] text-white px-2 py-0.5 rounded-full mb-2">
+                  <span className="inline-block text-xs font-bold bg-[#2E7D46] text-white px-2 py-0.5 rounded-full mb-2">
                     Most popular
                   </span>
                 )}
@@ -446,7 +446,7 @@ export default function HomePage() {
           <div className="text-center">
             <Link
               to="/pricing"
-              className="inline-flex items-center gap-2 bg-[#22C55E] hover:bg-[#16A34A] text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition-all"
+              className="inline-flex items-center gap-2 bg-[#2E7D46] hover:bg-[#1F5135] text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition-all"
             >
               See full pricing & add-ons
               <ArrowRight size={18} />
@@ -458,7 +458,7 @@ export default function HomePage() {
       {/* ================================================================
           APP INFOGRAPHIC — phone mockup with feature
           ================================================================ */}
-      <section className="py-20 md:py-28 bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white">
+      <section className="py-20 md:py-28 bg-gradient-to-br from-[#2E7D46] to-[#1F5135] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
@@ -486,7 +486,7 @@ export default function HomePage() {
               </ul>
               <Link
                 to="/book"
-                className="inline-flex items-center gap-2 bg-white text-[#16A34A] hover:bg-slate-50 font-semibold px-6 py-3 rounded-xl shadow-md transition-all"
+                className="inline-flex items-center gap-2 bg-white text-[#1F5135] hover:bg-slate-50 font-semibold px-6 py-3 rounded-xl shadow-md transition-all"
               >
                 Start your first booking
                 <ArrowRight size={18} />
@@ -511,7 +511,7 @@ export default function HomePage() {
       <section className="py-20 md:py-28 bg-white">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <p className="text-sm font-semibold text-[#22C55E] uppercase tracking-wider mb-2">FAQ</p>
+            <p className="text-sm font-semibold text-[#2E7D46] uppercase tracking-wider mb-2">FAQ</p>
             <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4">
               Common questions
             </h2>
@@ -552,15 +552,15 @@ export default function HomePage() {
           ================================================================ */}
       <section className="py-20 md:py-28 bg-gradient-to-br from-slate-900 via-slate-900 to-[#1E40AF] text-white relative overflow-hidden">
         {/* Decorative gradient blob */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#22C55E]/20 rounded-full blur-3xl" aria-hidden="true" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#2E7D46]/20 rounded-full blur-3xl" aria-hidden="true" />
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#1E40AF]/30 rounded-full blur-3xl" aria-hidden="true" />
 
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <Award className="text-[#22C55E] mx-auto mb-6" size={48} />
+          <Award className="text-[#3E9B55] mx-auto mb-6" size={48} />
           <h2 className="text-4xl md:text-6xl font-bold mb-6 leading-tight">
             Your weekends back.
             <br />
-            <span className="text-[#22C55E]">Starting at $35.</span>
+            <span className="text-[#3E9B55]">Starting at $35.</span>
           </h2>
           <p className="text-xl text-slate-300 mb-10 max-w-2xl mx-auto">
             Book your first mow in about 60 seconds and see your price before you sign up.
@@ -575,14 +575,14 @@ export default function HomePage() {
                   placeholder="Enter your ZIP code"
                   value={zipCode}
                   onChange={(e) => setZipCode(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 rounded-xl text-slate-900 bg-slate-50 focus:ring-2 focus:ring-[#22C55E] focus:outline-none focus:bg-white"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl text-slate-900 bg-slate-50 focus:ring-2 focus:ring-[#2E7D46] focus:outline-none focus:bg-white"
                   inputMode="numeric"
                   maxLength={5}
                 />
               </div>
               <button
                 type="submit"
-                className="bg-[#22C55E] hover:bg-[#16A34A] text-white font-semibold px-6 py-3 rounded-xl transition-all flex items-center justify-center gap-2 whitespace-nowrap"
+                className="bg-[#2E7D46] hover:bg-[#1F5135] text-white font-semibold px-6 py-3 rounded-xl transition-all flex items-center justify-center gap-2 whitespace-nowrap"
               >
                 Get My Quote
                 <ArrowRight size={18} />

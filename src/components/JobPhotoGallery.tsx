@@ -257,7 +257,7 @@ export default function JobPhotoGallery({
             return (
               <div
                 key={photo.id}
-                className="relative group rounded-lg overflow-hidden border border-slate-200 bg-slate-100 cursor-pointer hover:border-[#22C55E] transition-colors"
+                className="relative group rounded-lg overflow-hidden border border-slate-200 bg-slate-100 cursor-pointer hover:border-[#2E7D46] transition-colors"
                 onClick={() => setSelectedPhoto(photo)}
               >
                 <img
@@ -271,7 +271,7 @@ export default function JobPhotoGallery({
                       photo.photo_type === 'before'
                         ? 'bg-blue-500 text-white'
                         : photo.photo_type === 'after'
-                        ? 'bg-[#22C55E] text-white'
+                        ? 'bg-[#2E7D46] text-white'
                         : 'bg-slate-700/80 text-white'
                     }`}
                   >
@@ -317,7 +317,7 @@ export default function JobPhotoGallery({
               <button
                 onClick={() => setShowUploadOptions(!showUploadOptions)}
                 disabled={uploading}
-                className="w-full h-full rounded-lg border-2 border-dashed border-slate-300 hover:border-[#22C55E] bg-slate-50 hover:bg-green-50 transition-colors flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-[#22C55E] disabled:opacity-50"
+                className="w-full h-full rounded-lg border-2 border-dashed border-slate-300 hover:border-[#2E7D46] bg-slate-50 hover:bg-green-50 transition-colors flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-[#2E7D46] disabled:opacity-50"
               >
                 {uploading ? (
                   <>
@@ -337,14 +337,14 @@ export default function JobPhotoGallery({
                 <div className="absolute z-10 bottom-full mb-2 left-0 right-0 bg-white border border-slate-200 rounded-xl shadow-lg p-2 flex flex-col gap-1">
                   <button
                     onClick={() => cameraInputRef.current?.click()}
-                    className="flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-green-50 hover:text-[#16A34A] rounded-lg text-left"
+                    className="flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-green-50 hover:text-[#1F5135] rounded-lg text-left"
                   >
                     <Camera size={16} />
                     Take photo
                   </button>
                   <button
                     onClick={() => galleryInputRef.current?.click()}
-                    className="flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-green-50 hover:text-[#16A34A] rounded-lg text-left"
+                    className="flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-green-50 hover:text-[#1F5135] rounded-lg text-left"
                   >
                     <ImagePlus size={16} />
                     Choose from gallery
@@ -360,7 +360,7 @@ export default function JobPhotoGallery({
             <button
               onClick={() => cameraInputRef.current?.click()}
               disabled={uploading}
-              className="p-6 rounded-xl border-2 border-[#22C55E] bg-green-50 hover:bg-green-100 transition-colors flex flex-col items-center justify-center gap-2 text-[#16A34A] disabled:opacity-50"
+              className="p-6 rounded-xl border-2 border-[#2E7D46] bg-green-50 hover:bg-green-100 transition-colors flex flex-col items-center justify-center gap-2 text-[#1F5135] disabled:opacity-50"
             >
               {uploading ? <Loader2 className="animate-spin" size={24} /> : <Camera size={28} />}
               <span className="font-semibold text-sm">Take photo</span>

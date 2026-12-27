@@ -378,7 +378,7 @@ const openJobs = availableJobs;
     return (
       <div className="p-4 md:p-6 flex items-center justify-center min-h-[400px]">
         <div className="text-center">
-          <Loader2 size={32} className="animate-spin text-[#22C55E] mx-auto mb-3" />
+          <Loader2 size={32} className="animate-spin text-[#2E7D46] mx-auto mb-3" />
           <p className="text-slate-500">Loading jobs…</p>
         </div>
       </div>
@@ -392,11 +392,11 @@ const openJobs = availableJobs;
     return (
       <div className="p-4 md:p-6 max-w-3xl">
         {toast && (
-          <div className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg text-white font-medium ${toast.type === 'success' ? 'bg-[#22C55E]' : 'bg-red-500'}`}>
+          <div className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg text-white font-medium ${toast.type === 'success' ? 'bg-[#2E7D46]' : 'bg-red-500'}`}>
             {toast.message}
           </div>
         )}
-        <Link to="/pro/jobs" className="inline-block text-sm text-slate-500 hover:text-[#16A34A] mb-4">← My Jobs</Link>
+        <Link to="/pro/jobs" className="inline-block text-sm text-slate-500 hover:text-[#1F5135] mb-4">← My Jobs</Link>
         <ProJobCard
           job={focusedJob}
           expanded
@@ -430,7 +430,7 @@ const openJobs = availableJobs;
           <h2 className="text-base font-bold text-slate-900">{title}</h2>
           <span className="text-xs font-semibold text-slate-500 bg-slate-100 rounded-full px-2 py-0.5">{jobs.length}</span>
           {opts.collapsedByDefault && (
-            <span className="ml-auto text-xs font-semibold text-[#16A34A]">{open ? 'Hide' : 'Show'}</span>
+            <span className="ml-auto text-xs font-semibold text-[#1F5135]">{open ? 'Hide' : 'Show'}</span>
           )}
         </button>
         <p className="text-xs text-slate-500 mb-3">{hint}</p>
@@ -484,7 +484,7 @@ const openJobs = availableJobs;
       {toast && (
         <div
           className={`fixed top-4 right-4 z-[1200] px-4 py-3 rounded-lg shadow-lg text-white font-medium animate-pulse ${
-            toast.type === 'success' ? 'bg-[#22C55E]' : 'bg-red-500'
+            toast.type === 'success' ? 'bg-[#2E7D46]' : 'bg-red-500'
           }`}
         >
           {toast.message}
@@ -544,7 +544,7 @@ const openJobs = availableJobs;
             locationPermission === false
               ? 'bg-red-500'
               : isLocationTracking
-              ? 'bg-[#22C55E]'
+              ? 'bg-[#2E7D46]'
               : 'bg-amber-500'
           }`}>
             <MapPin className="text-white" size={16} />
@@ -579,7 +579,7 @@ const openJobs = availableJobs;
           </div>
           {isLocationTracking && (
             <span className="text-xs text-green-700 font-medium flex-shrink-0 flex items-center gap-1">
-              <span className="w-2 h-2 bg-[#22C55E] rounded-full animate-pulse" />
+              <span className="w-2 h-2 bg-[#2E7D46] rounded-full animate-pulse" />
               Live
             </span>
           )}
@@ -601,16 +601,16 @@ const openJobs = availableJobs;
               {nextJob ? (
                 <p className="text-sm text-slate-500 mt-1">
                   Next up: {formatDate(nextJob.scheduled_date)}{nextJob.address_city ? ` in ${nextJob.address_city}` : ''}.{' '}
-                  <Link to="/pro/jobs" className="font-semibold text-[#16A34A]">See My Jobs</Link>
+                  <Link to="/pro/jobs" className="font-semibold text-[#1F5135]">See My Jobs</Link>
                 </p>
               ) : groups.coming.length > 0 ? (
                 <p className="text-sm text-slate-500 mt-1">
                   You have {groups.coming.length} upcoming job{groups.coming.length === 1 ? '' : 's'}.{' '}
-                  <Link to="/pro/jobs" className="font-semibold text-[#16A34A]">See My Jobs</Link>
+                  <Link to="/pro/jobs" className="font-semibold text-[#1F5135]">See My Jobs</Link>
                 </p>
               ) : (
                 <p className="text-sm text-slate-500 mt-1">
-                  <Link to="/pro/available" className="font-semibold text-[#16A34A]">Find jobs near you</Link>
+                  <Link to="/pro/available" className="font-semibold text-[#1F5135]">Find jobs near you</Link>
                 </p>
               )}
             </div>
@@ -618,7 +618,7 @@ const openJobs = availableJobs;
           {todayStops.length + weekStops.length > 0 && (
             <section className="mt-2 mb-4 bg-white rounded-xl border border-slate-100 shadow-sm p-3">
               <div className="flex items-center gap-2">
-                <MapIcon size={18} className="text-[#16A34A]" />
+                <MapIcon size={18} className="text-[#1F5135]" />
                 <h2 className="text-base font-bold text-slate-900">Map</h2>
                 <span className="text-xs text-slate-500">
                   {todayStops.length} today{weekStops.length > 0 ? ` · ${weekStops.length} this week` : ''}
@@ -627,7 +627,7 @@ const openJobs = availableJobs;
                   type="button"
                   onClick={() => setTodayMapOpen(!todayMapOpen)}
                   aria-expanded={todayMapOpen}
-                  className="ml-auto min-h-[44px] px-3 text-sm font-semibold text-[#16A34A]"
+                  className="ml-auto min-h-[44px] px-3 text-sm font-semibold text-[#1F5135]"
                 >
                   {todayMapOpen ? 'Hide map' : 'Show map'}
                 </button>
@@ -694,7 +694,7 @@ const openJobs = availableJobs;
                 onClick={() => { setFindMode(id); setMapSelected(null) }}
                 aria-pressed={findMode === id}
                 className={`min-h-[44px] min-w-[64px] px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors ${
-                  findMode === id ? 'bg-[#22C55E] text-white' : 'text-slate-600 hover:bg-slate-50'
+                  findMode === id ? 'bg-[#2E7D46] text-white' : 'text-slate-600 hover:bg-slate-50'
                 }`}
               >
                 <Icon size={16} /> {label}
@@ -774,7 +774,7 @@ const openJobs = availableJobs;
           {activeAssigned.length === 0 && completedAssigned.length === 0 && recentCancels.length === 0 && (
             <div className="text-center py-10 bg-white rounded-xl border border-slate-100">
               <p className="font-semibold text-slate-900">No jobs yet</p>
-              <p className="text-sm text-slate-500 mt-1"><Link to="/pro/available" className="font-semibold text-[#16A34A]">Find jobs near you</Link></p>
+              <p className="text-sm text-slate-500 mt-1"><Link to="/pro/available" className="font-semibold text-[#1F5135]">Find jobs near you</Link></p>
             </div>
           )}
         </div>
@@ -871,7 +871,7 @@ function AvailableJobCard({
                 className="w-10 h-10 rounded-full object-cover border border-slate-200"
               />
             ) : (
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#22C55E] to-[#1E40AF] text-white font-semibold flex items-center justify-center text-sm">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#2E7D46] to-[#1E40AF] text-white font-semibold flex items-center justify-center text-sm">
                 {(job.customer_name || '?').charAt(0).toUpperCase()}
               </div>
             )}
@@ -885,7 +885,7 @@ function AvailableJobCard({
           </div>
           <button
             onClick={onToggle}
-            className="text-[#22C55E] text-sm font-medium flex items-center gap-1 min-h-[44px] -my-2 flex-shrink-0"
+            className="text-[#2E7D46] text-sm font-medium flex items-center gap-1 min-h-[44px] -my-2 flex-shrink-0"
           >
             {expanded ? 'Hide details' : 'View details'}
             {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
@@ -973,7 +973,7 @@ function AvailableJobCard({
           <button
             onClick={onAccept}
             disabled={actionInProgress}
-            className="flex-1 bg-[#22C55E] text-white py-3 rounded-xl font-semibold hover:bg-[#16A34A] transition-colors flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
+            className="flex-1 bg-[#2E7D46] text-white py-3 rounded-xl font-semibold hover:bg-[#1F5135] transition-colors flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
           >
             {actionInProgress ? <Loader2 size={18} className="animate-spin" /> : <Check size={18} />}
             Claim

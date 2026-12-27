@@ -247,7 +247,7 @@ export default function AccountSettings() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="animate-spin text-[#22C55E]" size={32} />
+        <Loader2 className="animate-spin text-[#2E7D46]" size={32} />
       </div>
     )
   }
@@ -285,7 +285,7 @@ export default function AccountSettings() {
                 (() => {
                   const preset = PRESET_AVATARS.find(p => `preset:${p.id}` === avatarUrl)
                   return (
-                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#22C55E] to-[#1E40AF] flex items-center justify-center text-3xl">
+                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#2E7D46] to-[#1E40AF] flex items-center justify-center text-3xl">
                       {preset?.emoji || '👤'}
                     </div>
                   )
@@ -297,14 +297,14 @@ export default function AccountSettings() {
                   className="w-20 h-20 rounded-full object-cover border-2 border-slate-200"
                 />
               ) : (
-                <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#22C55E] to-[#1E40AF] text-white font-bold text-2xl flex items-center justify-center">
+                <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#2E7D46] to-[#1E40AF] text-white font-bold text-2xl flex items-center justify-center">
                   {(formData.firstName?.[0] || formData.email?.[0] || '?').toUpperCase()}
                 </div>
               )}
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploadingAvatar}
-                className="absolute bottom-0 right-0 w-7 h-7 bg-[#22C55E] text-white rounded-full flex items-center justify-center hover:bg-[#16A34A] transition-colors shadow-md disabled:opacity-50"
+                className="absolute bottom-0 right-0 w-7 h-7 bg-[#2E7D46] text-white rounded-full flex items-center justify-center hover:bg-[#1F5135] transition-colors shadow-md disabled:opacity-50"
                 title="Upload photo"
               >
                 {uploadingAvatar ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
@@ -356,7 +356,7 @@ export default function AccountSettings() {
                   <button
                     key={preset.id}
                     onClick={() => handlePresetAvatar(preset)}
-                    className="aspect-square bg-white border-2 border-slate-200 rounded-lg flex items-center justify-center text-2xl hover:border-[#22C55E] hover:bg-green-50 transition-colors"
+                    className="aspect-square bg-white border-2 border-slate-200 rounded-lg flex items-center justify-center text-2xl hover:border-[#2E7D46] hover:bg-green-50 transition-colors"
                     title={preset.label}
                   >
                     {preset.emoji}
@@ -377,7 +377,7 @@ export default function AccountSettings() {
                   type="text"
                   value={formData.firstName}
                   onChange={(e) => handleChange('firstName', e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                 />
               </div>
             </div>
@@ -389,7 +389,7 @@ export default function AccountSettings() {
                   type="text"
                   value={formData.lastName}
                   onChange={(e) => handleChange('lastName', e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                 />
               </div>
             </div>
@@ -417,7 +417,7 @@ export default function AccountSettings() {
                 type="tel"
                 value={formData.phone}
                 onChange={(e) => handleChange('phone', e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                 placeholder="(555) 123-4567"
               />
             </div>
@@ -434,7 +434,7 @@ export default function AccountSettings() {
                   type="text"
                   value={formData.address}
                   onChange={(e) => handleChange('address', e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                 />
               </div>
             </div>
@@ -446,7 +446,7 @@ export default function AccountSettings() {
                   type="text"
                   value={formData.city}
                   onChange={(e) => handleChange('city', e.target.value)}
-                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                 />
               </div>
               <div>
@@ -455,7 +455,7 @@ export default function AccountSettings() {
                   type="text"
                   value={formData.state}
                   onChange={(e) => handleChange('state', e.target.value)}
-                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                 />
               </div>
               <div>
@@ -464,7 +464,7 @@ export default function AccountSettings() {
                   type="text"
                   value={formData.zipCode}
                   onChange={(e) => handleChange('zipCode', e.target.value)}
-                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                 />
               </div>
             </div>
@@ -473,7 +473,7 @@ export default function AccountSettings() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="mt-6 bg-[#22C55E] text-white px-6 py-3 rounded-lg font-medium hover:bg-[#16A34A] transition-colors inline-flex items-center gap-2 disabled:opacity-50"
+            className="mt-6 bg-[#2E7D46] text-white px-6 py-3 rounded-lg font-medium hover:bg-[#1F5135] transition-colors inline-flex items-center gap-2 disabled:opacity-50"
           >
             {saving ? <Loader2 size={20} className="animate-spin" /> : <Save size={20} />}
             {saving ? 'Saving...' : 'Save Changes'}

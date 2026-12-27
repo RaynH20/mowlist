@@ -44,7 +44,7 @@ export default function CityPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Hero */}
         <div className="text-center py-10">
-          <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#16A34A] bg-green-50 px-3 py-1 rounded-full mb-4">
+          <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1F5135] bg-green-50 px-3 py-1 rounded-full mb-4">
             <MapPin size={14} /> {city.city}, {STATE_NAMES[city.stateCode] || city.stateCode}
           </p>
           <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">
@@ -56,7 +56,7 @@ export default function CityPage() {
           </p>
           <Link
             to={bookZip ? `/book?zip=${bookZip}` : '/book'}
-            className="inline-flex items-center gap-2 bg-[#22C55E] text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-[#16A34A] transition-colors"
+            className="inline-flex items-center gap-2 bg-[#2E7D46] text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-[#1F5135] transition-colors"
           >
             Book a mow in {city.city} <ArrowRight size={20} />
           </Link>
@@ -95,7 +95,7 @@ export default function CityPage() {
           ].map((f) => (
             <div key={f.title} className="text-center">
               <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <f.icon className="text-[#22C55E]" size={22} />
+                <f.icon className="text-[#2E7D46]" size={22} />
               </div>
               <h3 className="font-semibold text-slate-900">{f.title}</h3>
               <p className="text-sm text-slate-600 mt-1">{f.body}</p>
@@ -109,7 +109,7 @@ export default function CityPage() {
           <p className="text-slate-600 mb-5">
             Keep 85% of every job (90% as a founding pro). No lead fees, paid by card.
           </p>
-          <Link to="/for-pros" className="inline-flex items-center gap-2 text-[#16A34A] font-semibold hover:underline">
+          <Link to="/for-pros" className="inline-flex items-center gap-2 text-[#1F5135] font-semibold hover:underline">
             Become a MowList pro <ArrowRight size={16} />
           </Link>
         </section>
@@ -123,7 +123,7 @@ export default function CityPage() {
                 <Link
                   key={c.city}
                   to={`/lawn-mowing/${citySlug(c)}`}
-                  className="inline-flex items-center gap-1.5 text-sm border border-slate-200 rounded-full px-3 py-1.5 text-slate-700 hover:border-[#22C55E] hover:text-[#16A34A]"
+                  className="inline-flex items-center gap-1.5 text-sm border border-slate-200 rounded-full px-3 py-1.5 text-slate-700 hover:border-[#2E7D46] hover:text-[#1F5135]"
                 >
                   <CheckCircle size={14} /> {c.city}, {c.stateCode}
                 </Link>

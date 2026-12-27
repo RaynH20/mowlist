@@ -35,14 +35,14 @@ export default function HomePage() {
           <div className="bg-white px-3 py-2 border-b">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 bg-[#22C55E] rounded-md flex items-center justify-center">
+                <div className="w-6 h-6 bg-[#2E7D46] rounded-md flex items-center justify-center">
                   <Scissors className="text-white" size={12} />
                 </div>
                 <span className="font-bold text-slate-900 text-sm">MowList</span>
               </div>
               <div className="text-right">
                 <div className="text-[10px] text-slate-500">Status</div>
-                <div className="text-xs font-bold text-[#22C55E]">Completed</div>
+                <div className="text-xs font-bold text-[#2E7D46]">Completed</div>
               </div>
             </div>
           </div>
@@ -61,7 +61,7 @@ export default function HomePage() {
 
             {/* Completion Badge */}
             <div className="bg-white rounded-full p-3 shadow-lg">
-              <div className="w-12 h-12 bg-[#22C55E] rounded-full flex items-center justify-center">
+              <div className="w-12 h-12 bg-[#2E7D46] rounded-full flex items-center justify-center">
                 <Check className="text-white" size={24} />
               </div>
             </div>
@@ -79,7 +79,7 @@ export default function HomePage() {
             <div className="bg-slate-50 rounded-xl p-3">
               {/* Completion Time */}
               <div className="flex items-center gap-2 mb-3 pb-3 border-b border-slate-200">
-                <Clock className="text-[#22C55E]" size={16} />
+                <Clock className="text-[#2E7D46]" size={16} />
                 <div>
                   <div className="font-semibold text-slate-900 text-xs">Finished at 10:42 AM</div>
                   <div className="text-[10px] text-slate-500">Today</div>
@@ -97,7 +97,7 @@ export default function HomePage() {
 
               {/* Service Info */}
               <div className="flex items-center gap-2 mb-2">
-                <Scissors className="text-[#22C55E]" size={14} />
+                <Scissors className="text-[#2E7D46]" size={14} />
                 <div>
                   <div className="font-semibold text-slate-900 text-xs">Lawn Mowing + Edging</div>
                   <div className="text-[10px] text-slate-500">Weekly Service</div>
@@ -126,7 +126,7 @@ export default function HomePage() {
                 <div className="font-medium text-slate-900 text-xs">Mike Johnson</div>
                 <div className="text-[10px] text-slate-500">Your lawn pro</div>
               </div>
-              <button className="text-[#22C55E] text-xs font-medium">
+              <button className="text-[#2E7D46] text-xs font-medium">
                 Book Again
               </button>
             </div>
@@ -219,7 +219,7 @@ export default function HomePage() {
             {/* Brand Block */}
             <div className="text-center mb-6">
               <h1 className="text-2xl font-bold text-slate-900 mb-3">
-                Find a trusted local <span className="text-[#22C55E]">lawn pro</span> in minutes
+                Find a trusted local <span className="text-[#2E7D46]">lawn pro</span> in minutes
               </h1>
               <p className="text-base text-slate-600 mb-6">
                 Book one-time or recurring lawn mowing, get service updates in real time, and keep your yard handled even when you're not home.
@@ -235,12 +235,12 @@ export default function HomePage() {
                       placeholder="Enter your zip code"
                       value={zipCode}
                       onChange={(e) => setZipCode(e.target.value)}
-                      className="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#22C55E] focus:border-transparent text-base"
+                      className="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent text-base"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="bg-[#22C55E] text-white px-6 py-3 rounded-xl font-semibold hover:bg-[#16A34A] transition-colors flex items-center justify-center gap-2"
+                    className="bg-[#2E7D46] text-white px-6 py-3 rounded-xl font-semibold hover:bg-[#1F5135] transition-colors flex items-center justify-center gap-2"
                   >
                     <Search size={18} />
                     Get Started
@@ -251,15 +251,15 @@ export default function HomePage() {
               {/* Trust Badges - Simplified for mobile */}
               <div className="flex flex-wrap justify-center gap-4 text-slate-600">
                 <div className="flex items-center gap-1.5 text-xs">
-                  <Calendar className="text-[#22C55E]" size={14} />
+                  <Calendar className="text-[#2E7D46]" size={14} />
                   <span>Easy Booking</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs">
-                  <Clock className="text-[#22C55E]" size={14} />
+                  <Clock className="text-[#2E7D46]" size={14} />
                   <span>Real-Time</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs">
-                  <RefreshCw className="text-[#22C55E]" size={14} />
+                  <RefreshCw className="text-[#2E7D46]" size={14} />
                   <span>Weekly</span>
                 </div>
               </div>
@@ -283,7 +283,7 @@ export default function HomePage() {
             <div className="text-center lg:text-left">
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 drop-shadow-lg">
                 Find a trusted local <br/>
-                <span className="text-[#22C55E]">lawn pro</span> in minutes
+                <span className="text-[#2E7D46]">lawn pro</span> in minutes
               </h1>
               <p className="text-xl text-white/90 mb-10 max-w-xl mx-auto lg:mx-0 drop-shadow-md">
                 Book one-time or recurring lawn mowing, get service updates in real time, and keep your yard handled even when you're not home.
@@ -299,12 +299,12 @@ export default function HomePage() {
                       placeholder="Enter your zip code"
                       value={zipCode}
                       onChange={(e) => setZipCode(e.target.value)}
-                      className="w-full pl-12 pr-4 py-4 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#22C55E] focus:border-transparent text-lg"
+                      className="w-full pl-12 pr-4 py-4 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent text-lg"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="bg-[#22C55E] text-white px-8 py-4 rounded-xl font-semibold text-lg hover:bg-[#16A34A] transition-colors flex items-center justify-center gap-2"
+                    className="bg-[#2E7D46] text-white px-8 py-4 rounded-xl font-semibold text-lg hover:bg-[#1F5135] transition-colors flex items-center justify-center gap-2"
                   >
                     <Search size={20} />
                     Get Started
@@ -315,15 +315,15 @@ export default function HomePage() {
               {/* Trust Badges */}
               <div className="flex flex-wrap justify-center lg:justify-start gap-6 text-white">
                 <div className="flex items-center gap-2">
-                  <Calendar className="text-[#22C55E]" size={20} />
+                  <Calendar className="text-[#2E7D46]" size={20} />
                   <span className="font-medium">Easy Online Booking</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Clock className="text-[#22C55E]" size={20} />
+                  <Clock className="text-[#2E7D46]" size={20} />
                   <span className="font-medium">Real-Time Updates</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <RefreshCw className="text-[#22C55E]" size={20} />
+                  <RefreshCw className="text-[#2E7D46]" size={20} />
                   <span className="font-medium">Weekly or Biweekly</span>
                 </div>
               </div>
@@ -349,7 +349,7 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
                 to="/signup/pro"
-                className="bg-[#22C55E] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#16A34A] transition-colors text-center whitespace-nowrap"
+                className="bg-[#2E7D46] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#1F5135] transition-colors text-center whitespace-nowrap"
               >
                 Start Earning
               </Link>
@@ -376,9 +376,9 @@ export default function HomePage() {
             {steps.map((step, index) => (
               <div key={index} className="text-center p-8">
                 <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <step.icon className="text-[#22C55E]" size={32} />
+                  <step.icon className="text-[#2E7D46]" size={32} />
                 </div>
-                <div className="text-[#22C55E] font-bold text-xl mb-2">Step {step.number}</div>
+                <div className="text-[#2E7D46] font-bold text-xl mb-2">Step {step.number}</div>
                 <h3 className="text-xl font-semibold text-slate-900 mb-2">{step.title}</h3>
                 <p className="text-slate-600">{step.description}</p>
               </div>
@@ -399,7 +399,7 @@ export default function HomePage() {
             {features.map((feature, index) => (
               <div key={index} className="bg-white rounded-xl p-6 shadow-sm">
                 <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mb-4">
-                  <feature.icon className="text-[#22C55E]" size={28} />
+                  <feature.icon className="text-[#2E7D46]" size={28} />
                 </div>
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">{feature.title}</h3>
                 <p className="text-slate-600 text-sm">{feature.description}</p>
@@ -421,28 +421,28 @@ export default function HomePage() {
             {/* Right: Text Content */}
             <div className="order-1 lg:order-2 text-center lg:text-left">
               <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-                Track your service in <span className="text-[#22C55E]">real time</span>
+                Track your service in <span className="text-[#2E7D46]">real time</span>
               </h2>
               <p className="text-xl text-slate-600 mb-8">
                 Never wonder when your pro will arrive. Get instant updates on their way, watch them complete the job, and rate your experience — all from your phone.
               </p>
               <ul className="space-y-4 mb-8 text-left">
                 <li className="flex items-start gap-3">
-                  <CheckCircle className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                  <CheckCircle className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                   <span className="text-slate-700">See when your pro is on the way with live tracking</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <CheckCircle className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                  <CheckCircle className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                   <span className="text-slate-700">Get notified when work begins and when it's complete</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <CheckCircle className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                  <CheckCircle className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                   <span className="text-slate-700">Rate your experience and book again with one tap</span>
                 </li>
               </ul>
               <Link
                 to="/book"
-                className="inline-flex items-center gap-2 bg-[#22C55E] text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#16A34A] transition-colors"
+                className="inline-flex items-center gap-2 bg-[#2E7D46] text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#1F5135] transition-colors"
               >
                 Book Your First Service <ArrowRight size={20} />
               </Link>
@@ -457,32 +457,32 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-                Recurring Service, <span className="text-[#22C55E]">Made Easy</span>
+                Recurring Service, <span className="text-[#2E7D46]">Made Easy</span>
               </h2>
               <p className="text-xl text-slate-600 mb-6">
                 Set up weekly or biweekly service and never worry about mowing again. Skip, pause, or cancel anytime.
               </p>
               <ul className="space-y-4 mb-8">
                 <li className="flex items-center gap-3">
-                  <CheckCircle className="text-[#22C55E]" size={20} />
+                  <CheckCircle className="text-[#2E7D46]" size={20} />
                   <span className="text-slate-700">Consistent, reliable service</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <CheckCircle className="text-[#22C55E]" size={20} />
+                  <CheckCircle className="text-[#2E7D46]" size={20} />
                   <span className="text-slate-700">Skip a visit when you need to</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <CheckCircle className="text-[#22C55E]" size={20} />
+                  <CheckCircle className="text-[#2E7D46]" size={20} />
                   <span className="text-slate-700">Same pro every time when possible</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <CheckCircle className="text-[#22C55E]" size={20} />
+                  <CheckCircle className="text-[#2E7D46]" size={20} />
                   <span className="text-slate-700">Easy online management</span>
                 </li>
               </ul>
               <Link
                 to="/book"
-                className="inline-flex items-center gap-2 bg-[#22C55E] text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#16A34A] transition-colors"
+                className="inline-flex items-center gap-2 bg-[#2E7D46] text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#1F5135] transition-colors"
               >
                 Book Recurring Service <ArrowRight size={20} />
               </Link>
@@ -493,15 +493,15 @@ export default function HomePage() {
                 <div className="space-y-3">
                   <div className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
                     <span className="text-slate-700">Small Yard</span>
-                    <span className="font-semibold text-[#22C55E]">$35/week</span>
+                    <span className="font-semibold text-[#2E7D46]">$35/week</span>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
                     <span className="text-slate-700">Medium Yard</span>
-                    <span className="font-semibold text-[#22C55E]">$45/week</span>
+                    <span className="font-semibold text-[#2E7D46]">$45/week</span>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
                     <span className="text-slate-700">Large Yard</span>
-                    <span className="font-semibold text-[#22C55E]">$65/week</span>
+                    <span className="font-semibold text-[#2E7D46]">$65/week</span>
                   </div>
                 </div>
                 <p className="text-sm text-slate-500 mt-4">One-time service also available</p>
@@ -557,7 +557,7 @@ export default function HomePage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               to="/book"
-              className="bg-[#22C55E] text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-[#16A34A] transition-colors"
+              className="bg-[#2E7D46] text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-[#1F5135] transition-colors"
             >
               Book Lawn Service
             </Link>

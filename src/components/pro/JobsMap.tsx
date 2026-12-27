@@ -42,7 +42,7 @@ const MILE_M = 1609.34
 
 // Full literal class strings so Tailwind keeps them.
 const PIN_CLASSES: Record<MapPinKind, string> = {
-  payout: 'bg-[#22C55E] text-white border-white',
+  payout: 'bg-[#2E7D46] text-white border-white',
   stop: 'bg-blue-600 text-white border-white',
   now: 'bg-violet-600 text-white border-white',
   problem: 'bg-red-600 text-white border-white',
@@ -168,7 +168,7 @@ export default function JobsMap({ pins, selectedId, onSelect, serviceArea, heigh
           <Circle
             center={[serviceArea.lat, serviceArea.lng]}
             radius={serviceArea.radiusMiles * MILE_M}
-            pathOptions={{ color: '#22C55E', weight: 1, opacity: 0.5, fillOpacity: 0.04, dashArray: '4 6' }}
+            pathOptions={{ color: '#2E7D46', weight: 1, opacity: 0.5, fillOpacity: 0.04, dashArray: '4 6' }}
             interactive={false}
           />
         )}
@@ -176,7 +176,7 @@ export default function JobsMap({ pins, selectedId, onSelect, serviceArea, heigh
           <Circle
             center={[selected.lat, selected.lng]}
             radius={0.3 * MILE_M}
-            pathOptions={{ color: '#16A34A', weight: 1, fillOpacity: 0.12 }}
+            pathOptions={{ color: '#1F5135', weight: 1, fillOpacity: 0.12 }}
             interactive={false}
           />
         )}

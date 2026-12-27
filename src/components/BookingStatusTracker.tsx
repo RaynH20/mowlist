@@ -114,8 +114,8 @@ export default function BookingStatusTracker({
             </div>
           )}
           {hasActiveTracking && (
-            <div className="inline-flex items-center gap-2 bg-[#22C55E]/10 text-[#16A34A] text-sm font-semibold px-3 py-1.5 rounded-full animate-pulse">
-              <span className="w-2 h-2 bg-[#22C55E] rounded-full" />
+            <div className="inline-flex items-center gap-2 bg-[#2E7D46]/10 text-[#1F5135] text-sm font-semibold px-3 py-1.5 rounded-full animate-pulse">
+              <span className="w-2 h-2 bg-[#2E7D46] rounded-full" />
               Live tracking active
             </div>
           )}
@@ -185,7 +185,7 @@ export default function BookingStatusTracker({
                 {i > 0 && (
                   <div
                     className={`hidden md:block absolute top-5 -left-1/2 w-full h-0.5 ${
-                      isCompleted || isCurrent ? 'bg-[#22C55E]' : 'bg-slate-200'
+                      isCompleted || isCurrent ? 'bg-[#2E7D46]' : 'bg-slate-200'
                     }`}
                     aria-hidden="true"
                   />
@@ -195,9 +195,9 @@ export default function BookingStatusTracker({
                 <div
                   className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 relative z-10 ${
                     isCompleted
-                      ? 'bg-[#22C55E] text-white'
+                      ? 'bg-[#2E7D46] text-white'
                       : isCurrent
-                      ? 'bg-[#22C55E] text-white ring-4 ring-[#22C55E]/20'
+                      ? 'bg-[#2E7D46] text-white ring-4 ring-[#2E7D46]/20'
                       : 'bg-slate-100 text-slate-400'
                   }`}
                 >
@@ -208,7 +208,7 @@ export default function BookingStatusTracker({
                 <div className="md:text-center md:mt-2 md:w-full md:px-1">
                   <div
                     className={`text-xs md:text-[11px] lg:text-xs font-semibold leading-tight ${
-                      isCurrent ? 'text-[#16A34A]' : isCompleted ? 'text-slate-900' : 'text-slate-400'
+                      isCurrent ? 'text-[#1F5135]' : isCompleted ? 'text-slate-900' : 'text-slate-400'
                     }`}
                   >
                     {step.label}
@@ -274,7 +274,7 @@ export default function BookingStatusTracker({
             </ErrorBoundary>
           ) : (
             <div className="bg-white rounded-xl border border-blue-100 p-4 flex items-start gap-3">
-              <div className="w-2 h-2 bg-[#22C55E] rounded-full animate-pulse mt-2 flex-shrink-0" />
+              <div className="w-2 h-2 bg-[#2E7D46] rounded-full animate-pulse mt-2 flex-shrink-0" />
               <div>
                 <p className="text-sm font-medium text-slate-900">
                   {status === 'on_the_way' && 'Your pro is heading to you'}

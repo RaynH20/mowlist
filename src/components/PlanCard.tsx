@@ -84,7 +84,7 @@ export default function PlanCard({ plan, onChanged, collapsible = false, address
           className="w-full flex items-center gap-3 text-left min-h-[44px] -my-1"
         >
           <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-            <Repeat size={18} className="text-[#16A34A]" />
+            <Repeat size={18} className="text-[#1F5135]" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-slate-900">{summary}</p>
@@ -97,7 +97,7 @@ export default function PlanCard({ plan, onChanged, collapsible = false, address
       ) : (
       <div className="flex items-start gap-3">
         <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-          <Repeat size={18} className="text-[#16A34A]" />
+          <Repeat size={18} className="text-[#1F5135]" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-slate-900">Your plan · {frequencyLabel(plan.frequency)}</p>
@@ -120,7 +120,7 @@ export default function PlanCard({ plan, onChanged, collapsible = false, address
             onClick={() => choose(p.id)}
             disabled={saving !== null}
             className={`p-3 border text-left rounded-xl transition-all flex justify-between items-start gap-2 ${
-              preference === p.id ? 'border-[#22C55E] bg-green-50/50' : 'border-slate-200'
+              preference === p.id ? 'border-[#2E7D46] bg-green-50/50' : 'border-slate-200'
             }`}
           >
             <div>
@@ -129,7 +129,7 @@ export default function PlanCard({ plan, onChanged, collapsible = false, address
             </div>
             {saving === p.id
               ? <Loader2 size={14} className="animate-spin text-slate-400 mt-0.5" />
-              : preference === p.id && <Check size={14} className="text-[#22C55E] flex-shrink-0 mt-0.5" />}
+              : preference === p.id && <Check size={14} className="text-[#2E7D46] flex-shrink-0 mt-0.5" />}
           </button>
         ))}
       </div>

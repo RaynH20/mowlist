@@ -34,7 +34,7 @@ export default function AdminUsers() {
             placeholder="Search users..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
           />
         </div>
       </div>
@@ -46,7 +46,7 @@ export default function AdminUsers() {
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                  <span className="text-[#22C55E] font-semibold">{user.name.charAt(0)}</span>
+                  <span className="text-[#2E7D46] font-semibold">{user.name.charAt(0)}</span>
                 </div>
                 <div>
                   <h3 className="font-semibold text-slate-900">{user.name}</h3>
@@ -90,7 +90,7 @@ export default function AdminUsers() {
                 <td className="px-5 py-3">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                      <span className="text-[#22C55E] font-semibold text-sm">{user.name.charAt(0)}</span>
+                      <span className="text-[#2E7D46] font-semibold text-sm">{user.name.charAt(0)}</span>
                     </div>
                     <span className="font-medium text-slate-900">{user.name}</span>
                   </div>

@@ -306,13 +306,13 @@ function CheckoutForm() {
     return (
       <div className="min-h-screen bg-slate-50 p-4 flex items-center justify-center">
         <div className="bg-white rounded-xl p-6 max-w-md w-full border border-slate-200 text-center">
-          <Lock className="text-[#22C55E] mx-auto mb-3" size={32} />
+          <Lock className="text-[#2E7D46] mx-auto mb-3" size={32} />
           <h2 className="text-lg font-bold text-slate-900 mb-2">Sign in to finish booking</h2>
           <p className="text-slate-600 text-sm mb-5">Sign in with the account you booked with to confirm your mow.</p>
           <Link
             to="/login/customer"
             state={{ from: `${location.pathname}${location.search}` }}
-            className="inline-flex items-center justify-center w-full min-h-[44px] bg-[#22C55E] text-white rounded-xl font-semibold hover:bg-[#16A34A]"
+            className="inline-flex items-center justify-center w-full min-h-[44px] bg-[#2E7D46] text-white rounded-xl font-semibold hover:bg-[#1F5135]"
           >
             Sign in
           </Link>
@@ -326,7 +326,7 @@ function CheckoutForm() {
         <div className="bg-white rounded-xl p-6 max-w-md w-full border border-slate-200 text-center">
           {!bookingLookupDone ? (
             <>
-              <Loader2 className="animate-spin text-[#22C55E] mx-auto mb-3" size={32} />
+              <Loader2 className="animate-spin text-[#2E7D46] mx-auto mb-3" size={32} />
               <p className="text-slate-600 text-sm">Loading your booking…</p>
             </>
           ) : (
@@ -334,7 +334,7 @@ function CheckoutForm() {
               <AlertCircle className="text-amber-500 mx-auto mb-3" size={32} />
               <h2 className="text-lg font-bold text-slate-900 mb-2">We couldn’t find this booking on your account</h2>
               <p className="text-slate-600 text-sm mb-5">Make sure you’re signed in with the account you booked with, or start a new booking.</p>
-              <Link to="/book" className="inline-flex items-center justify-center w-full min-h-[44px] bg-[#22C55E] text-white rounded-xl font-semibold hover:bg-[#16A34A]">
+              <Link to="/book" className="inline-flex items-center justify-center w-full min-h-[44px] bg-[#2E7D46] text-white rounded-xl font-semibold hover:bg-[#1F5135]">
                 Book a mow
               </Link>
             </>
@@ -426,7 +426,7 @@ function CheckoutForm() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Jane Doe"
-                      className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                      className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                     />
                   </div>
                   <div>
@@ -437,7 +437,7 @@ function CheckoutForm() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="jane@example.com"
-                      className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                      className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                     />
                   </div>
                 </div>
@@ -461,7 +461,7 @@ function CheckoutForm() {
                         key={card.id}
                         className={`flex items-center gap-3 p-3 border-2 rounded-lg cursor-pointer transition-colors ${
                           selectedCardId === card.id
-                            ? 'border-[#22C55E] bg-green-50'
+                            ? 'border-[#2E7D46] bg-green-50'
                             : 'border-slate-200 hover:border-slate-300'
                         }`}
                       >
@@ -470,7 +470,7 @@ function CheckoutForm() {
                           name="payment_method"
                           checked={selectedCardId === card.id}
                           onChange={() => setSelectedCardId(card.id)}
-                          className="w-4 h-4 accent-[#22C55E]"
+                          className="w-4 h-4 accent-[#2E7D46]"
                         />
                         <div className="flex-1">
                           <div className="font-medium text-slate-900 text-sm">
@@ -478,11 +478,11 @@ function CheckoutForm() {
                           </div>
                           <div className="text-xs text-slate-500">
                             Expires {String(card.expMonth).padStart(2, '0')}/{String(card.expYear).slice(-2)}
-                            {card.isDefault && <span className="ml-2 text-[#22C55E] font-medium">Default</span>}
+                            {card.isDefault && <span className="ml-2 text-[#2E7D46] font-medium">Default</span>}
                           </div>
                         </div>
                         {selectedCardId === card.id && (
-                          <Check size={18} className="text-[#22C55E]" />
+                          <Check size={18} className="text-[#2E7D46]" />
                         )}
                       </label>
                     ))}
@@ -491,7 +491,7 @@ function CheckoutForm() {
                     <label
                       className={`flex items-center gap-3 p-3 border-2 rounded-lg cursor-pointer transition-colors ${
                         selectedCardId === null
-                          ? 'border-[#22C55E] bg-green-50'
+                          ? 'border-[#2E7D46] bg-green-50'
                           : 'border-slate-200 hover:border-slate-300'
                       }`}
                     >
@@ -500,7 +500,7 @@ function CheckoutForm() {
                         name="payment_method"
                         checked={selectedCardId === null}
                         onChange={() => setSelectedCardId(null)}
-                        className="w-4 h-4 accent-[#22C55E]"
+                        className="w-4 h-4 accent-[#2E7D46]"
                       />
                       <div className="flex-1">
                         <div className="font-medium text-slate-900 text-sm">Use a new card</div>
@@ -545,7 +545,7 @@ function CheckoutForm() {
                           type="checkbox"
                           checked={saveCard}
                           onChange={(e) => setSaveCard(e.target.checked)}
-                          className="w-4 h-4 accent-[#22C55E]"
+                          className="w-4 h-4 accent-[#2E7D46]"
                         />
                         <span className="text-sm text-slate-700">
                           Save this card for faster checkout next time
@@ -580,7 +580,7 @@ function CheckoutForm() {
                   isProcessing ||
                   (!selectedCardId && !cardComplete)
                 }
-                className="w-full bg-[#22C55E] text-white py-4 rounded-xl font-semibold text-lg hover:bg-[#16A34A] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-[#2E7D46] text-white py-4 rounded-xl font-semibold text-lg hover:bg-[#1F5135] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isProcessing ? (
                   <>
@@ -605,7 +605,7 @@ function CheckoutForm() {
                   <> (plus ${surchargeCap.toFixed(2)} only if the lawn is over 9 inches and the pro photographs it)</>
                 )}
                 . Cancel free until your pro is on the way.{' '}
-                <Link to="/guarantee" className="font-semibold text-[#16A34A] underline">MowList Guarantee</Link>
+                <Link to="/guarantee" className="font-semibold text-[#1F5135] underline">MowList Guarantee</Link>
               </p>
 
               <div className="flex items-center justify-center gap-2 text-xs text-slate-500">
@@ -651,7 +651,7 @@ function CheckoutForm() {
                     {existingBooking.pro?.display_name && (
                       <div>
                         <span className="text-slate-500">Your pro</span>
-                        <div className="font-medium text-[#22C55E] mt-0.5">
+                        <div className="font-medium text-[#2E7D46] mt-0.5">
                           {existingBooking.pro.display_name}
                         </div>
                       </div>
@@ -670,7 +670,7 @@ function CheckoutForm() {
                     </div>
                     <div className="border-t border-slate-200 pt-3 flex justify-between font-semibold text-base">
                       <span className="text-slate-900">Total</span>
-                      <span className="text-[#22C55E]">${total.toFixed(2)}</span>
+                      <span className="text-[#2E7D46]">${total.toFixed(2)}</span>
                     </div>
                   </div>
                 ) : (
@@ -685,7 +685,7 @@ function CheckoutForm() {
                     </div>
                     <div className="border-t border-slate-200 pt-2 flex justify-between font-semibold text-base">
                       <span className="text-slate-900">Total</span>
-                      <span className="text-[#22C55E]">${total.toFixed(2)}</span>
+                      <span className="text-[#2E7D46]">${total.toFixed(2)}</span>
                     </div>
                   </div>
                 )}
@@ -711,7 +711,7 @@ export default function CheckoutPage() {
           <p className="text-slate-600 text-sm">
             Stripe is not configured. Please set VITE_STRIPE_PUBLISHABLE_KEY in the environment.
           </p>
-          <Link to="/" className="inline-block mt-4 text-[#22C55E] hover:underline">
+          <Link to="/" className="inline-block mt-4 text-[#2E7D46] hover:underline">
             ← Back to home
           </Link>
         </div>

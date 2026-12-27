@@ -97,7 +97,7 @@ export default function ProSchedule() {
   if (loading) {
     return (
       <div className="p-4 md:p-6 flex items-center justify-center min-h-[400px]">
-        <Loader2 size={32} className="animate-spin text-[#22C55E]" />
+        <Loader2 size={32} className="animate-spin text-[#2E7D46]" />
       </div>
     )
   }
@@ -153,7 +153,7 @@ export default function ProSchedule() {
                   {formatDate(date)}
                 </h3>
                 {isToday(date) && (
-                  <span className="text-xs font-semibold bg-[#22C55E] text-white px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-semibold bg-[#2E7D46] text-white px-2 py-0.5 rounded-full">
                     Today
                   </span>
                 )}
@@ -185,7 +185,7 @@ function FilterChip({ label, active, onClick }: { label: string; active: boolean
       onClick={onClick}
       className={`px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
         active
-          ? 'bg-[#22C55E] text-white'
+          ? 'bg-[#2E7D46] text-white'
           : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
       }`}
     >
@@ -232,7 +232,7 @@ function ScheduleRow({ job, expanded, onToggle }: { job: ProBookingWithDetails; 
           </div>
           <div className="text-right flex-shrink-0 flex items-center gap-2">
             <div>
-              <p className="text-sm font-bold text-[#22C55E]">
+              <p className="text-sm font-bold text-[#2E7D46]">
                 ${(job.provider_payout_amount || 0).toFixed(0)}
               </p>
               <p className="text-xs text-slate-400">earned</p>
@@ -254,7 +254,7 @@ function ScheduleRow({ job, expanded, onToggle }: { job: ProBookingWithDetails; 
             </div>
             <div>
               <p className="text-xs text-slate-500">Your payout</p>
-              <p className="font-medium text-[#22C55E]">${(job.provider_payout_amount || 0).toFixed(2)}</p>
+              <p className="font-medium text-[#2E7D46]">${(job.provider_payout_amount || 0).toFixed(2)}</p>
             </div>
           </div>
           <JobPhotoGallery bookingId={job.id} allowUpload={false} compact />
@@ -262,7 +262,7 @@ function ScheduleRow({ job, expanded, onToggle }: { job: ProBookingWithDetails; 
           {['on_the_way', 'arrived', 'in_progress', 'pending_review'].includes(job.booking_status) && (
             <Link
               to="/pro/jobs"
-              className="inline-flex items-center gap-1.5 text-sm text-[#22C55E] font-semibold hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm text-[#2E7D46] font-semibold hover:underline"
             >
               {job.booking_status === 'pending_review' ? 'View review status' : 'Manage photos & mark ready →'}
             </Link>

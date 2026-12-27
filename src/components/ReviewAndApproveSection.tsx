@@ -178,7 +178,7 @@ export default function ReviewAndApproveSection({
           <button
             onClick={() => setShowApproveConfirm(true)}
             disabled={approving || disputing}
-            className="flex items-center justify-center gap-2 bg-[#22C55E] text-white px-4 py-3 rounded-lg text-sm font-semibold hover:bg-[#16A34A] transition-colors disabled:opacity-50"
+            className="flex items-center justify-center gap-2 bg-[#2E7D46] text-white px-4 py-3 rounded-lg text-sm font-semibold hover:bg-[#1F5135] transition-colors disabled:opacity-50"
           >
             {approving ? <Loader2 size={16} className="animate-spin" /> : <ThumbsUp size={16} />}
             Approve & pay
@@ -264,7 +264,7 @@ export default function ReviewAndApproveSection({
               <button
                 onClick={handleApprove}
                 disabled={approving}
-                className="px-4 py-3 text-sm font-semibold text-white bg-[#22C55E] hover:bg-[#16A34A] rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-50"
+                className="px-4 py-3 text-sm font-semibold text-white bg-[#2E7D46] hover:bg-[#1F5135] rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-50"
               >
                 {approving ? <Loader2 size={14} className="animate-spin" /> : <ThumbsUp size={14} />}
                 Yes, approve
