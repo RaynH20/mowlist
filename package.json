@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "pnpm install --prefer-offline && rm -rf node_modules/.vite-temp && vite build",
-    "build:prod": "pnpm install --prefer-offline && rm -rf node_modules/.vite-temp && BUILD_MODE=prod vite build",
+    "build": "pnpm install --prefer-offline && rm -rf node_modules/.vite-temp && vite build && (vite build --ssr src/entry-prerender.tsx --outDir dist-ssr || true) && node scripts/prerender.mjs",
+    "build:prod": "pnpm install --prefer-offline && rm -rf node_modules/.vite-temp && BUILD_MODE=prod vite build && (vite build --ssr src/entry-prerender.tsx --outDir dist-ssr || true) && node scripts/prerender.mjs",
     "lint": "pnpm install --prefer-offline && eslint .",
     "preview": "pnpm install --prefer-offline && vite preview",
     "install-deps": "pnpm install --prefer-offline",

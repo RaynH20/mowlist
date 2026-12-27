@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Shield, Camera, Clock, MapPin, ArrowRight, CheckCircle } from 'lucide-react'
 import { findLandingCity, citySlug, LANDING_PAGE_CITIES } from '../lib/serviceAreas'
@@ -8,30 +7,10 @@ import { YARD_SIZES, BASE_PRICES } from '../lib/pricing'
 
 const STATE_NAMES: Record<string, string> = { PA: 'Pennsylvania' }
 
-function setMeta(name: string, content: string) {
-  let el = document.querySelector(`meta[name="${name}"]`) as HTMLMetaElement | null
-  if (!el) {
-    el = document.createElement('meta')
-    el.setAttribute('name', name)
-    document.head.appendChild(el)
-  }
-  el.setAttribute('content', content)
-}
-
 export default function CityPage() {
   const { citySlug: slug } = useParams()
   const city = findLandingCity(slug)
 
-  useEffect(() => {
-    if (!city) return
-    const prevTitle = document.title
-    document.title = `Lawn Mowing in ${city.city}, ${city.stateCode} | Book Online | MowList`
-    setMeta(
-      'description',
-      `Book lawn mowing in ${city.city}, ${city.stateCode} in under a minute. Upfront prices from $${BASE_PRICES.small.weekly}, vetted local pros, before-and-after photos, and you only pay after you approve the work.`
-    )
-    return () => { document.title = prevTitle }
-  }, [city])
 
   if (!city) return <Navigate to="/service-areas" replace />
 

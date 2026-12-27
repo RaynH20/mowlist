@@ -58,7 +58,7 @@ export default function HomePage() {
         {/* Background image */}
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: 'url(/hero-lawn.jpg)' }}
+          style={{ backgroundImage: 'url(/freshly-mowed-front-lawn.webp)' }}
           aria-hidden="true"
         />
         {/* Dark overlay for legibility */}
@@ -258,8 +258,12 @@ export default function HomePage() {
             <div className="order-2 md:order-1">
               <div className="relative rounded-3xl overflow-hidden shadow-2xl">
                 <img
-                  src="/before-after-v2.jpg"
-                  alt="Overgrown lawn before and freshly striped lawn after a MowList mow"
+                  src="/lawn-mowing-before-and-after.webp"
+                  alt="Before and after lawn mowing: an overgrown front lawn with dandelions, then the same lawn freshly mowed with clean edges"
+                  width={1200}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-auto"
                 />
               </div>
@@ -267,7 +271,7 @@ export default function HomePage() {
             <div className="order-1 md:order-2">
               <p className="text-sm font-semibold text-[#2E7D46] uppercase tracking-wider mb-2">The proof</p>
               <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-6 leading-tight">
-                From overgrown to <span className="text-[#2E7D46]">Instagram-worthy</span> in one visit.
+                See the finished lawn <span className="text-[#2E7D46]">before you pay.</span>
               </h2>
               <p className="text-lg text-slate-600 mb-6">
                 Every MowList job ends with before and after photos, so you can see exactly what you're paying for before you approve it.
@@ -275,7 +279,7 @@ export default function HomePage() {
               <ul className="space-y-3">
                 {[
                   'Fresh mow with sharp blades (no torn tips)',
-                  'Even, striped cut across the whole lawn',
+                  'Even cut across the whole lawn',
                   'Hard surfaces blown clean',
                   'Grass clippings removed from beds and curbs',
                 ].map((item, i) => (
@@ -383,8 +387,12 @@ export default function HomePage() {
             <div className="relative">
               <div className="rounded-3xl overflow-hidden shadow-2xl">
                 <img
-                  src="/pro-at-work-v2.jpg"
-                  alt="MowList pro at work"
+                  src="/mowlist-lawn-mowing-pro.webp"
+                  alt="Local lawn care pro in a MowList shirt and cap mowing a front lawn with a push mower"
+                  width={1200}
+                  height={675}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-auto"
                 />
               </div>
@@ -495,8 +503,12 @@ export default function HomePage() {
             <div className="relative">
               <div className="rounded-3xl overflow-hidden shadow-2xl ring-8 ring-white/20">
                 <img
-                  src="/infographic-app.jpg"
-                  alt="MowList app interface"
+                  src="/book-lawn-mowing-on-your-phone.webp"
+                  alt="Illustration of booking a lawn mow on a phone: pick a date, confirm, pay, and the lawn gets mowed"
+                  width={1000}
+                  height={1000}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-auto"
                 />
               </div>
