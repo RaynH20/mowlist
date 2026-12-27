@@ -21,6 +21,7 @@ import DisputedWaitingSection from '../components/DisputedWaitingSection'
 import RateYourProSection from '../components/RateYourProSection'
 import ProChoiceSection from '../components/ProChoiceSection'
 import TipYourProSection from '../components/TipYourProSection'
+import YardSizeAnswer from '../components/YardSizeAnswer'
 import GateCodeTip, { hadGateCode } from '../components/GateCodeTip'
 import CustomerPhotoViewer from '../components/CustomerPhotoViewer'
 import AddonBadges from '../components/AddonBadges'
@@ -231,6 +232,10 @@ export default function LiveJobPage() {
               Back to my dashboard
             </Link>
           </div>
+        )}
+
+        {(booking as any).size_flag_status === 'pending' && (
+          <ErrorBoundary name="yard-size"><YardSizeAnswer booking={booking} proName={proName} onDone={reload} /></ErrorBoundary>
         )}
 
         {/* ===== Review: photos + approve ===== */}

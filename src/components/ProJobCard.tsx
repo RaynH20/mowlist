@@ -10,6 +10,7 @@ import { hydrateAddons } from '../lib/addons'
 import { stageStyle, shortStatusLabel } from '../lib/jobStages'
 import PerServicePhotoUploader from './PerServicePhotoUploader'
 import { areasSummary } from '../lib/yardAreas'
+import YardSizeCheck from './pro/YardSizeCheck'
 import OvergrownFlag from './OvergrownFlag'
 import { supabase } from '../lib/supabase'
 import { OVERGROWN_HEIGHT_INCHES } from '../lib/addons'
@@ -418,6 +419,9 @@ export default function ProJobCard({
                   }
                 }}
               />
+              <div className="mt-3">
+                <YardSizeCheck job={job} onChanged={onPhotoUploaded} />
+              </div>
               {/* After the overgrown question is answered: change your mind
                   (add or remove the fee) during this visit. */}
               {job.booking_status === 'in_progress' && effectiveOvergrown !== null && (

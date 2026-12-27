@@ -96,6 +96,35 @@ serve(async (req) => {
     }))
     return json({ ok: true, results: { admin: r } })
   }
+  // Yard bigger than booked (migration 45): ask the customer, then tell the pro.
+  if (b.size_flag_status !== old?.size_flag_status && ['pending', 'accepted', 'declined'].includes(b.size_flag_status)) {
+    const sizeName = (x: string) => ({ small: 'Small', standard: 'Medium', medium: 'Medium', large: 'Large', over: 'over half an acre' } as Record<string, string>)[x] || x
+    const jobLink = `${SITE_URL}/job/${b.id}`
+    if (b.size_flag_status === 'pending') {
+      const { data: cu } = await db.from('users').select('email').eq('id', b.customer_id).maybeSingle()
+      const isOver = b.size_flag_to === 'over'
+      const r = await send(cu?.email, isOver ? 'Your pro says your lawn is bigger than we can book online' : 'Your pro says your yard is bigger than booked', emailHtml({
+        color: COLORS.review, tag: 'Your answer needed', title: isOver ? 'Your lawn is over half an acre' : `Your yard looks ${sizeName(b.size_flag_to)}, not ${sizeName(b.size_flag_old_size || b.yard_size_category)}`,
+        body: isOver
+          ? 'Your pro is at your property and says the lawn is over half an acre, which we can’t book online yet. Open the job to see their photo. They can mow at the booked price or hand the job back.'
+          : 'Your pro is at your property and took a photo. Open the job to see it, then approve the new price or keep your booking as is. Your card is still only charged after you approve the finished mow.',
+        button: { label: 'Open your mow', url: jobLink },
+      }))
+      return json({ ok: true, results: { size_customer: r } })
+    }
+    if (b.provider_id) {
+      const { data: pp } = await db.from('provider_profiles').select('user_id').eq('id', b.provider_id).maybeSingle()
+      const { data: pu } = pp ? await db.from('users').select('email').eq('id', pp.user_id).maybeSingle() : { data: null }
+      const ok = b.size_flag_status === 'accepted'
+      const r = await send(pu?.email, ok ? 'The customer approved the new yard size' : 'The customer kept the booked yard size', emailHtml({
+        color: ok ? COLORS.done : COLORS.cancelled, tag: 'Yard size', title: ok ? `Approved: ${sizeName(b.size_flag_to)} yard, $${Number(b.estimated_price).toFixed(2)}` : 'The customer kept the booked size',
+        body: ok ? 'You can go ahead and mow. You’ll be paid at the new price.' : 'Mow at the booked price, or hand the job back if it isn’t worth it.',
+        button: { label: 'Open the job', url: `${SITE_URL}/pro/available?booking=${b.id}` },
+      }))
+      return json({ ok: true, results: { size_pro: r } })
+    }
+  }
+
   if (!statusChanged && !proChanged && !paymentFailed && !proDropped) return json({ skipped: 'no change' })
 
   // "Card didn't go through" is only for the automatic holds MowList places
