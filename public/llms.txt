@@ -1,0 +1,52 @@
+# MowList
+
+Tagline: "Book in a minute. Pay after you see it." For pros: "Pick your jobs. Get paid after every mow."
+
+> MowList (mowlist.com) is an online marketplace for booking lawn mowing from independent local lawn care pros. Customers pick their yard size and a date, see the full price upfront, and book in about 60 seconds. Their card is held, not charged, until they approve the finished mow from before-and-after photos.
+
+MowList is launching in Northeast Pennsylvania: Wilkes-Barre, Scranton, Kingston, Mountain Top, Pittston and Hazleton. More cities will follow, one metro at a time.
+
+## How it works
+
+1. Enter your ZIP code, yard size and how often you want mowing, then pick a date.
+2. Your card is held (not charged). A local pro claims the job.
+3. On the day, you can follow the job live. You don't need to be home.
+4. The pro takes before and after photos. You approve the work, and only then is your card charged. If you don't respond within 24 hours, the job is approved and charged automatically.
+
+## Prices (per visit, lawn mowing only)
+
+| Yard size              | Weekly | Every 2 weeks | One-time |
+|------------------------|--------|---------------|----------|
+| Small (under 5,000 sq ft)  | $35 | $42 | $55 |
+| Medium (5,000–10,000 sq ft) | $45 | $52 | $65 |
+| Large (over 10,000 sq ft)   | $60 | $70 | $85 |
+
+- Driveway and walkway blow-off is always included.
+- Add-ons: edging $10, bag clippings $10, hedge trimming $40, leaf cleanup $50.
+- No contracts. Skip a visit, switch pros after any visit, or stop a plan anytime.
+- MowList does not offer fertilizing, weed control or other chemical treatments.
+
+## Policies
+
+- Cancellation: free until your pro is on the way; after that, a $15 trip fee goes to the pro.
+- Done Right Guarantee: if you're not happy, tell MowList within 24 hours for a free re-mow or a full refund.
+- Payments run through Stripe.
+
+## For lawn care pros
+
+Independent lawn care businesses keep 85% of each job (90% for founding pros), choose which jobs to take, pay no lead fees or sign-up costs, and are paid through Stripe after each approved job. Pros verify their identity through Stripe and are rated by customers after every job.
+
+## Key pages
+
+- [Book a mow](https://mowlist.com/book)
+- [Pricing](https://mowlist.com/pricing)
+- [How it works](https://mowlist.com/how-it-works)
+- [Service areas](https://mowlist.com/service-areas)
+- [Lawn mowing in Wilkes-Barre, PA](https://mowlist.com/lawn-mowing/wilkes-barre-pa)
+- [Done Right Guarantee](https://mowlist.com/guarantee)
+- [FAQ](https://mowlist.com/faq)
+- [Become a pro](https://mowlist.com/for-pros)
+
+## Contact
+
+contact@mowlist.com

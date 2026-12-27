@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+import { RouteMeta } from './lib/seo'
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth-context'
 import { getRedirectFromState } from './lib/authRedirect'
@@ -144,10 +146,16 @@ function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
-function AppRoutes() {
+// Pages built ahead of time (scripts/prerender.mjs) set this flag so the
+// public page shows right away instead of a spinner while sign-in loads.
+const PRERENDERED = typeof window !== 'undefined' && (window as unknown as { __ML_PRERENDERED?: boolean }).__ML_PRERENDERED === true
+
+type RouterLike = (props: { children: ReactNode }) => JSX.Element
+
+function AppRoutes({ RouterComponent = Router as unknown as RouterLike, prerender = false }: { RouterComponent?: RouterLike; prerender?: boolean }) {
   const { user, loading } = useAuth()
 
-  if (loading) {
+  if (loading && !prerender && !PRERENDERED) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
@@ -156,7 +164,8 @@ function AppRoutes() {
   }
 
   return (
-    <Router>
+    <RouterComponent>
+      <RouteMeta />
       <div className="min-h-screen flex flex-col bg-slate-50">
         <Routes>
           {/* Public Pages */}
@@ -233,14 +242,14 @@ function AppRoutes() {
           <Route path="*" element={<><Header /><div className="pt-32 pb-24 text-center px-4"><h1 className="text-3xl font-bold text-slate-900 mb-3">Page not found</h1><p className="text-slate-600 mb-6">That link doesn't go anywhere.</p><a href="/" className="inline-block bg-[#2E7D46] text-white px-6 py-3 rounded-lg font-semibold">Go to the home page</a></div><Footer /></>} />
         </Routes>
       </div>
-    </Router>
+    </RouterComponent>
   )
 }
 
-function App() {
+function App({ RouterComponent, prerender }: { RouterComponent?: RouterLike; prerender?: boolean } = {}) {
   return (
     <AuthProvider>
-      <AppRoutes />
+      <AppRoutes RouterComponent={RouterComponent} prerender={prerender} />
     </AuthProvider>
   )
 }

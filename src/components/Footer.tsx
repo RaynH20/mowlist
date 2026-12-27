@@ -12,8 +12,9 @@ export default function Footer() {
             <Link to="/" className="inline-flex items-center">
               <Logo variant="white" className="text-[28px]" />
             </Link>
-            <p className="mt-4 text-blue-200">
-              Find a trusted local lawn pro in minutes. Book recurring lawn service without the hassle.
+            <p className="mt-4 text-white font-semibold">Book in a minute. Pay after you see it.</p>
+            <p className="mt-2 text-blue-200">
+              Trusted local lawn pros, upfront prices, and photos of every finished mow.
             </p>
             {/* Social links hidden until real MowList accounts exist */}
             <div className="hidden space-x-4 mt-6">
