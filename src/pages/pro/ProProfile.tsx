@@ -751,7 +751,6 @@ function StripeConnectSection({
       <div className="space-y-2 mb-4">
         <ChecklistRow label="Email confirmed" done />
         <ChecklistRow label="Identity verified" done={!!chargesEnabled} />
-        <ChecklistRow label="Background check" done={!!onboardingComplete} />
         <ChecklistRow
           label="Bank account connected"
           done={!!payoutsEnabled}
