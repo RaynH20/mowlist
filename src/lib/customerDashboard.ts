@@ -123,7 +123,10 @@ export async function getCustomerDashboardData(
               service_type: booking.service_type,
               service_frequency: booking.service_frequency,
               yard_size_category: booking.yard_size_category,
-            },
+              // Payment activity labels a cancelled mow ("Trip fee" / "not
+              // charged") from this; it was never passed, so they never showed.
+              booking_status: booking.booking_status,
+            } as any,
           }
         : payment
     })
