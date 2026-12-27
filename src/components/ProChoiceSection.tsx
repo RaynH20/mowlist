@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import GateCodeTip from './GateCodeTip'
 import { Heart, Shuffle, Ban, Loader2, Undo2 } from 'lucide-react'
 import { setProChoice, getMyProChoices, type ProChoice } from '../lib/plans'
 import { reportError } from '../lib/errorReporting'
@@ -6,13 +7,15 @@ import { reportError } from '../lib/errorReporting'
 interface ProChoiceSectionProps {
   providerId: string
   proName: string
+  /** The customer gave a gate code on this job: suggest changing it after switching pros. */
+  hadGateCode?: boolean
 }
 
 /**
  * After a finished job: what should happen with this pro next time?
  *   Keep this pro · Try someone new next time · Don't send this pro again
  */
-export default function ProChoiceSection({ providerId, proName }: ProChoiceSectionProps) {
+export default function ProChoiceSection({ providerId, proName, hadGateCode = false }: ProChoiceSectionProps) {
   const [current, setCurrent] = useState<'keep' | 'skip_next' | 'blocked' | null>(null)
   const [busy, setBusy] = useState<ProChoice | null>(null)
   const [confirmBlock, setConfirmBlock] = useState(false)
@@ -98,6 +101,9 @@ export default function ProChoiceSection({ providerId, proName }: ProChoiceSecti
             <span><span className="font-semibold">Don't send {first} again</span></span>
           </button>
         </div>
+      )}
+      {hadGateCode && (current === 'skip_next' || current === 'blocked') && (
+        <GateCodeTip text={`${first === 'this pro' ? 'This pro' : first} had your gate code. If you’d like, you can change it before your next visit.`} />
       )}
       {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
     </div>

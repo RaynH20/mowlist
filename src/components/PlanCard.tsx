@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import GateCodeTip from './GateCodeTip'
 import { Repeat, Loader2, Check, XCircle, ChevronDown } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import {
@@ -145,6 +146,7 @@ export default function PlanCard({ plan, onChanged, collapsible = false, address
             <p className="text-xs text-slate-600 mt-1">
               No more visits will be set up. A visit that's already on your list stays there; cancel it free from the visit itself.
             </p>
+            <GateCodeTip text="If you gave your pro a gate code, you may want to change it after your last visit." />
             <div className="flex gap-2 mt-3">
               <button
                 onClick={() => setConfirmCancel(false)}

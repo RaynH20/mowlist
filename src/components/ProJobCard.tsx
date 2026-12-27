@@ -12,7 +12,7 @@ import PerServicePhotoUploader from './PerServicePhotoUploader'
 import OvergrownFlag from './OvergrownFlag'
 import { supabase } from '../lib/supabase'
 import { OVERGROWN_HEIGHT_INCHES } from '../lib/addons'
-import { parseEntryDetails, accessRowsForPro } from '../lib/entryDetails'
+import { parseEntryDetails, accessRowsForPro, gateCodeHiddenNote, type GateCodeView } from '../lib/entryDetails'
 import { releaseVisit } from '../lib/plans'
 import { reportError } from '../lib/errorReporting'
 import CustomerPhotoViewer from './CustomerPhotoViewer'
@@ -118,6 +118,25 @@ export default function ProJobCard({
       .catch(() => {})
     return () => { cancelled = true }
   }, [expanded, isClaimable, job.id])
+
+  // Gate code (migration 42): the database only hands it over on the job's
+  // day until the job is sent for review. Otherwise say why it's hidden.
+  const needsGateCode = entry?.locked_gate?.access === 'code'
+  const [gateCode, setGateCode] = useState<string | null>(null)
+  useEffect(() => {
+    if (!expanded || isClaimable || !needsGateCode) return
+    let cancelled = false
+    ;(supabase as any)
+      .from('booking_gate_codes')
+      .select('gate_code')
+      .eq('booking_id', job.id)
+      .maybeSingle()
+      .then(({ data }: any) => { if (!cancelled) setGateCode(data?.gate_code ?? null) })
+    return () => { cancelled = true }
+  }, [expanded, isClaimable, needsGateCode, job.id, job.booking_status])
+  const gateView: GateCodeView = gateCode
+    ? { code: gateCode }
+    : { note: gateCodeHiddenNote(job.booking_status, (job as any).scheduled_date) }
   const isDisputed = job.booking_status === 'disputed'
   const isPendingReview = job.booking_status === 'pending_review'
   const isCompleted = job.booking_status === 'completed'
@@ -289,11 +308,11 @@ export default function ProJobCard({
 
           {/* Access & yard — only on jobs this pro has claimed (the Job Board
               and offers never get these details; see migration 38). */}
-          {!isClaimable && ((entry && accessRowsForPro(entry).length > 0) || instructionPhotos.length > 0) && (
+          {!isClaimable && ((entry && accessRowsForPro(entry, gateView).length > 0) || instructionPhotos.length > 0) && (
             <div className="rounded-xl border-2 border-slate-300 bg-slate-50 p-3">
               <p className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Access &amp; yard</p>
               <ul className="space-y-2">
-                {(entry ? accessRowsForPro(entry) : []).map((r) => (
+                {(entry ? accessRowsForPro(entry, gateView) : []).map((r) => (
                   <li key={r.label} className="flex items-start gap-2 text-sm">
                     <span aria-hidden="true" className="w-5 text-center flex-shrink-0">{r.icon}</span>
                     <span className="min-w-0">

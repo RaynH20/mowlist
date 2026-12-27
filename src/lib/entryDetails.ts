@@ -5,7 +5,10 @@
 // Before a pro claims a job, the Job Board and the 60-second offer only get
 // three yes/no flags (pets in yard, locked gate, customer says overgrown).
 //
-// The gate code lives ONLY in entry_details.gate_code — never in `notes`.
+// The gate code is sent in entry_details.gate_code when booking, but the
+// database moves it into booking_gate_codes (migration 42) before saving. The
+// assigned pro can read it only on the job's day until the job is sent for
+// review; it never goes in `notes`.
 
 export type GateAccessHow = 'unlocked' | 'code' | 'home' | 'call'
 export type PetsDuringVisit = 'inside' | 'yard_dog' | 'yard_other'
@@ -96,10 +99,11 @@ export function buildEntryDetails(tags: string[], f: EntryForm): EntryDetails {
   return out
 }
 
-function gateHowText(d: EntryDetails, withCode: boolean): string {
+function gateHowText(d: EntryDetails, withCode: boolean, gate?: GateCodeView): string {
   const how = d.locked_gate?.access
   if (how === 'code') {
-    if (withCode && d.gate_code) return `Gate code: ${d.gate_code}`
+    if (withCode && gate?.code) return `Gate code: ${gate.code}`
+    if (withCode && gate?.note) return gate.note
     return 'Gate code (shown in the job’s Access & yard box)'
   }
   const opt = GATE_HOW_OPTIONS.find((o) => o.id === how)
@@ -138,10 +142,27 @@ export function parseEntryDetails(v: unknown): EntryDetails | null {
   return Object.keys(d).length ? d : null
 }
 
+/** The gate code as the pro may see it right now (code, or why it's hidden). */
+export interface GateCodeView { code?: string | null; note?: string }
+
+const GATE_CODE_OPEN = new Set(['booked', 'provider_assigned', 'on_the_way', 'arrived', 'in_progress', 'mowing'])
+
+/** Today's date in Wilkes-Barre, YYYY-MM-DD (the same day the database uses). */
+export function todayInWilkesBarre(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())
+}
+
+/** Why the pro can't see the gate code right now, if they can't. */
+export function gateCodeHiddenNote(status: string, scheduledDate?: string | null): string {
+  if (!GATE_CODE_OPEN.has(status)) return 'Gate code hidden now that the job is done'
+  if (scheduledDate && scheduledDate > todayInWilkesBarre()) return 'Gate code shows on the day of the job'
+  return 'Gate code: ask the customer'
+}
+
 /** Rows for the assigned pro's "Access & yard" box. */
-export function accessRowsForPro(d: EntryDetails): { icon: string; label: string; value: string; strong?: boolean }[] {
+export function accessRowsForPro(d: EntryDetails, gate?: GateCodeView): { icon: string; label: string; value: string; strong?: boolean }[] {
   const rows: { icon: string; label: string; value: string; strong?: boolean }[] = []
-  if (d.locked_gate) rows.push({ icon: '🔒', label: 'Getting in', value: gateHowText(d, true), strong: d.locked_gate.access === 'code' })
+  if (d.locked_gate) rows.push({ icon: '🔒', label: 'Getting in', value: gateHowText(d, true, gate), strong: d.locked_gate.access === 'code' && !!gate?.code })
   if (d.pets !== undefined) rows.push({ icon: '🐶', label: 'Pets', value: petsText(d.pets), strong: petsInYard(d) })
   if (d.overgrown) rows.push({ icon: '🌱', label: 'Grass', value: 'Customer said the lawn is overgrown' })
   for (const w of WHERE_TAGS) {

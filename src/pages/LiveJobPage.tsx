@@ -20,6 +20,7 @@ import ReviewAndApproveSection from '../components/ReviewAndApproveSection'
 import DisputedWaitingSection from '../components/DisputedWaitingSection'
 import RateYourProSection from '../components/RateYourProSection'
 import ProChoiceSection from '../components/ProChoiceSection'
+import GateCodeTip, { hadGateCode } from '../components/GateCodeTip'
 import CustomerPhotoViewer from '../components/CustomerPhotoViewer'
 import AddonBadges from '../components/AddonBadges'
 import ErrorBoundary from '../components/ErrorBoundary'
@@ -255,8 +256,11 @@ export default function LiveJobPage() {
               <p className="text-sm font-semibold text-slate-900 mb-2">Before and after</p>
               <CustomerPhotoViewer bookingId={booking.id} selectedAddons={booking.selected_addons} reviewStatus="approved" />
             </div>
+            {!booking.plan_id && hadGateCode(booking) && (
+              <div className="bg-white rounded-2xl border border-slate-200 px-4 pb-3 pt-1"><GateCodeTip /></div>
+            )}
             {booking.provider_id && <RateYourProSection booking={booking} proName={proName} />}
-            {booking.provider_id && <ProChoiceSection providerId={booking.provider_id} proName={proName} />}
+            {booking.provider_id && <ProChoiceSection providerId={booking.provider_id} proName={proName} hadGateCode={hadGateCode(booking)} />}
           </>
         )}
 

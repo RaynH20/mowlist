@@ -14,6 +14,7 @@ import ReviewAndApproveSection from './ReviewAndApproveSection'
 import DisputedWaitingSection from './DisputedWaitingSection'
 import RateYourProSection from './RateYourProSection'
 import ProChoiceSection from './ProChoiceSection'
+import { hadGateCode } from './GateCodeTip'
 import ErrorBoundary from './ErrorBoundary'
 import { markBookingAsReviewed } from '../lib/api'
 import { cancelBooking } from '../lib/stripeCustomer'
@@ -330,6 +331,7 @@ export default function CustomerJobCard({
             <ProChoiceSection
               providerId={(booking as any).provider_id}
               proName={(booking as any).provider_name || 'your pro'}
+              hadGateCode={hadGateCode(booking)}
             />
           )}
 
