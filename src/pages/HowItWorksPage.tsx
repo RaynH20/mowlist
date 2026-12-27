@@ -104,7 +104,7 @@ export default function HowItWorksPage() {
         <div className="py-16">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {steps.map((step, index) => (
-              <div key={index} className="bg-slate-50 rounded-xl p-8 hover:shadow-md transition-shadow">
+              <div key={index} className={`${index % 2 === 0 ? 'bg-[#EAF5EC] border border-[#CFE6D4]' : 'bg-blue-50 border border-blue-100'} rounded-xl p-8 hover:shadow-md transition-shadow`}>
                 <div className="flex items-center gap-4 mb-4">
                   <div className="w-12 h-12 bg-[#2E7D46] text-white rounded-full flex items-center justify-center font-bold text-lg">
                     {step.number}
@@ -145,7 +145,7 @@ export default function HowItWorksPage() {
           </div>
           <div className="max-w-3xl mx-auto space-y-4">
             {faqs.map((faq, index) => (
-              <div key={index} className="bg-slate-50 rounded-xl p-6">
+              <div key={index} className={`${index % 2 === 0 ? 'bg-[#EAF5EC] border border-[#CFE6D4]' : 'bg-blue-50 border border-blue-100'} rounded-xl p-6`}>
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">{faq.question}</h3>
                 <p className="text-slate-600">{faq.answer}</p>
               </div>

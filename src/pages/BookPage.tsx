@@ -648,7 +648,7 @@ export default function BookPage() {
       ]
     }
     return [
-      { number: 1, title: 'Quote', realStep: 1 },
+      { number: 1, title: 'Price', realStep: 1 },
       { number: 2, title: 'Address', realStep: 2 },
       { number: 3, title: 'Schedule', realStep: 3 },
       { number: 4, title: 'Instructions', realStep: 4 },
@@ -1259,7 +1259,7 @@ export default function BookPage() {
                   <Lock className="text-[#2E7D46]" size={22} />
                 </div>
                 <h2 className="text-xl font-bold text-slate-900">Almost done!</h2>
-                <p className="text-slate-400 text-xs mt-1">Create a free account (or log in) to book. We'll keep your quote right where you left it.</p>
+                <p className="text-slate-400 text-xs mt-1">Create a free account (or log in) to book. We'll keep your price and details right where you left them.</p>
               </div>
 
               <div className="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">

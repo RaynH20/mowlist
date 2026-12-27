@@ -41,10 +41,9 @@ export default function ForProsPage() {
   ]
 
   return (
-    <div className="pt-24 pb-16 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="pt-16 pb-16 bg-white">
         {/* Hero */}
-        <div className="relative overflow-hidden rounded-3xl mb-16 min-h-[460px] md:min-h-[520px] flex items-center">
+        <div className="relative overflow-hidden min-h-[480px] md:min-h-[580px] flex items-center">
           <img
             src="/earn-mowing-lawns-with-your-own-mower.webp"
             alt="Man in his open garage looking at his phone beside his push mower, thinking about mowing lawns for extra income with MowList"
@@ -54,7 +53,7 @@ export default function ForProsPage() {
             className="absolute inset-0 w-full h-full object-cover object-[75%_center]"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-slate-900/85 via-slate-900/55 to-transparent" aria-hidden="true" />
-          <div className="relative px-6 sm:px-10 md:px-14 py-14 max-w-xl text-left">
+          <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16"><div className="max-w-xl text-left">
             <p className="text-sm font-semibold text-[#3E9B55] uppercase tracking-wider mb-3">For lawn care pros</p>
             <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">
               Become a MowList Pro
@@ -72,8 +71,10 @@ export default function ForProsPage() {
               Apply Now <ArrowRight size={20} />
             </Link>
           </div>
+          </div>
         </div>
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
         {/* Benefits */}
         <div className="py-16 bg-slate-50 rounded-2xl">
           <div className="text-center mb-12">
@@ -81,7 +82,7 @@ export default function ForProsPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 px-8">
             {benefits.map((benefit, index) => (
-              <div key={index} className="text-center bg-white rounded-xl p-6 shadow-sm">
+              <div key={index} className={`text-center rounded-xl p-6 shadow-sm ${index % 2 === 0 ? 'bg-blue-50 border border-blue-100' : 'bg-[#EAF5EC] border border-[#CFE6D4]'}`}>
                 <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <benefit.icon className="text-[#2E7D46]" size={28} />
                 </div>

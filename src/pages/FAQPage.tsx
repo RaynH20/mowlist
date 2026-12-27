@@ -48,7 +48,7 @@ export default function FAQPage() {
 
         <div className="space-y-4">
           {faqs.map((faq, index) => (
-            <div key={index} className="bg-slate-50 rounded-xl p-6">
+            <div key={index} className={`${index % 2 === 0 ? 'bg-[#EAF5EC] border border-[#CFE6D4]' : 'bg-blue-50 border border-blue-100'} rounded-xl p-6`}>
               <h3 className="text-lg font-semibold text-slate-900 mb-2">{faq.question}</h3>
               <p className="text-slate-600">{faq.answer}</p>
             </div>

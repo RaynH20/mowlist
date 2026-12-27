@@ -114,7 +114,13 @@ function meta(key: 'name' | 'property', id: string, content: string) {
 
 /** Keeps the page title, description, canonical link and share tags in step with the route. */
 export function RouteMeta() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
+  // Start each new page at the top (links in the footer used to open the
+  // next page scrolled to the bottom, so it looked like nothing happened).
+  useEffect(() => {
+    if (hash) return
+    window.scrollTo(0, 0)
+  }, [pathname, hash])
   useEffect(() => {
     const m = metaFor(pathname)
     const url = SITE_URL + (pathname === '/' ? '/' : pathname.replace(/\/+$/, ''))
