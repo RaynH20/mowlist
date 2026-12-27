@@ -4,6 +4,7 @@ import type { BookingPhoto } from '../lib/database.types'
 import type { Addon } from '../lib/addons'
 import { hydrateAddons } from '../lib/addons'
 import { getBookingPhotos, getReviewForBooking } from '../lib/api'
+import { mowSlots, normalizeAreas, photoInSlot } from '../lib/yardAreas'
 
 interface CustomerPhotoViewerProps {
   bookingId: string
@@ -13,6 +14,8 @@ interface CustomerPhotoViewerProps {
    * badge on each photo row so the customer can see which photos were part
    * of an approved job vs a disputed one. */
   reviewStatus?: 'pending' | 'approved' | 'disputed' | 'none'
+  /** Parts of the yard booked; two or more show one Before/After pair each. */
+  yardAreas?: string[] | null
 }
 
 interface ServiceView {
@@ -36,6 +39,7 @@ export default function CustomerPhotoViewer({
   bookingId,
   selectedAddons = [],
   reviewStatus = 'none',
+  yardAreas = null,
 }: CustomerPhotoViewerProps) {
   const [photos, setPhotos] = useState<BookingPhoto[]>([])
   const [loading, setLoading] = useState(true)
@@ -55,18 +59,19 @@ export default function CustomerPhotoViewer({
   const addons: Addon[] = useMemo(() => hydrateAddons(selectedAddons), [selectedAddons])
 
   const services: ServiceView[] = useMemo(() => {
-    const basePhotos = photos.filter((p) => p.addon_id === null || p.addon_id === '')
-    const list: ServiceView[] = [
-      {
-        key: 'base',
-        label: 'Lawn Mowing',
+    const first = normalizeAreas(yardAreas)[0] ?? null
+    const list: ServiceView[] = mowSlots(yardAreas).map((sl) => {
+      const mine = photos.filter((p) => photoInSlot(p, sl, first))
+      return {
+        key: sl.key,
+        label: sl.label,
         icon: '🌱',
-        before: basePhotos.find((p) => p.photo_role === 'before'),
-        after: basePhotos.find((p) => p.photo_role === 'after'),
-        extras: basePhotos.filter((p) => p.photo_role === 'during' || p.photo_role === 'reference' || p.photo_role === 'issue'),
-        isComplete: !!basePhotos.find((p) => p.photo_role === 'before') && !!basePhotos.find((p) => p.photo_role === 'after'),
-      },
-    ]
+        before: mine.find((p) => p.photo_role === 'before'),
+        after: mine.find((p) => p.photo_role === 'after'),
+        extras: mine.filter((p) => p.photo_role === 'during' || p.photo_role === 'reference' || p.photo_role === 'issue'),
+        isComplete: !!mine.find((p) => p.photo_role === 'before') && !!mine.find((p) => p.photo_role === 'after'),
+      }
+    })
     for (const addon of addons) {
       const addonPhotos = photos.filter((p) => p.addon_id === addon.id)
       list.push({
@@ -80,7 +85,7 @@ export default function CustomerPhotoViewer({
       })
     }
     return list
-  }, [photos, addons])
+  }, [photos, addons, yardAreas])
 
   if (loading) {
     return (

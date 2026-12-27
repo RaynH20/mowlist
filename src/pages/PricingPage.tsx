@@ -88,24 +88,26 @@ export default function PricingPage() {
                 key={index}
                 className={`rounded-2xl p-6 flex flex-col ${
                   plan.highlighted
-                    ? 'bg-[#1E40AF] text-white ring-4 ring-[#1E40AF] ring-offset-2 lg:scale-105'
-                    : 'bg-white border-2 border-slate-200'
+                    ? 'bg-[#1F5135] text-white ring-4 ring-[#2E7D46] ring-offset-2 lg:scale-105'
+                    : index === 0
+                      ? 'bg-[#EAF5EC] border-2 border-[#CFE6D4]'
+                      : 'bg-blue-50 border-2 border-blue-100'
                 }`}
               >
                 {plan.highlighted && (
-                  <span className="inline-block text-xs font-semibold bg-[#2E7D46] text-white px-2 py-0.5 rounded-full mb-2 self-start">
+                  <span className="inline-block text-xs font-semibold bg-[#3E9B55] text-white px-2 py-0.5 rounded-full mb-2 self-start">
                     Most popular
                   </span>
                 )}
                 <h3 className={`text-xl font-bold mb-1 ${plan.highlighted ? 'text-white' : 'text-slate-900'}`}>
                   {plan.name}
                 </h3>
-                <p className={`text-sm mb-4 ${plan.highlighted ? 'text-blue-200' : 'text-slate-500'}`}>
+                <p className={`text-sm mb-4 ${plan.highlighted ? 'text-green-100' : 'text-slate-500'}`}>
                   {plan.description}
                 </p>
                 <div className="mb-5">
                   <span className="text-3xl font-bold">{plan.price}</span>
-                  <span className={`text-sm ml-1 ${plan.highlighted ? 'text-blue-200' : 'text-slate-500'}`}>
+                  <span className={`text-sm ml-1 ${plan.highlighted ? 'text-green-100' : 'text-slate-500'}`}>
                     {plan.priceUnit}
                   </span>
                 </div>
@@ -113,13 +115,13 @@ export default function PricingPage() {
                   {plan.features.map((feature, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm">
                       <CheckCircle size={16} className={`${plan.highlighted ? 'text-white' : 'text-[#2E7D46]'} flex-shrink-0 mt-0.5`} />
-                      <span className={plan.highlighted ? 'text-blue-100' : 'text-slate-600'}>{feature}</span>
+                      <span className={plan.highlighted ? 'text-green-50' : 'text-slate-700'}>{feature}</span>
                     </li>
                   ))}
                 </ul>
                 <Link
                   to="/book"
-                  className="block text-center py-2.5 rounded-lg font-medium transition-colors bg-[#2E7D46] text-white hover:bg-[#1F5135]"
+                  className={`block text-center py-2.5 rounded-lg font-semibold transition-colors ${plan.highlighted ? 'bg-white text-[#1F5135] hover:bg-[#EAF5EC]' : 'bg-[#2E7D46] text-white hover:bg-[#1F5135]'}`}
                 >
                   {plan.cta}
                 </Link>
@@ -176,7 +178,7 @@ export default function PricingPage() {
             {addOns.map((addon, index) => (
               <div
                 key={index}
-                className="bg-white border-2 border-slate-200 rounded-xl p-5 flex flex-col"
+                className={`${index % 2 === 0 ? 'bg-[#EAF5EC] border-[#CFE6D4]' : 'bg-blue-50 border-blue-100'} border-2 rounded-xl p-5 flex flex-col`}
               >
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <h3 className="font-semibold text-slate-900 flex items-center gap-2">
@@ -196,21 +198,21 @@ export default function PricingPage() {
           <div className="max-w-2xl mx-auto">
             <h2 className="text-2xl font-bold text-slate-900 mb-6 text-center">Pricing Questions?</h2>
             <div className="space-y-4">
-              <div className="bg-slate-50 rounded-xl p-6">
+              <div className="bg-[#EAF5EC] border border-[#CFE6D4] rounded-xl p-6">
                 <h3 className="font-semibold text-slate-900 mb-2">What's included in the base price?</h3>
                 <p className="text-slate-600">Professional lawn mowing, plus clippings blown off your driveway and walkways — every visit, no extra charge. Edging, bagging, hedge trimming, and leaf cleanup are optional add-ons listed above.</p>
               </div>
-              <div className="bg-slate-50 rounded-xl p-6">
+              <div className="bg-blue-50 border border-blue-100 rounded-xl p-6">
                 <h3 className="font-semibold text-slate-900 mb-2">Do I need to be home?</h3>
                 <p className="text-slate-600">No! Most customers aren't home during service. We'll send you updates and a completion photo when we're done.</p>
               </div>
-              <div className="bg-slate-50 rounded-xl p-6">
+              <div className="bg-[#EAF5EC] border border-[#CFE6D4] rounded-xl p-6">
                 <h3 className="font-semibold text-slate-900 mb-2">Can I cancel anytime?</h3>
                 <p className="text-slate-600">Yes. Cancel free with one tap any time before your pro is on the way, and any hold on your card is released right away. After that, you can still cancel for a $15 trip fee, which goes to your pro for their time and gas.</p>
               </div>
-              <div className="bg-slate-50 rounded-xl p-6">
+              <div className="bg-blue-50 border border-blue-100 rounded-xl p-6">
                 <h3 className="font-semibold text-slate-900 mb-2">What about really big or weird yards?</h3>
-                <p className="text-slate-600">Lawns well over 10,000 sq ft, acreage, or commercial properties need a custom price. Contact us and we'll get back to you with a fair quote.</p>
+                <p className="text-slate-600">Large covers lawns up to 20,000 sq ft (about half an acre). We can't book bigger lawns or commercial properties online yet, but <Link to="/contact?topic=booking&about=large-yard" className="font-semibold text-[#1F5135] underline">tell us about yours</Link> and we'll let you know as soon as a pro can take it.</p>
               </div>
             </div>
           </div>

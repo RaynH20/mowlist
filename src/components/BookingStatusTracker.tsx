@@ -55,6 +55,7 @@ interface BookingStatusTrackerProps {
   proLng?: number | null
   /** Add-ons the customer selected (lawn mowing only) */
   selectedAddons?: any[] | null
+  yardAreas?: string[] | null
 }
 
 export default function BookingStatusTracker({
@@ -67,6 +68,7 @@ export default function BookingStatusTracker({
   hasActiveTracking = false,
   bookingId,
   selectedAddons,
+  yardAreas,
   address,
   proLat,
   proLng,
@@ -237,6 +239,7 @@ export default function BookingStatusTracker({
           <CustomerPhotoViewer
             bookingId={bookingId}
             selectedAddons={selectedAddons}
+            yardAreas={yardAreas}
             reviewStatus={
               status === 'completed' ? 'approved'
                 : status === 'disputed' ? 'disputed'

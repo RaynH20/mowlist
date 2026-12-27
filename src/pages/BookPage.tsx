@@ -8,6 +8,7 @@ import { ADDON_CATALOG, ADDON_BY_ID, calculateAddonTotal, calculatePlatformFee, 
 import { geocodeAddress } from '../lib/geocode'
 import { getCustomerFavorites, type Favorite } from '../lib/api'
 import { YARD_SIZES, getBasePrice, calculateQuoteTotal } from '../lib/pricing'
+import { YARD_AREAS, DEFAULT_YARD_AREAS, normalizeAreas, areasSummary } from '../lib/yardAreas'
 import { lookupZip } from '../lib/serviceAreas'
 import { loadBookingDraft, saveBookingDraft, clearBookingDraft, type BookingDraft } from '../lib/bookingDraft'
 import { PRO_PREFERENCES, createServicePlan, isMissingPlansSchema, type ProPreference } from '../lib/plans'
@@ -246,7 +247,10 @@ export default function BookPage() {
     // gateAccess: '' = not answered, 'none', 'yes' = picked Yes but no width yet, or a width id.
     gateAccess: initialDraft?.gateAccess ?? '',
     steepSlope: (initialDraft?.steepSlope ?? false) || !!initialDraft?.instructionTags?.includes('hills_slopes'),
+    // Parts of the yard to mow; the pro photographs each one.
+    yardAreas: (normalizeAreas(initialDraft?.yardAreas).length ? normalizeAreas(initialDraft?.yardAreas) : [...DEFAULT_YARD_AREAS]) as string[],
   })
+  const [bigYard, setBigYard] = useState(false)
 
   // Keep the quote in sessionStorage so it survives the signup/login trip.
   useEffect(() => {
@@ -265,10 +269,11 @@ export default function BookPage() {
       gateAccess: formData.gateAccess,
       steepSlope: formData.steepSlope,
       entryForm: formData.entryForm,
+      yardAreas: formData.yardAreas,
       step,
     })
   }, [
-    formData.zipCode, formData.lawnSize, formData.frequency, formData.selectedAddons,
+    formData.zipCode, formData.lawnSize, formData.frequency, formData.selectedAddons, formData.yardAreas,
     formData.date, formData.time, formData.address, formData.city, formData.state,
     formData.specialInstructions, formData.instructionTags, formData.gateAccess, formData.steepSlope, formData.entryForm, step,
   ])
@@ -489,6 +494,7 @@ export default function BookPage() {
       gateAccess: formData.gateAccess,
       steepSlope: formData.steepSlope,
       entryForm: formData.entryForm,
+      yardAreas: formData.yardAreas,
       step,
     })
     const params = new URLSearchParams(searchParams)
@@ -593,8 +599,15 @@ export default function BookPage() {
         // Equipment matching (migration 32)
         gate_access: gateAccessForBooking(),
         steep_slope: formData.steepSlope || formData.instructionTags.includes('hills_slopes'),
+        // Migration 44: which parts of the yard to mow
+        yard_areas: normalizeAreas(formData.yardAreas).length ? normalizeAreas(formData.yardAreas) : null,
       }
       let { data: newBooking, error: bookingError } = await createBooking(bookingPayload as any)
+      if (bookingError && isMissingColumnError(bookingError) && /yard_areas/.test(bookingError.message || '')) {
+        // Migration 44 not run yet: book without the yard areas.
+        delete bookingPayload.yard_areas
+        ;({ data: newBooking, error: bookingError } = await createBooking(bookingPayload as any))
+      }
       if (bookingError && isMissingColumnError(bookingError) && /entry_details/.test(bookingError.message || '')) {
         // Migration 38 not run yet — book without the entry details.
         reportError(bookingError, 'booking_entry_details_missing', {})
@@ -648,7 +661,7 @@ export default function BookPage() {
       ]
     }
     return [
-      { number: 1, title: 'Quote', realStep: 1 },
+      { number: 1, title: 'Price', realStep: 1 },
       { number: 2, title: 'Address', realStep: 2 },
       { number: 3, title: 'Schedule', realStep: 3 },
       { number: 4, title: 'Instructions', realStep: 4 },
@@ -768,9 +781,9 @@ export default function BookPage() {
                 ].map((size) => (
                   <button
                     key={size.id}
-                    onClick={() => handleLawnSizeChange(size.id)}
+                    onClick={() => { setBigYard(false); handleLawnSizeChange(size.id) }}
                     className={`flex justify-between items-center p-4 border text-left rounded-xl transition-all ${
-                      formData.lawnSize === size.id ? 'border-[#2E7D46] bg-green-50/50 ring-2 ring-green-100' : 'border-slate-200 hover:border-slate-300'
+                      formData.lawnSize === size.id && !bigYard ? 'border-[#2E7D46] bg-green-50/50 ring-2 ring-green-100' : 'border-slate-200 hover:border-slate-300'
                     }`}
                   >
                     <div>
@@ -780,7 +793,61 @@ export default function BookPage() {
                     <div className="font-bold text-[#2E7D46] text-sm">{size.price}</div>
                   </button>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => setBigYard(true)}
+                  className={`flex justify-between items-center p-4 border text-left rounded-xl transition-all ${
+                    bigYard ? 'border-amber-400 bg-amber-50 ring-2 ring-amber-100' : 'border-dashed border-slate-300 hover:border-slate-400'
+                  }`}
+                >
+                  <div>
+                    <div className="font-semibold text-slate-900 text-sm">Bigger than that?</div>
+                    <div className="text-slate-400 text-xs mt-0.5">Over 20,000 sq ft (about half an acre)</div>
+                  </div>
+                </button>
               </div>
+              {bigYard && (
+                <div className="-mt-3 mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
+                  <p className="font-semibold mb-1">We can't book lawns over half an acre online yet.</p>
+                  <p className="mb-3">Tell us about your property and we'll let you know as soon as a pro can take it.</p>
+                  <Link
+                    to={`/contact?topic=booking&about=large-yard${formData.zipCode ? `&zip=${formData.zipCode}` : ''}`}
+                    className="inline-flex items-center gap-1 font-semibold text-[#1F5135] underline"
+                  >
+                    Tell us about your yard
+                  </Link>
+                </div>
+              )}
+
+              {!bigYard && (
+                <div className="mb-6">
+                  <h3 className="font-bold text-slate-900 mb-1 text-sm">Which parts should we mow?</h3>
+                  <p className="text-slate-400 text-[11px] mb-3">Same price for the whole lawn. Your pro sends before and after photos of each part.</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {YARD_AREAS.map((a) => {
+                      const on = formData.yardAreas.includes(a.id)
+                      return (
+                        <button
+                          key={a.id}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => {
+                            const next = on ? formData.yardAreas.filter((x) => x !== a.id) : [...formData.yardAreas, a.id]
+                            if (next.length === 0) return
+                            updateForm('yardAreas', normalizeAreas(next))
+                          }}
+                          className={`py-2.5 border rounded-xl text-xs font-semibold transition-all ${
+                            on ? 'border-[#2E7D46] bg-green-50 text-[#1F5135] ring-2 ring-green-100' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                          }`}
+                        >
+                          {a.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
 
               {!isCustomQuote && (
                 <div className="mb-6 p-4 rounded-xl border border-slate-200 bg-slate-50/60">
@@ -939,7 +1006,7 @@ export default function BookPage() {
 
               <button
                 onClick={nextStep}
-                disabled={zipDigits.length !== 5 || (!isCustomQuote && !gateAnswered)}
+                disabled={bigYard || zipDigits.length !== 5 || (!isCustomQuote && !gateAnswered)}
                 className="w-full bg-[#2E7D46] hover:bg-green-600 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-1 text-sm"
               >
                 Continue <ChevronRight size={16} />
@@ -1259,7 +1326,7 @@ export default function BookPage() {
                   <Lock className="text-[#2E7D46]" size={22} />
                 </div>
                 <h2 className="text-xl font-bold text-slate-900">Almost done!</h2>
-                <p className="text-slate-400 text-xs mt-1">Create a free account (or log in) to book. We'll keep your quote right where you left it.</p>
+                <p className="text-slate-400 text-xs mt-1">Create a free account (or log in) to book. We'll keep your price and details right where you left them.</p>
               </div>
 
               <div className="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
@@ -1358,6 +1425,10 @@ export default function BookPage() {
                 <div className="flex justify-between py-2 border-b border-slate-100">
                   <span className="font-semibold text-slate-500">Yard Size</span>
                   <span className="font-bold text-slate-800">{YARD_SIZES.find((y) => y.id === formData.lawnSize)?.label ?? 'Custom'} Yard</span>
+                </div>
+                <div className="flex justify-between py-2 border-b border-slate-100">
+                  <span className="font-semibold text-slate-500">Mow</span>
+                  <span className="font-bold text-slate-800">{areasSummary(formData.yardAreas)}</span>
                 </div>
                 <div className="flex justify-between py-2 border-b border-slate-100">
                   <span className="font-semibold text-slate-500">Frequency</span>

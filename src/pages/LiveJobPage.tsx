@@ -20,6 +20,7 @@ import ReviewAndApproveSection from '../components/ReviewAndApproveSection'
 import DisputedWaitingSection from '../components/DisputedWaitingSection'
 import RateYourProSection from '../components/RateYourProSection'
 import ProChoiceSection from '../components/ProChoiceSection'
+import TipYourProSection from '../components/TipYourProSection'
 import GateCodeTip, { hadGateCode } from '../components/GateCodeTip'
 import CustomerPhotoViewer from '../components/CustomerPhotoViewer'
 import AddonBadges from '../components/AddonBadges'
@@ -236,7 +237,7 @@ export default function LiveJobPage() {
         {status === 'pending_review' && (
           <div className="bg-white rounded-2xl border border-slate-200 p-4">
             <p className="text-sm font-semibold text-slate-900 mb-2">Before and after: check these first</p>
-            <CustomerPhotoViewer bookingId={booking.id} selectedAddons={booking.selected_addons} reviewStatus="pending" />
+            <CustomerPhotoViewer bookingId={booking.id} selectedAddons={booking.selected_addons} yardAreas={(booking as any).yard_areas} reviewStatus="pending" />
           </div>
         )}
         {status === 'pending_review' && booking.provider_id && (
@@ -254,12 +255,15 @@ export default function LiveJobPage() {
           <>
             <div className="bg-white rounded-2xl border border-slate-200 p-4">
               <p className="text-sm font-semibold text-slate-900 mb-2">Before and after</p>
-              <CustomerPhotoViewer bookingId={booking.id} selectedAddons={booking.selected_addons} reviewStatus="approved" />
+              <CustomerPhotoViewer bookingId={booking.id} selectedAddons={booking.selected_addons} yardAreas={(booking as any).yard_areas} reviewStatus="approved" />
             </div>
             {!booking.plan_id && hadGateCode(booking) && (
               <div className="bg-white rounded-2xl border border-slate-200 px-4 pb-3 pt-1"><GateCodeTip /></div>
             )}
             {booking.provider_id && <RateYourProSection booking={booking} proName={proName} />}
+            {booking.provider_id && booking.payment_intent_id && (
+              <ErrorBoundary name="tip"><TipYourProSection booking={booking} proName={proName} /></ErrorBoundary>
+            )}
             {booking.provider_id && <ProChoiceSection providerId={booking.provider_id} proName={proName} hadGateCode={hadGateCode(booking)} />}
           </>
         )}

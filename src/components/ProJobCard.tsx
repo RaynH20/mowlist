@@ -9,6 +9,7 @@ import { serviceTypeLabel, yardSizeLabel, serviceFrequencyLabel } from '../lib/l
 import { hydrateAddons } from '../lib/addons'
 import { stageStyle, shortStatusLabel } from '../lib/jobStages'
 import PerServicePhotoUploader from './PerServicePhotoUploader'
+import { areasSummary } from '../lib/yardAreas'
 import OvergrownFlag from './OvergrownFlag'
 import { supabase } from '../lib/supabase'
 import { OVERGROWN_HEIGHT_INCHES } from '../lib/addons'
@@ -241,7 +242,7 @@ export default function ProJobCard({
           </span>
           {size === 'full' && (
             <p className="text-[10px] text-slate-400 mt-0.5">
-              {yardSizeLabel(job.yard_size_category)}
+              {yardSizeLabel(job.yard_size_category)}{areasSummary((job as any).yard_areas) ? ` · ${areasSummary((job as any).yard_areas)}` : ''}
             </p>
           )}
         </div>
@@ -303,6 +304,9 @@ export default function ProJobCard({
             <div>
               <p className="text-xs text-slate-500">Yard</p>
               <p className="font-medium text-slate-900">{yardSizeLabel(job.yard_size_category)}</p>
+              {areasSummary((job as any).yard_areas) && (
+                <p className="text-xs text-slate-600 mt-0.5">Mow: {areasSummary((job as any).yard_areas)}</p>
+              )}
             </div>
           </div>
 
@@ -402,6 +406,7 @@ export default function ProJobCard({
                 selectedAddons={hydrateAddons((job as any).selected_addons)}
                 bookingStatus={job.booking_status}
                 waitingOnOvergrown={effectiveOvergrown === null}
+                yardAreas={(job as any).yard_areas}
                 onPhotoUploaded={(info) => {
                   // Before photo of the mow is in → start work automatically
                   // (one less button). Otherwise just refresh.
@@ -437,6 +442,7 @@ export default function ProJobCard({
               <CustomerPhotoViewer
                 bookingId={job.id}
                 selectedAddons={(job as any).selected_addons}
+                yardAreas={(job as any).yard_areas}
                 reviewStatus="approved"
               />
             </div>

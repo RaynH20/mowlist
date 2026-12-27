@@ -103,7 +103,7 @@ export default function HomePage() {
                   type="submit"
                   className="bg-[#2E7D46] hover:bg-[#1F5135] text-white font-semibold px-6 py-3.5 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 whitespace-nowrap"
                 >
-                  Get Quote
+                  See My Price
                   <ArrowRight size={18} />
                 </button>
               </form>
@@ -302,10 +302,10 @@ export default function HomePage() {
           <div className="text-center mb-14">
             <p className="text-sm font-semibold text-[#2E7D46] uppercase tracking-wider mb-2">Why MowList</p>
             <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4">
-              Better than the guy down the street.
+              Lawn care without the runaround.
             </h2>
             <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-              Old-school lawn care is unreliable, uninsured, and quote-by-quote. We're not that.
+              No phone tag, no waiting on a quote, and no paying for a job you haven't seen.
             </p>
           </div>
 
@@ -331,15 +331,23 @@ export default function HomePage() {
                 title: 'Secure Payments',
                 desc: 'Powered by Stripe. You only pay after the job is done. Refunded if you\'re not happy.',
               },
-            ].map((b, i) => (
-              <div key={i} className="bg-slate-50 border border-slate-100 rounded-2xl p-6 hover:border-[#2E7D46] hover:shadow-md transition-all">
-                <div className="w-11 h-11 bg-[#2E7D46]/10 rounded-xl flex items-center justify-center mb-4">
-                  <b.icon className="text-[#2E7D46]" size={22} />
+            ].map((b, i) => {
+              const tone = [
+                { card: 'bg-[#EAF5EC] border-[#CFE6D4]', icon: 'bg-[#2E7D46]' },
+                { card: 'bg-blue-50 border-blue-100', icon: 'bg-[#1E40AF]' },
+                { card: 'bg-[#EAF5EC] border-[#CFE6D4]', icon: 'bg-[#1F5135]' },
+                { card: 'bg-blue-50 border-blue-100', icon: 'bg-[#3B82F6]' },
+              ][i % 4]
+              return (
+              <div key={i} className={`${tone.card} border rounded-2xl p-6 hover:shadow-md transition-all`}>
+                <div className={`w-11 h-11 ${tone.icon} rounded-xl flex items-center justify-center mb-4`}>
+                  <b.icon className="text-white" size={22} />
                 </div>
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">{b.title}</h3>
-                <p className="text-slate-600 text-sm leading-relaxed">{b.desc}</p>
+                <p className="text-slate-700 text-sm leading-relaxed">{b.desc}</p>
               </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       </section>
@@ -426,12 +434,14 @@ export default function HomePage() {
                 key={i}
                 className={`rounded-2xl p-6 ${
                   plan.highlight
-                    ? 'bg-[#1E40AF] text-white ring-4 ring-[#1E40AF] ring-offset-4 ring-offset-slate-50'
-                    : 'bg-white border-2 border-slate-200'
+                    ? 'bg-[#1F5135] text-white ring-4 ring-[#2E7D46] ring-offset-4 ring-offset-slate-50'
+                    : i === 0
+                      ? 'bg-[#EAF5EC] border-2 border-[#CFE6D4] text-[#1F5135]'
+                      : 'bg-blue-50 border-2 border-blue-100 text-[#1E40AF]'
                 }`}
               >
                 {plan.highlight && (
-                  <span className="inline-block text-xs font-bold bg-[#2E7D46] text-white px-2 py-0.5 rounded-full mb-2">
+                  <span className="inline-block text-xs font-bold bg-[#3E9B55] text-white px-2 py-0.5 rounded-full mb-2">
                     Most popular
                   </span>
                 )}
@@ -440,11 +450,11 @@ export default function HomePage() {
                 </h3>
                 <div className="mb-3">
                   <span className="text-4xl font-bold">{plan.price}</span>
-                  <span className={`text-sm ${plan.highlight ? 'text-blue-200' : 'text-slate-500'}`}>
+                  <span className={`text-sm ${plan.highlight ? 'text-green-100' : 'text-slate-500'}`}>
                     {plan.unit}
                   </span>
                 </div>
-                <p className={`text-sm ${plan.highlight ? 'text-blue-100' : 'text-slate-600'}`}>
+                <p className={`text-sm ${plan.highlight ? 'text-green-50' : 'text-slate-700'}`}>
                   {plan.desc}
                 </p>
               </div>
@@ -596,7 +606,7 @@ export default function HomePage() {
                 type="submit"
                 className="bg-[#2E7D46] hover:bg-[#1F5135] text-white font-semibold px-6 py-3 rounded-xl transition-all flex items-center justify-center gap-2 whitespace-nowrap"
               >
-                Get My Quote
+                See My Price
                 <ArrowRight size={18} />
               </button>
             </div>

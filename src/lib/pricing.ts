@@ -30,7 +30,7 @@ export interface FrequencyInfo {
 export const YARD_SIZES: YardSizeInfo[] = [
   { id: 'small', label: 'Small', sqft: '< 5,000' },
   { id: 'medium', label: 'Medium', sqft: '5,000 - 10,000' },
-  { id: 'large', label: 'Large', sqft: '10,000+' },
+  { id: 'large', label: 'Large', sqft: '10,000 - 20,000' },
 ]
 
 export const FREQUENCIES: FrequencyInfo[] = [

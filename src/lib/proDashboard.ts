@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import { getJobBoard, isMissingFunctionError } from './matching'
+import { mowSlots, normalizeAreas, photoInSlot } from './yardAreas'
 
 // ============ PRO DASHBOARD ENHANCED HELPERS ============
 // These helpers fetch bookings with JOINED customer + address data
@@ -617,7 +618,7 @@ export async function markReadyForReview(
     // Get the booking with its photos
     const { data: booking, error: bErr } = await supabase
       .from('bookings')
-      .select('id, provider_id, before_photo_url, after_photo_url, selected_addons, booking_status')
+      .select('id, provider_id, before_photo_url, after_photo_url, selected_addons, booking_status, yard_areas')
       .eq('id', bookingId)
       .single()
 
@@ -653,10 +654,10 @@ export async function markReadyForReview(
     // legacy base-mow photos that predate migration 23)
     const { data: photos, error: pErr } = await supabase
       .from('booking_photos')
-      .select('addon_id, photo_role')
+      .select('addon_id, photo_role, area')
       .eq('booking_id', bookingId)
     if (pErr) throw pErr
-    const allPhotos = (photos || []) as Array<{ addon_id: string | null; photo_role: string }>
+    const allPhotos = (photos || []) as Array<{ addon_id: string | null; photo_role: string; area?: string | null }>
 
     // Validate photos
     const missing: string[] = []
@@ -667,6 +668,17 @@ export async function markReadyForReview(
     const hasBaseAfter = allPhotos.some((p) => p.addon_id === null && p.photo_role === 'after') || !!booking.after_photo_url
     if (!hasBaseBefore) missing.push('Before photo of Lawn Mowing')
     if (!hasBaseAfter) missing.push('After photo of Lawn Mowing')
+
+    // Two or more yard areas booked: every area needs its own Before + After.
+    const slots = mowSlots((booking as any).yard_areas)
+    if (slots.length > 1) {
+      const first = normalizeAreas((booking as any).yard_areas)[0] ?? null
+      for (const sl of slots.slice(1)) {
+        const mine = allPhotos.filter((ph) => photoInSlot(ph, sl, first))
+        if (!mine.some((ph) => ph.photo_role === 'before')) missing.push(`Before photo of ${sl.label.replace('Mowing: ', '')}`)
+        if (!mine.some((ph) => ph.photo_role === 'after')) missing.push(`After photo of ${sl.label.replace('Mowing: ', '')}`)
+      }
+    }
 
     // Per-addon photos: 1 before + 1 after for each selected addon
     const selectedAddons = (booking.selected_addons as any[]) || []
