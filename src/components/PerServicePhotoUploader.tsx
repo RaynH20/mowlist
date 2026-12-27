@@ -286,7 +286,7 @@ export default function PerServicePhotoUploader({
                   <button
                     onClick={() => triggerUpload(svc.key, 'during')}
                     disabled={!!uploading}
-                    className="aspect-square rounded-lg border-2 border-dashed border-slate-300 hover:border-[#22C55E] bg-slate-50 hover:bg-green-50 flex flex-col items-center justify-center text-slate-500 hover:text-[#22C55E] transition-colors"
+                    className="aspect-square rounded-lg border-2 border-dashed border-slate-300 hover:border-[#2E7D46] bg-slate-50 hover:bg-green-50 flex flex-col items-center justify-center text-slate-500 hover:text-[#2E7D46] transition-colors"
                   >
                     <Plus size={16} />
                     <span className="text-[10px] font-medium mt-0.5">Extra</span>
@@ -298,7 +298,7 @@ export default function PerServicePhotoUploader({
               <button
                 onClick={() => triggerUpload(svc.key, 'during')}
                 disabled={!!uploading}
-                className="mt-3 w-full text-xs text-slate-500 hover:text-[#16A34A] flex items-center justify-center gap-1 py-2 border border-dashed border-slate-200 hover:border-[#22C55E] rounded-lg hover:bg-green-50 transition-colors"
+                className="mt-3 w-full text-xs text-slate-500 hover:text-[#1F5135] flex items-center justify-center gap-1 py-2 border border-dashed border-slate-200 hover:border-[#2E7D46] rounded-lg hover:bg-green-50 transition-colors"
               >
                 <ImagePlus size={12} />
                 Add extra context photo (optional)
@@ -479,7 +479,7 @@ function PhotoSlot({ role, label, url, uploading, onCamera, onGallery, onDelete,
         <div className="absolute top-1 left-1">
           <span
             className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
-              role === 'before' ? 'bg-blue-500 text-white' : 'bg-[#22C55E] text-white'
+              role === 'before' ? 'bg-blue-500 text-white' : 'bg-[#2E7D46] text-white'
             }`}
           >
             {label}
@@ -505,7 +505,7 @@ function PhotoSlot({ role, label, url, uploading, onCamera, onGallery, onDelete,
       <button
         onClick={onCamera}
         disabled={uploading}
-        className="w-full h-full rounded-lg border-2 border-dashed border-slate-300 hover:border-[#22C55E] bg-slate-50 hover:bg-green-50 transition-colors flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-[#22C55E] disabled:opacity-50"
+        className="w-full h-full rounded-lg border-2 border-dashed border-slate-300 hover:border-[#2E7D46] bg-slate-50 hover:bg-green-50 transition-colors flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-[#2E7D46] disabled:opacity-50"
       >
         {uploading ? (
           <>
@@ -524,7 +524,7 @@ function PhotoSlot({ role, label, url, uploading, onCamera, onGallery, onDelete,
       <div className="absolute top-1 left-1">
         <span
           className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
-            role === 'before' ? 'bg-blue-500/80 text-white' : 'bg-[#22C55E]/80 text-white'
+            role === 'before' ? 'bg-blue-500/80 text-white' : 'bg-[#2E7D46]/80 text-white'
           }`}
         >
           {label}
@@ -534,7 +534,7 @@ function PhotoSlot({ role, label, url, uploading, onCamera, onGallery, onDelete,
     {!uploading && (
       <button
         onClick={onGallery}
-        className="mt-1 w-full text-[11px] text-slate-500 hover:text-[#16A34A] underline"
+        className="mt-1 w-full text-[11px] text-slate-500 hover:text-[#1F5135] underline"
       >
         Camera not working? Upload instead
       </button>

@@ -56,7 +56,7 @@ export default function ProEarnings() {
     return (
       <div className="p-4 md:p-6 flex items-center justify-center min-h-[400px]">
         <div className="text-center">
-          <Loader2 size={32} className="animate-spin text-[#22C55E] mx-auto mb-3" />
+          <Loader2 size={32} className="animate-spin text-[#2E7D46] mx-auto mb-3" />
           <p className="text-slate-500">Loading earnings…</p>
         </div>
       </div>
@@ -68,7 +68,7 @@ export default function ProEarnings() {
   return (
     <div className="p-4 md:p-6">
       {/* Hero stat */}
-      <div className="bg-gradient-to-br from-[#22C55E] to-emerald-600 rounded-2xl p-6 text-white mb-6 shadow-lg">
+      <div className="bg-gradient-to-br from-[#2E7D46] to-emerald-600 rounded-2xl p-6 text-white mb-6 shadow-lg">
         <div className="flex items-start justify-between mb-2">
           <div>
             <p className="text-green-100 text-sm font-medium">All-time earnings</p>
@@ -175,7 +175,7 @@ export default function ProEarnings() {
                   <p className="text-xs text-slate-400 mt-0.5">{formatDate(f.cancelled_at)}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-base font-bold text-[#22C55E]">+${f.amount.toFixed(2)}</p>
+                  <p className="text-base font-bold text-[#2E7D46]">+${f.amount.toFixed(2)}</p>
                   <p className="text-xs text-slate-400">earned</p>
                 </div>
               </div>
@@ -218,7 +218,7 @@ export default function ProEarnings() {
                   </div>
                   <div className="text-right flex-shrink-0 flex items-center gap-2">
                     <div>
-                      <p className="text-base font-bold text-[#22C55E]">
+                      <p className="text-base font-bold text-[#2E7D46]">
                         +${(job.provider_payout_amount || 0).toFixed(2)}
                       </p>
                       <p className="text-xs text-slate-400">earned</p>
@@ -239,7 +239,7 @@ export default function ProEarnings() {
                       </div>
                       <div>
                         <p className="text-xs text-slate-500">Your payout</p>
-                        <p className="font-medium text-[#22C55E]">${(job.provider_payout_amount || 0).toFixed(2)}</p>
+                        <p className="font-medium text-[#2E7D46]">${(job.provider_payout_amount || 0).toFixed(2)}</p>
                       </div>
                     </div>
                     <div>

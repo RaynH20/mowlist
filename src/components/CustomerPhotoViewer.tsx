@@ -151,7 +151,7 @@ export default function CustomerPhotoViewer({
                   <button
                     key={p.id}
                     onClick={() => setSelectedPhoto(p.photo_url)}
-                    className="aspect-square rounded-lg overflow-hidden border border-slate-200 hover:border-[#22C55E] transition-colors"
+                    className="aspect-square rounded-lg overflow-hidden border border-slate-200 hover:border-[#2E7D46] transition-colors"
                     aria-label="View extra photo"
                   >
                     <img src={p.photo_url} alt="Extra" className="w-full h-full object-cover" />
@@ -196,7 +196,7 @@ export default function CustomerPhotoViewer({
 
 function PhotoPanel({ label, photo, onView }: { label: string; photo?: BookingPhoto; onView: (url: string) => void }) {
   const isBefore = label === 'Before'
-  const accent = isBefore ? 'bg-blue-500' : 'bg-[#22C55E]'
+  const accent = isBefore ? 'bg-blue-500' : 'bg-[#2E7D46]'
   if (photo) {
     return (
       <div>
@@ -208,7 +208,7 @@ function PhotoPanel({ label, photo, onView }: { label: string; photo?: BookingPh
         </div>
         <button
           onClick={() => onView(photo.photo_url)}
-          className="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 hover:border-[#22C55E] transition-colors block"
+          className="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 hover:border-[#2E7D46] transition-colors block"
         >
           <img src={photo.photo_url} alt={label} className="w-full h-full object-cover" />
         </button>

@@ -59,11 +59,11 @@ export default function ProStatusStepper({ status }: { status: string }) {
                 <div
                   className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-colors ${
                     isComplete
-                      ? 'bg-[#22C55E] text-white'
+                      ? 'bg-[#2E7D46] text-white'
                       : isCurrent
                       ? isWaiting
                         ? 'bg-amber-500 text-white animate-pulse'
-                        : 'bg-[#22C55E] text-white'
+                        : 'bg-[#2E7D46] text-white'
                       : 'bg-slate-200 text-slate-500'
                   }`}
                 >
@@ -78,7 +78,7 @@ export default function ProStatusStepper({ status }: { status: string }) {
               {i < STEPS.length - 1 && (
                 <div
                   className={`flex-1 h-0.5 mx-0.5 ${
-                    isComplete ? 'bg-[#22C55E]' : 'bg-slate-200'
+                    isComplete ? 'bg-[#2E7D46]' : 'bg-slate-200'
                   }`}
                 />
               )}

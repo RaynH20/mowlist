@@ -1,11 +1,12 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Briefcase, DollarSign, MapPin, User, LogOut, Home, Menu, X, Scissors, Search } from 'lucide-react'
+import { Briefcase, DollarSign, MapPin, User, LogOut, Home, Menu, X, Search } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useAuth } from '../lib/auth-context'
 import { supabase } from '../lib/supabase'
 import { ProOfferModal } from '../components/pro/ProOfferModal'
 import { ProCancellationAlerts } from '../components/pro/ProCancellationAlerts'
 import { Toaster } from 'sonner'
+import Logo from '../components/Logo'
 
 export default function ProLayout() {
   const location = useLocation()
@@ -57,14 +58,8 @@ export default function ProLayout() {
     <>
       <div className="p-6 border-b border-blue-800">
         <div className="flex items-start justify-between gap-2">
-          <Link to="/" className="flex items-center gap-2 text-xl font-bold" onClick={() => setIsMobileMenuOpen(false)}>
-            <span className="w-8 h-8 bg-[#22C55E] rounded-lg flex items-center justify-center flex-shrink-0">
-              <Scissors className="text-white" size={16} />
-            </span>
-            <span>
-              <span className="text-white">MowList</span>
-              <span className="text-[#22C55E]"> Pro</span>
-            </span>
+          <Link to="/" className="flex items-center" onClick={() => setIsMobileMenuOpen(false)}>
+            <Logo variant="white" pro className="text-[24px]" />
           </Link>
           <button
             onClick={handleSignOut}
@@ -130,11 +125,8 @@ export default function ProLayout() {
       {/* Mobile top bar: logo + menu button. A bar (not a floating button) so
           the button never covers banners, prices or job buttons. */}
       <div className="md:hidden sticky top-0 z-40 bg-white border-b border-slate-200 h-14 px-4 flex items-center justify-between">
-        <Link to="/pro" className="flex items-center gap-2 font-bold" onClick={() => setIsMobileMenuOpen(false)}>
-          <span className="w-7 h-7 bg-[#22C55E] rounded-lg flex items-center justify-center flex-shrink-0">
-            <Scissors className="text-white" size={14} />
-          </span>
-          <span className="text-slate-900">MowList<span className="text-[#22C55E]"> Pro</span></span>
+        <Link to="/pro" className="flex items-center" onClick={() => setIsMobileMenuOpen(false)}>
+          <Logo pro className="text-[22px]" />
         </Link>
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -185,7 +177,7 @@ export default function ProLayout() {
               key={t.path}
               to={t.path}
               className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors ${
-                location.pathname === t.path && !location.search.includes('booking=') ? 'text-[#22C55E]' : 'text-slate-500'
+                location.pathname === t.path && !location.search.includes('booking=') ? 'text-[#2E7D46]' : 'text-slate-500'
               }`}
             >
               <t.icon size={22} />

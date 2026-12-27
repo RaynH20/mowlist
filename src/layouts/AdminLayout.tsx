@@ -2,6 +2,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Users, UserCheck, Calendar, DollarSign, AlertTriangle, BarChart3, LogOut, Home } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
 import Header from '../components/Header'
+import Logo from '../components/Logo'
 
 export default function AdminLayout() {
   const location = useLocation()
@@ -30,9 +31,8 @@ export default function AdminLayout() {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-64 bg-slate-900 text-white fixed h-full flex-col">
         <div className="p-6">
-          <Link to="/" className="text-xl font-bold">
-            <span className="text-[#22C55E]">MowList</span>
-            <span className="text-white"> Admin</span>
+          <Link to="/" className="inline-flex items-center">
+            <Logo variant="dark" suffix="Admin" className="text-[24px]" />
           </Link>
         </div>
         <nav className="px-4 flex-1">
@@ -84,7 +84,7 @@ export default function AdminLayout() {
           <Link
             to="/admin/users"
             className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors ${
-              isActive('/admin/users') ? 'text-[#22C55E]' : 'text-slate-500'
+              isActive('/admin/users') ? 'text-[#2E7D46]' : 'text-slate-500'
             }`}
           >
             <Users size={20} />
@@ -93,7 +93,7 @@ export default function AdminLayout() {
           <Link
             to="/admin/pros"
             className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors ${
-              isActive('/admin/pros') ? 'text-[#22C55E]' : 'text-slate-500'
+              isActive('/admin/pros') ? 'text-[#2E7D46]' : 'text-slate-500'
             }`}
           >
             <UserCheck size={20} />
@@ -102,7 +102,7 @@ export default function AdminLayout() {
           <Link
             to="/admin/bookings"
             className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors ${
-              isActive('/admin/bookings') ? 'text-[#22C55E]' : 'text-slate-500'
+              isActive('/admin/bookings') ? 'text-[#2E7D46]' : 'text-slate-500'
             }`}
           >
             <Calendar size={20} />
@@ -111,7 +111,7 @@ export default function AdminLayout() {
           <Link
             to="/admin/payments"
             className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors ${
-              isActive('/admin/payments') ? 'text-[#22C55E]' : 'text-slate-500'
+              isActive('/admin/payments') ? 'text-[#2E7D46]' : 'text-slate-500'
             }`}
           >
             <DollarSign size={20} />
@@ -120,7 +120,7 @@ export default function AdminLayout() {
           <Link
             to="/admin/analytics"
             className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors ${
-              isActive('/admin/analytics') ? 'text-[#22C55E]' : 'text-slate-500'
+              isActive('/admin/analytics') ? 'text-[#2E7D46]' : 'text-slate-500'
             }`}
           >
             <BarChart3 size={20} />

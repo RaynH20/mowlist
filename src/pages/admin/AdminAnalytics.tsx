@@ -112,7 +112,7 @@ export default function AdminAnalytics() {
               onClick={() => setTimeRange(range)}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                 timeRange === range
-                  ? 'bg-[#22C55E] text-white'
+                  ? 'bg-[#2E7D46] text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
@@ -172,7 +172,7 @@ export default function AdminAnalytics() {
         <div className="p-4 md:p-5 border-b border-slate-100">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold text-slate-900">Recent Transactions</h2>
-            <button className="text-[#22C55E] text-sm font-medium hover:underline">
+            <button className="text-[#2E7D46] text-sm font-medium hover:underline">
               View All
             </button>
           </div>
@@ -251,7 +251,7 @@ export default function AdminAnalytics() {
                 <span className="font-medium text-slate-900">$12,450</span>
               </div>
               <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div className="h-full bg-[#22C55E] rounded-full" style={{ width: '100%' }} />
+                <div className="h-full bg-[#2E7D46] rounded-full" style={{ width: '100%' }} />
               </div>
             </div>
             <div>

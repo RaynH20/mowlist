@@ -83,7 +83,7 @@ function AddCardForm() {
       <div className="min-h-screen bg-slate-50 py-8 px-4 flex items-center justify-center">
         <div className="bg-white rounded-2xl p-8 max-w-md w-full text-center shadow-sm border border-slate-100">
           <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Check size={40} className="text-[#22C55E]" />
+            <Check size={40} className="text-[#2E7D46]" />
           </div>
           <h2 className="text-xl font-bold text-slate-900 mb-2">Card saved!</h2>
           <p className="text-slate-600 text-sm">Redirecting you back to your payment methods...</p>
@@ -105,7 +105,7 @@ function AddCardForm() {
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-              <CreditCard className="text-[#22C55E]" size={20} />
+              <CreditCard className="text-[#2E7D46]" size={20} />
             </div>
             <h1 className="text-2xl font-bold text-slate-900">Add a card</h1>
           </div>
@@ -124,7 +124,7 @@ function AddCardForm() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Jane Doe"
-                  className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                 />
               </div>
               <div>
@@ -135,7 +135,7 @@ function AddCardForm() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="jane@example.com"
-                  className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+                  className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
                 />
               </div>
             </div>
@@ -176,7 +176,7 @@ function AddCardForm() {
             <button
               type="submit"
               disabled={!stripe || isProcessing || !cardComplete}
-              className="w-full bg-[#22C55E] text-white py-3.5 rounded-xl font-semibold text-base hover:bg-[#16A34A] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-[#2E7D46] text-white py-3.5 rounded-xl font-semibold text-base hover:bg-[#1F5135] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isProcessing ? (
                 <>

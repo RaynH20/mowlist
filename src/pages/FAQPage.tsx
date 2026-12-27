@@ -39,7 +39,7 @@ export default function FAQPage() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center py-16">
           <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
-            Frequently Asked <span className="text-[#22C55E]">Questions</span>
+            Frequently Asked <span className="text-[#2E7D46]">Questions</span>
           </h1>
           <p className="text-xl text-slate-600">
             Got questions? We've got answers.

@@ -12,7 +12,7 @@ export default function LazyJobsMap(props: JobsMapProps) {
   const h = props.heightClass || 'h-[60vh]'
   const fallback = (
     <div className={`w-full ${h} rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center text-sm text-slate-500`}>
-      <Loader2 size={20} className="animate-spin text-[#22C55E] mr-2" /> Loading map…
+      <Loader2 size={20} className="animate-spin text-[#2E7D46] mr-2" /> Loading map…
     </div>
   )
   return (

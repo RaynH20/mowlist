@@ -92,11 +92,11 @@ export default function BookingConfirmationPage() {
           <style>
             body { font-family: system-ui, sans-serif; padding: 40px; color: #1e293b; line-height: 1.5; }
             .header { border-b: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 20px; }
-            .logo { font-size: 24px; font-weight: bold; color: #22C55E; }
+            .logo { font-size: 24px; font-weight: bold; color: #2E7D46; }
             .title { font-size: 20px; font-weight: bold; margin-top: 10px; }
             .details { display: grid; grid-template-cols: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
             .item { padding: 12px 0; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; }
-            .total { font-size: 18px; font-weight: bold; color: #22C55E; padding-top: 15px; border-top: 2px solid #e2e8f0; }
+            .total { font-size: 18px; font-weight: bold; color: #2E7D46; padding-top: 15px; border-top: 2px solid #e2e8f0; }
           </style>
         </head>
         <body>
@@ -144,7 +144,7 @@ export default function BookingConfirmationPage() {
         {/* Success Header */}
         <div className="text-center mb-8">
           <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-green-200">
-            <Check size={48} className="text-[#22C55E]" />
+            <Check size={48} className="text-[#2E7D46]" />
           </div>
           <h1 className="text-3xl font-bold text-slate-900 mb-2">Booking Confirmed!</h1>
           <p className="text-lg text-slate-600">Your lawn service has been scheduled</p>
@@ -169,7 +169,7 @@ export default function BookingConfirmationPage() {
           <div className="p-6 sm:p-8 space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
               <div className="flex gap-3">
-                <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center text-[#22C55E] shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center text-[#2E7D46] shrink-0">
                   <Calendar size={18} />
                 </div>
                 <div>
@@ -179,7 +179,7 @@ export default function BookingConfirmationPage() {
               </div>
 
               <div className="flex gap-3">
-                <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center text-[#22C55E] shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center text-[#2E7D46] shrink-0">
                   <MapPin size={18} />
                 </div>
                 <div>
@@ -189,7 +189,7 @@ export default function BookingConfirmationPage() {
               </div>
 
               <div className="flex gap-3">
-                <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center text-[#22C55E] shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center text-[#2E7D46] shrink-0">
                   <CreditCard size={18} />
                 </div>
                 <div>
@@ -199,7 +199,7 @@ export default function BookingConfirmationPage() {
               </div>
 
               <div className="flex gap-3">
-                <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center text-[#22C55E] shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center text-[#2E7D46] shrink-0">
                   <Clock size={18} />
                 </div>
                 <div>
@@ -228,7 +228,7 @@ export default function BookingConfirmationPage() {
               )}
               <div className="flex justify-between items-center text-sm pt-4 border-t border-slate-100 font-bold">
                 <span className="text-slate-900">Held on your card</span>
-                <span className="text-[#22C55E] text-base">${holdTotal.toFixed(2)}</span>
+                <span className="text-[#2E7D46] text-base">${holdTotal.toFixed(2)}</span>
               </div>
             </div>
           </div>
@@ -236,7 +236,7 @@ export default function BookingConfirmationPage() {
 
         {/* Security / Info Block */}
         <div className="p-4 bg-green-50/50 border border-green-100 rounded-2xl flex items-start gap-3 mb-8">
-          <Shield className="text-[#22C55E] shrink-0 mt-0.5" size={16} />
+          <Shield className="text-[#2E7D46] shrink-0 mt-0.5" size={16} />
           <div>
             <div className="text-xs font-bold text-green-800">Funds Held Securely</div>
             <div className="text-[11px] text-green-700/80 mt-0.5">
@@ -249,7 +249,7 @@ export default function BookingConfirmationPage() {
         <div className="flex flex-col sm:flex-row gap-3">
           <Link
             to="/dashboard"
-            className="flex-1 bg-[#22C55E] hover:bg-green-600 text-white font-semibold py-3 px-6 rounded-xl transition-all text-center text-xs flex items-center justify-center gap-2"
+            className="flex-1 bg-[#2E7D46] hover:bg-green-600 text-white font-semibold py-3 px-6 rounded-xl transition-all text-center text-xs flex items-center justify-center gap-2"
           >
             Go to Customer Dashboard <ArrowRight size={14} />
           </Link>

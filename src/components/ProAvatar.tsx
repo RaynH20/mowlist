@@ -52,7 +52,7 @@ export default function ProAvatar({ imageUrl, name, size = 'md', className = '' 
 
   return (
     <div
-      className={`${SIZE_CLASSES[size]} rounded-full bg-gradient-to-br from-[#22C55E] to-[#1E40AF] text-white font-semibold flex items-center justify-center flex-shrink-0 ${className}`}
+      className={`${SIZE_CLASSES[size]} rounded-full bg-gradient-to-br from-[#2E7D46] to-[#1E40AF] text-white font-semibold flex items-center justify-center flex-shrink-0 ${className}`}
       title={name || 'Pro'}
     >
       {initials === '?P' ? <User size={ICON_SIZE[size]} /> : initials}

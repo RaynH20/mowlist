@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Lock, Eye, EyeOff, Shield, Scissors, AlertCircle, CheckCircle } from 'lucide-react'
+import { Lock, Eye, EyeOff, Shield, AlertCircle, CheckCircle } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth-context'
+import Logo from '../components/Logo'
 
 const RECOVERY_IN_PROGRESS_KEY = 'mowlist-password-recovery'
 
@@ -167,7 +168,7 @@ export default function ResetPasswordPage() {
           <div className="bg-white rounded-2xl shadow-lg p-8 border border-slate-100">
             <div className="text-center">
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <CheckCircle className="text-[#22C55E]" size={32} />
+                <CheckCircle className="text-[#2E7D46]" size={32} />
               </div>
               <h1 className="text-2xl font-bold text-slate-900 mb-2">Password Reset!</h1>
               <p className="text-slate-600 mb-6">
@@ -175,7 +176,7 @@ export default function ResetPasswordPage() {
               </p>
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-2 text-[#22C55E] hover:underline"
+                className="inline-flex items-center gap-2 text-[#2E7D46] hover:underline"
               >
                 Go to Dashboard Now
               </Link>
@@ -190,7 +191,7 @@ export default function ResetPasswordPage() {
     return (
       <div className="pt-24 pb-16 bg-slate-50 min-h-screen flex items-center justify-center">
         <div className="text-center" role="status" aria-live="polite">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#22C55E] mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#2E7D46] mx-auto mb-4"></div>
           <p className="text-slate-600">Verifying your secure reset link...</p>
         </div>
       </div>
@@ -216,7 +217,7 @@ export default function ResetPasswordPage() {
               </p>
               <Link
                 to="/forgot-password"
-                className="inline-flex items-center gap-2 bg-[#22C55E] text-white px-6 py-2.5 rounded-lg font-medium hover:bg-[#16A34A] transition-colors"
+                className="inline-flex items-center gap-2 bg-[#2E7D46] text-white px-6 py-2.5 rounded-lg font-medium hover:bg-[#1F5135] transition-colors"
               >
                 Request New Link
               </Link>
@@ -238,12 +239,8 @@ export default function ResetPasswordPage() {
       <div className="max-w-md mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="bg-white rounded-2xl shadow-lg p-8 border border-slate-100">
           <div className="text-center mb-8">
-            <Link to="/" className="inline-flex items-center gap-2 text-2xl font-bold">
-              <div className="w-10 h-10 bg-[#22C55E] rounded-lg flex items-center justify-center">
-                <Scissors className="text-white" size={20} />
-              </div>
-              <span className="text-[#22C55E]">Mow</span>
-              <span className="text-[#1E40AF]">List</span>
+            <Link to="/" className="inline-flex items-center">
+              <Logo className="text-[32px]" />
             </Link>
             <h1 className="text-2xl font-bold text-slate-900 mt-6 mb-2">Create New Password</h1>
             <p className="text-slate-600">Enter a new password for your account</p>
@@ -268,7 +265,7 @@ export default function ResetPasswordPage() {
                   placeholder="Enter new password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-12 py-3.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent bg-slate-50 focus:bg-white transition-colors"
+                  className="w-full pl-10 pr-12 py-3.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent bg-slate-50 focus:bg-white transition-colors"
                   required
                   minLength={8}
                 />
@@ -293,7 +290,7 @@ export default function ResetPasswordPage() {
                   placeholder="Confirm new password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full pl-10 pr-12 py-3.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent bg-slate-50 focus:bg-white transition-colors"
+                  className="w-full pl-10 pr-12 py-3.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent bg-slate-50 focus:bg-white transition-colors"
                   required
                   minLength={8}
                 />
@@ -310,7 +307,7 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#22C55E] text-white py-3.5 rounded-lg font-semibold hover:bg-[#16A34A] transition-colors shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+              className="w-full bg-[#2E7D46] text-white py-3.5 rounded-lg font-semibold hover:bg-[#1F5135] transition-colors shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
             >
               {loading ? (
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
@@ -322,7 +319,7 @@ export default function ResetPasswordPage() {
 
           {/* Trust Badge */}
           <div className="mt-6 flex items-center justify-center gap-2 text-slate-500 text-sm">
-            <Shield className="text-[#22C55E]" size={16} />
+            <Shield className="text-[#2E7D46]" size={16} />
             <span>Your password is encrypted</span>
           </div>
         </div>

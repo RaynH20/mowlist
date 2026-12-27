@@ -7,7 +7,7 @@ export default function TermsPage() {
         {/* Header */}
         <div className="text-center mb-12">
           <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Shield className="text-[#22C55E]" size={32} />
+            <Shield className="text-[#2E7D46]" size={32} />
           </div>
           <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">Terms of Service</h1>
           <p className="text-lg text-slate-600">Last updated: March 2026</p>
@@ -28,14 +28,14 @@ export default function TermsPage() {
             <h2 className="text-xl font-bold text-slate-900 mb-4">2. User Accounts</h2>
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <Users className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <Users className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Account Registration</h3>
                   <p className="text-slate-600">You must provide accurate and complete information when creating an account. You are responsible for maintaining the security of your account credentials.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <CheckCircle className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <CheckCircle className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Account Responsibilities</h3>
                   <p className="text-slate-600">You are responsible for all activities that occur under your account. Notify us immediately of any unauthorized use.</p>
@@ -49,14 +49,14 @@ export default function TermsPage() {
             <h2 className="text-xl font-bold text-slate-900 mb-4">3. Service Terms</h2>
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <Calendar className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <Calendar className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Booking Services</h3>
                   <p className="text-slate-600">When you book a service through MowList, you agree to the pricing and terms specified for that service. Bookings are subject to availability.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Clock className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <Clock className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Service windows</h3>
                   <p className="text-slate-600">Service providers will arrive within the scheduled time window. We appreciate flexibility as exact times may vary based on job complexity.</p>
@@ -70,14 +70,14 @@ export default function TermsPage() {
             <h2 className="text-xl font-bold text-slate-900 mb-4">4. Payments and Billing</h2>
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <DollarSign className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <DollarSign className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Payment Terms</h3>
                   <p className="text-slate-600">Payments are processed securely through Stripe. Your payment is held until service is completed and confirmed by you.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Shield className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <Shield className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Refunds</h3>
                   <p className="text-slate-600">Refund eligibility depends on our Cancellation Policy. Please review that policy for details on refund eligibility.</p>

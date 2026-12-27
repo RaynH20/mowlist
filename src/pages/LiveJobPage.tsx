@@ -67,7 +67,7 @@ export default function LiveJobPage() {
   if (loading) {
     return (
       <div className="pt-24 pb-16 bg-slate-50 min-h-screen flex items-center justify-center">
-        <Loader2 className="animate-spin text-[#22C55E]" size={32} />
+        <Loader2 className="animate-spin text-[#2E7D46]" size={32} />
       </div>
     )
   }
@@ -76,7 +76,7 @@ export default function LiveJobPage() {
       <div className="pt-24 pb-16 bg-slate-50 min-h-screen px-4">
         <div className="max-w-md mx-auto bg-white rounded-xl border border-slate-200 p-6 text-center">
           <p className="font-semibold text-slate-900">{error || 'We couldn’t find this booking.'}</p>
-          <Link to="/dashboard/services" className="inline-block mt-4 text-sm font-semibold text-[#16A34A]">
+          <Link to="/dashboard/services" className="inline-block mt-4 text-sm font-semibold text-[#1F5135]">
             Go to My Mows
           </Link>
         </div>
@@ -307,7 +307,7 @@ export default function LiveJobPage() {
               <Repeat size={18} className="text-slate-400 mt-0.5" />
               <p className="text-slate-700">
                 Part of your {booking.service_frequency === 'weekly' ? 'weekly' : 'every-2-weeks'} plan.{' '}
-                <Link to="/dashboard/services" className="font-semibold text-[#16A34A]">Manage plan</Link>
+                <Link to="/dashboard/services" className="font-semibold text-[#1F5135]">Manage plan</Link>
               </p>
             </div>
           )}

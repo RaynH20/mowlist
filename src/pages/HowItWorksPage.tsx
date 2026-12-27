@@ -93,7 +93,7 @@ export default function HowItWorksPage() {
         {/* Hero */}
         <div className="text-center py-16">
           <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
-            How <span className="text-[#22C55E]">MowList</span> Works
+            How <span className="text-[#2E7D46]">MowList</span> Works
           </h1>
           <p className="text-xl text-slate-600 max-w-2xl mx-auto">
             Getting your lawn professionally maintained has never been easier. Follow these simple steps.
@@ -106,10 +106,10 @@ export default function HowItWorksPage() {
             {steps.map((step, index) => (
               <div key={index} className="bg-slate-50 rounded-xl p-8 hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-4 mb-4">
-                  <div className="w-12 h-12 bg-[#22C55E] text-white rounded-full flex items-center justify-center font-bold text-lg">
+                  <div className="w-12 h-12 bg-[#2E7D46] text-white rounded-full flex items-center justify-center font-bold text-lg">
                     {step.number}
                   </div>
-                  <step.icon className="text-[#22C55E]" size={24} />
+                  <step.icon className="text-[#2E7D46]" size={24} />
                 </div>
                 <h3 className="text-xl font-semibold text-slate-900 mb-2">{step.title}</h3>
                 <p className="text-slate-600">{step.description}</p>
@@ -128,7 +128,7 @@ export default function HowItWorksPage() {
             {benefits.map((benefit, index) => (
               <div key={index} className="text-center">
                 <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
-                  <benefit.icon className="text-[#22C55E]" size={32} />
+                  <benefit.icon className="text-[#2E7D46]" size={32} />
                 </div>
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">{benefit.title}</h3>
                 <p className="text-slate-600 text-sm">{benefit.description}</p>
@@ -160,7 +160,7 @@ export default function HowItWorksPage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               to="/book"
-              className="bg-[#22C55E] text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-[#16A34A] transition-colors inline-flex items-center gap-2"
+              className="bg-[#2E7D46] text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-[#1F5135] transition-colors inline-flex items-center gap-2"
             >
               Book Now <ArrowRight size={20} />
             </Link>

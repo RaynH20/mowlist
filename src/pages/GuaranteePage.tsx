@@ -50,7 +50,7 @@ export default function GuaranteePage() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center py-10">
           <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
-            <Shield className="text-[#22C55E]" size={32} />
+            <Shield className="text-[#2E7D46]" size={32} />
           </div>
           <h1 className="text-4xl font-bold text-slate-900 mb-4">The MowList Guarantee</h1>
           <p className="text-lg text-slate-600">
@@ -62,7 +62,7 @@ export default function GuaranteePage() {
           {promises.map((p) => (
             <div key={p.title} className="flex items-start gap-4 p-5 rounded-xl border border-slate-200">
               <div className="w-10 h-10 bg-green-50 rounded-full flex items-center justify-center flex-shrink-0">
-                <p.icon className="text-[#22C55E]" size={20} />
+                <p.icon className="text-[#2E7D46]" size={20} />
               </div>
               <div>
                 <h2 className="font-semibold text-slate-900">{p.title}</h2>
@@ -75,9 +75,9 @@ export default function GuaranteePage() {
         <div className="mt-10 p-5 rounded-xl bg-slate-50 text-sm text-slate-600">
           <p className="font-semibold text-slate-900 mb-1">How to use it</p>
           <p>
-            Open the job in <Link to="/dashboard/services" className="text-[#16A34A] font-semibold underline">My Services</Link>,
+            Open the job in <Link to="/dashboard/services" className="text-[#1F5135] font-semibold underline">My Services</Link>,
             then tap <span className="font-semibold">Dispute</span> (during review) or <span className="font-semibold">Get help</span> (anytime).
-            You can also email <a href="mailto:contact@mowlist.com" className="text-[#16A34A] font-semibold underline">contact@mowlist.com</a>.
+            You can also email <a href="mailto:contact@mowlist.com" className="text-[#1F5135] font-semibold underline">contact@mowlist.com</a>.
           </p>
           <p className="mt-3 text-xs text-slate-500">
             This guarantee covers the mowing and add-ons you booked through MowList. Full details are in our{' '}
@@ -88,7 +88,7 @@ export default function GuaranteePage() {
         <div className="text-center mt-10">
           <Link
             to="/book"
-            className="inline-flex items-center gap-2 bg-[#22C55E] text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-[#16A34A] transition-colors"
+            className="inline-flex items-center gap-2 bg-[#2E7D46] text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-[#1F5135] transition-colors"
           >
             Book a mow <ArrowRight size={20} />
           </Link>

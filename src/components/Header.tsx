@@ -1,7 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { Menu, X, LogOut, User, Scissors } from 'lucide-react'
+import { Menu, X, LogOut, User } from 'lucide-react'
 import { useState, useRef, useEffect } from 'react'
 import { useAuth } from '../lib/auth-context'
+import Logo from './Logo'
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -46,27 +47,21 @@ export default function Header() {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center">
-            <div className="w-8 h-8 bg-[#22C55E] rounded-lg flex items-center justify-center mr-1">
-              <Scissors className="text-white" size={16} />
-            </div>
-            <span className="text-2xl font-bold">
-              <span className="text-[#22C55E]">Mow</span>
-              <span className="text-[#1E40AF]">List</span>
-            </span>
+            <Logo className="text-[28px]" />
           </Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
-            <Link to="/how-it-works" className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium">
+            <Link to="/how-it-works" className="text-slate-600 hover:text-[#2E7D46] transition-colors font-medium">
               How It Works
             </Link>
-            <Link to="/pricing" className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium">
+            <Link to="/pricing" className="text-slate-600 hover:text-[#2E7D46] transition-colors font-medium">
               Pricing
             </Link>
-            <Link to="/service-areas" className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium">
+            <Link to="/service-areas" className="text-slate-600 hover:text-[#2E7D46] transition-colors font-medium">
               Service Areas
             </Link>
-            <Link to="/for-pros" className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium">
+            <Link to="/for-pros" className="text-slate-600 hover:text-[#2E7D46] transition-colors font-medium">
               For Pros
             </Link>
           </nav>
@@ -77,7 +72,7 @@ export default function Header() {
               <>
                 <Link
                   to={getDashboardLink()}
-                  className="flex items-center gap-2 text-slate-600 hover:text-[#22C55E] transition-colors p-1"
+                  className="flex items-center gap-2 text-slate-600 hover:text-[#2E7D46] transition-colors p-1"
                   title={user.email || 'Dashboard'}
                   aria-label="Go to dashboard"
                 >
@@ -101,7 +96,7 @@ export default function Header() {
                     onClick={() => setLoginDropdownOpen(!loginDropdownOpen)}
                     aria-haspopup="true"
                     aria-expanded={loginDropdownOpen}
-                    className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium flex items-center gap-1 px-2 py-1"
+                    className="text-slate-600 hover:text-[#2E7D46] transition-colors font-medium flex items-center gap-1 px-2 py-1"
                   >
                     Log In
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" className={`transition-transform ${loginDropdownOpen ? 'rotate-180' : ''}`}>
@@ -135,7 +130,7 @@ export default function Header() {
                 </div>
                 <Link
                   to="/book"
-                  className="bg-[#22C55E] text-white px-5 py-2.5 rounded-lg font-medium hover:bg-[#16A34A] transition-colors"
+                  className="bg-[#2E7D46] text-white px-5 py-2.5 rounded-lg font-medium hover:bg-[#1F5135] transition-colors"
                 >
                   Book Now
                 </Link>
@@ -159,28 +154,28 @@ export default function Header() {
             <nav className="flex flex-col space-y-1">
               <Link
                 to="/how-it-works"
-                className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium py-2.5"
+                className="text-slate-600 hover:text-[#2E7D46] transition-colors font-medium py-2.5"
                 onClick={() => setIsMenuOpen(false)}
               >
                 How It Works
               </Link>
               <Link
                 to="/pricing"
-                className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium py-2.5"
+                className="text-slate-600 hover:text-[#2E7D46] transition-colors font-medium py-2.5"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Pricing
               </Link>
               <Link
                 to="/service-areas"
-                className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium py-2.5"
+                className="text-slate-600 hover:text-[#2E7D46] transition-colors font-medium py-2.5"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Service Areas
               </Link>
               <Link
                 to="/for-pros"
-                className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium py-2.5"
+                className="text-slate-600 hover:text-[#2E7D46] transition-colors font-medium py-2.5"
                 onClick={() => setIsMenuOpen(false)}
               >
                 For Pros
@@ -190,7 +185,7 @@ export default function Header() {
                   <>
                     <Link
                       to={getDashboardLink()}
-                      className="flex items-center gap-2 text-slate-600 hover:text-[#22C55E] transition-colors font-medium py-2.5"
+                      className="flex items-center gap-2 text-slate-600 hover:text-[#2E7D46] transition-colors font-medium py-2.5"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <User size={18} />
@@ -209,14 +204,14 @@ export default function Header() {
                     <div className="flex flex-col space-y-1">
                       <Link
                         to="/login/customer"
-                        className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium text-center py-2"
+                        className="text-slate-600 hover:text-[#2E7D46] transition-colors font-medium text-center py-2"
                         onClick={() => setIsMenuOpen(false)}
                       >
                         Log In (Customer)
                       </Link>
                       <Link
                         to="/login/pro"
-                        className="text-slate-600 hover:text-[#22C55E] transition-colors font-medium text-center py-2"
+                        className="text-slate-600 hover:text-[#2E7D46] transition-colors font-medium text-center py-2"
                         onClick={() => setIsMenuOpen(false)}
                       >
                         Log In (Lawn Pro)
@@ -224,7 +219,7 @@ export default function Header() {
                     </div>
                     <Link
                       to="/book"
-                      className="bg-[#22C55E] text-white px-5 py-2.5 rounded-lg font-medium hover:bg-[#16A34A] transition-colors text-center"
+                      className="bg-[#2E7D46] text-white px-5 py-2.5 rounded-lg font-medium hover:bg-[#1F5135] transition-colors text-center"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       Book Now

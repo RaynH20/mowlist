@@ -178,7 +178,7 @@ export default function ProDashboard() {
       {todaysJobs.length > 0 && (
         <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-5 mb-6">
           <h2 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
-            <Clock className="text-[#22C55E]" size={18} />
+            <Clock className="text-[#2E7D46]" size={18} />
             Today's Schedule
           </h2>
           <div className="space-y-2">
@@ -189,7 +189,7 @@ export default function ProDashboard() {
                   key={job.id}
                   className={`rounded-lg border transition-colors ${
                     isExpanded
-                      ? 'bg-white border-[#22C55E] shadow-md'
+                      ? 'bg-white border-[#2E7D46] shadow-md'
                       : 'bg-slate-50 border-transparent hover:bg-slate-100 hover:border-slate-200'
                   }`}
                 >
@@ -237,7 +237,7 @@ export default function ProDashboard() {
                       </div>
                       <Link
                         to={`/pro/schedule?booking=${job.id}`}
-                        className="inline-flex items-center gap-1 text-xs text-[#22C55E] font-medium mt-3 hover:underline"
+                        className="inline-flex items-center gap-1 text-xs text-[#2E7D46] font-medium mt-3 hover:underline"
                       >
                         Open full details
                         <ArrowRight size={12} />
@@ -256,7 +256,7 @@ export default function ProDashboard() {
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex-1 min-w-0">
             <h2 className="font-semibold text-slate-900 flex items-center gap-2">
-              <Briefcase className="text-[#22C55E]" size={18} />
+              <Briefcase className="text-[#2E7D46]" size={18} />
               Available Jobs
             </h2>
             <p className="text-sm text-slate-500 mt-1">
@@ -267,7 +267,7 @@ export default function ProDashboard() {
           </div>
           <Link
             to="/pro/available"
-            className="inline-flex items-center gap-2 bg-[#22C55E] text-white px-5 py-2.5 rounded-lg font-medium hover:bg-[#16A34A] transition-colors"
+            className="inline-flex items-center gap-2 bg-[#2E7D46] text-white px-5 py-2.5 rounded-lg font-medium hover:bg-[#1F5135] transition-colors"
           >
             {availableJobs.length > 0 ? 'Browse jobs' : 'View available'}
             <ArrowRight size={16} />
@@ -309,7 +309,7 @@ export default function ProDashboard() {
                   key={job.id}
                   className={`rounded-lg border transition-colors ${
                     isExpanded
-                      ? 'bg-white border-[#22C55E] shadow-md'
+                      ? 'bg-white border-[#2E7D46] shadow-md'
                       : 'bg-slate-50 border-transparent hover:bg-slate-100 hover:border-slate-200'
                   }`}
                 >
@@ -355,7 +355,7 @@ export default function ProDashboard() {
                       </div>
                       <Link
                         to={`/pro/schedule?booking=${job.id}`}
-                        className="inline-flex items-center gap-1 text-xs text-[#22C55E] font-medium mt-3 hover:underline"
+                        className="inline-flex items-center gap-1 text-xs text-[#2E7D46] font-medium mt-3 hover:underline"
                       >
                         Open full details
                         <ArrowRight size={12} />

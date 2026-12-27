@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Facebook, Twitter, Instagram, Linkedin } from 'lucide-react'
+import Logo from './Logo'
 
 export default function Footer() {
   return (
@@ -8,25 +9,24 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
           {/* Brand */}
           <div>
-            <Link to="/" className="text-2xl font-bold">
-              <span className="text-[#22C55E]">Mow</span>
-              <span className="text-white">List</span>
+            <Link to="/" className="inline-flex items-center">
+              <Logo variant="white" className="text-[28px]" />
             </Link>
             <p className="mt-4 text-blue-200">
               Find a trusted local lawn pro in minutes. Book recurring lawn service without the hassle.
             </p>
             {/* Social links hidden until real MowList accounts exist */}
             <div className="hidden space-x-4 mt-6">
-              <a href="#" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+              <a href="#" className="text-blue-200 hover:text-white transition-colors">
                 <Facebook size={20} />
               </a>
-              <a href="#" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+              <a href="#" className="text-blue-200 hover:text-white transition-colors">
                 <Twitter size={20} />
               </a>
-              <a href="#" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+              <a href="#" className="text-blue-200 hover:text-white transition-colors">
                 <Instagram size={20} />
               </a>
-              <a href="#" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+              <a href="#" className="text-blue-200 hover:text-white transition-colors">
                 <Linkedin size={20} />
               </a>
             </div>
@@ -37,22 +37,22 @@ export default function Footer() {
             <h3 className="text-lg font-semibold mb-4">Services</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/book" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/book" className="text-blue-200 hover:text-white transition-colors">
                   One-Time Mowing
                 </Link>
               </li>
               <li>
-                <Link to="/book" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/book" className="text-blue-200 hover:text-white transition-colors">
                   Weekly Service
                 </Link>
               </li>
               <li>
-                <Link to="/book" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/book" className="text-blue-200 hover:text-white transition-colors">
                   Every-2-Weeks Service
                 </Link>
               </li>
               <li>
-                <Link to="/pricing" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/pricing" className="text-blue-200 hover:text-white transition-colors">
                   Pricing
                 </Link>
               </li>
@@ -64,22 +64,22 @@ export default function Footer() {
             <h3 className="text-lg font-semibold mb-4">Company</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/how-it-works" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/how-it-works" className="text-blue-200 hover:text-white transition-colors">
                   How It Works
                 </Link>
               </li>
               <li>
-                <Link to="/for-pros" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/for-pros" className="text-blue-200 hover:text-white transition-colors">
                   Become a Pro
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/contact" className="text-blue-200 hover:text-white transition-colors">
                   Contact Us
                 </Link>
               </li>
               <li>
-                <Link to="/service-areas" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/service-areas" className="text-blue-200 hover:text-white transition-colors">
                   Service Areas
                 </Link>
               </li>
@@ -91,37 +91,37 @@ export default function Footer() {
             <h3 className="text-lg font-semibold mb-4">Support</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/faq" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/faq" className="text-blue-200 hover:text-white transition-colors">
                   FAQ
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/contact" className="text-blue-200 hover:text-white transition-colors">
                   Contact Support
                 </Link>
               </li>
               <li>
-                <Link to="/guarantee" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/guarantee" className="text-blue-200 hover:text-white transition-colors">
                   MowList Guarantee
                 </Link>
               </li>
               <li>
-                <Link to="/cancellation" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/cancellation" className="text-blue-200 hover:text-white transition-colors">
                   Cancellation Policy
                 </Link>
               </li>
               <li>
-                <Link to="/refund" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/refund" className="text-blue-200 hover:text-white transition-colors">
                   Refund Policy
                 </Link>
               </li>
               <li>
-                <Link to="/weather" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/weather" className="text-blue-200 hover:text-white transition-colors">
                   Weather Policy
                 </Link>
               </li>
               <li>
-                <Link to="/dispute" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/dispute" className="text-blue-200 hover:text-white transition-colors">
                   Dispute Resolution
                 </Link>
               </li>
@@ -133,17 +133,17 @@ export default function Footer() {
             <h3 className="text-lg font-semibold mb-4">Legal</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/privacy" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/privacy" className="text-blue-200 hover:text-white transition-colors">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link to="/terms" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/terms" className="text-blue-200 hover:text-white transition-colors">
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link to="/safety" className="text-blue-200 hover:text-[#22C55E] transition-colors">
+                <Link to="/safety" className="text-blue-200 hover:text-white transition-colors">
                   Trust & Safety
                 </Link>
               </li>

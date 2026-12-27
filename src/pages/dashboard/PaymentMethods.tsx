@@ -106,7 +106,7 @@ export default function PaymentMethods() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="animate-spin text-[#22C55E]" size={32} />
+        <Loader2 className="animate-spin text-[#2E7D46]" size={32} />
       </div>
     )
   }
@@ -137,7 +137,7 @@ export default function PaymentMethods() {
             <p className="text-slate-600 mb-4">No saved cards yet</p>
             <Link
               to="/dashboard/payment/add"
-              className="inline-flex items-center gap-2 bg-[#22C55E] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#16A34A] transition-colors text-sm"
+              className="inline-flex items-center gap-2 bg-[#2E7D46] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#1F5135] transition-colors text-sm"
             >
               <Plus size={16} /> Add a card
             </Link>
@@ -159,14 +159,14 @@ export default function PaymentMethods() {
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   {card.id === defaultCardId ? (
-                    <span className="inline-flex items-center gap-1 text-xs text-[#16A34A] font-medium">
+                    <span className="inline-flex items-center gap-1 text-xs text-[#1F5135] font-medium">
                       <Check size={14} /> Default
                     </span>
                   ) : (
                     <button
                       onClick={() => handleSetDefault(card.id)}
                       disabled={actionInProgress === card.id}
-                      className="text-sm text-slate-600 hover:text-[#16A34A] font-medium disabled:opacity-50"
+                      className="text-sm text-slate-600 hover:text-[#1F5135] font-medium disabled:opacity-50"
                     >
                       Set default
                     </button>
@@ -184,7 +184,7 @@ export default function PaymentMethods() {
             ))}
             <Link
               to="/dashboard/payment/add"
-              className="flex items-center gap-2 text-[#22C55E] hover:text-[#16A34A] font-medium text-sm mt-3 px-1"
+              className="flex items-center gap-2 text-[#2E7D46] hover:text-[#1F5135] font-medium text-sm mt-3 px-1"
             >
               <Plus size={16} /> Add another card
             </Link>
@@ -202,7 +202,7 @@ export default function PaymentMethods() {
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="bg-white border border-slate-200 rounded-xl p-4">
               <div className="flex items-center gap-2 text-slate-500 text-xs mb-1">
-                <ArrowUp size={12} className="text-[#22C55E]" />
+                <ArrowUp size={12} className="text-[#2E7D46]" />
                 Total paid
               </div>
               <div className="text-2xl font-bold text-slate-900">${totalSpent.toFixed(2)}</div>
@@ -230,7 +230,7 @@ export default function PaymentMethods() {
             </p>
             <Link
               to="/dashboard/services"
-              className="inline-flex items-center gap-1 text-sm text-[#22C55E] font-medium hover:underline mt-3"
+              className="inline-flex items-center gap-1 text-sm text-[#2E7D46] font-medium hover:underline mt-3"
             >
               View your upcoming services →
             </Link>
@@ -252,7 +252,7 @@ export default function PaymentMethods() {
                       isRefunded
                         ? 'bg-amber-100 text-amber-600'
                         : isSucceeded
-                        ? 'bg-green-100 text-[#16A34A]'
+                        ? 'bg-green-100 text-[#1F5135]'
                         : 'bg-slate-100 text-slate-500'
                     }`}>
                       {isRefunded ? <ArrowDown size={16} /> : <ArrowUp size={16} />}
@@ -269,7 +269,7 @@ export default function PaymentMethods() {
                         </p>
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                           isSucceeded
-                            ? 'bg-green-100 text-[#16A34A]'
+                            ? 'bg-green-100 text-[#1F5135]'
                             : isRefunded
                             ? 'bg-amber-100 text-amber-700'
                             : isPartiallyRefunded
@@ -300,7 +300,7 @@ export default function PaymentMethods() {
                           href={payment.receipt_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs text-[#22C55E] hover:underline"
+                          className="text-xs text-[#2E7D46] hover:underline"
                         >
                           Receipt
                         </a>
@@ -357,7 +357,7 @@ export default function PaymentMethods() {
                         <p className="text-sm font-semibold text-slate-900">${amount.toFixed(2)}</p>
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium inline-block mt-0.5 ${
                           isPaid
-                            ? 'bg-green-100 text-[#16A34A]'
+                            ? 'bg-green-100 text-[#1F5135]'
                             : isRefunded
                             ? 'bg-amber-100 text-amber-700'
                             : isFailed

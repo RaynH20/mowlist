@@ -6,7 +6,7 @@ export default function ContactPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center py-16">
           <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
-            Contact <span className="text-[#22C55E]">Us</span>
+            Contact <span className="text-[#2E7D46]">Us</span>
           </h1>
           <p className="text-xl text-slate-600 max-w-2xl mx-auto">
             We'd love to hear from you. Get in touch with our team.
@@ -15,12 +15,12 @@ export default function ContactPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
           <div className="text-center p-6 bg-slate-50 rounded-xl">
-            <Mail className="w-10 h-10 text-[#22C55E] mx-auto mb-4" />
+            <Mail className="w-10 h-10 text-[#2E7D46] mx-auto mb-4" />
             <h3 className="font-semibold text-slate-900 mb-2">Email</h3>
             <p className="text-slate-600">contact@mowlist.com</p>
           </div>
           <div className="text-center p-6 bg-slate-50 rounded-xl">
-            <MapPin className="w-10 h-10 text-[#22C55E] mx-auto mb-4" />
+            <MapPin className="w-10 h-10 text-[#2E7D46] mx-auto mb-4" />
             <h3 className="font-semibold text-slate-900 mb-2">Based in</h3>
             <p className="text-slate-600">Wilkes-Barre, PA</p>
           </div>
@@ -32,27 +32,27 @@ export default function ContactPage() {
             <input
               type="text"
               placeholder="Your Name"
-              className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+              className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
             />
             <input
               type="email"
               placeholder="Your Email"
-              className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent"
+              className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent"
             />
           </div>
           <input
             type="text"
             placeholder="Subject"
-            className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent mb-4"
+            className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent mb-4"
           />
           <textarea
             placeholder="Your Message"
             rows={5}
-            className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent mb-6"
+            className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent mb-6"
           />
           <button
             type="submit"
-            className="w-full bg-[#22C55E] text-white py-3 rounded-lg font-medium hover:bg-[#16A34A] transition-colors"
+            className="w-full bg-[#2E7D46] text-white py-3 rounded-lg font-medium hover:bg-[#1F5135] transition-colors"
           >
             Send Message
           </button>

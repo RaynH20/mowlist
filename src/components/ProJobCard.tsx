@@ -231,7 +231,7 @@ export default function ProJobCard({
 
         {/* Right: payout + status badge */}
         <div className="text-right flex-shrink-0">
-          <p className="text-base font-bold text-[#22C55E] tabular-nums">
+          <p className="text-base font-bold text-[#2E7D46] tabular-nums">
             ${(job.provider_payout_amount ?? job.estimated_price ?? 0).toFixed(2)}
           </p>
           <span
@@ -458,7 +458,7 @@ export default function ProJobCard({
                   <button
                     onClick={() => onAccept(job)}
                     disabled={actionInProgress}
-                    className="bg-[#22C55E] text-white py-3 rounded-xl font-semibold hover:bg-[#16A34A] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="bg-[#2E7D46] text-white py-3 rounded-xl font-semibold hover:bg-[#1F5135] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {actionInProgress ? (
                       <Loader2 size={16} className="animate-spin" />
@@ -496,7 +496,7 @@ export default function ProJobCard({
               {!showingOnlyThisJob && (
                 <Link
                   to={`${detailsLink}?booking=${job.id}`}
-                  className="inline-flex items-center gap-1 text-sm text-[#16A34A] font-medium hover:underline py-2"
+                  className="inline-flex items-center gap-1 text-sm text-[#1F5135] font-medium hover:underline py-2"
                 >
                   Open full details →
                 </Link>

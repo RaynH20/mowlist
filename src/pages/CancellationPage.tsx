@@ -7,7 +7,7 @@ export default function CancellationPage() {
         {/* Header */}
         <div className="text-center mb-12">
           <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Calendar className="text-[#22C55E]" size={32} />
+            <Calendar className="text-[#2E7D46]" size={32} />
           </div>
           <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">Cancellation Policy</h1>
           <p className="text-lg text-slate-600">Last updated: March 2026</p>
@@ -63,15 +63,15 @@ export default function CancellationPage() {
             <h2 className="text-xl font-bold text-slate-900 mb-4">How to Cancel</h2>
             <div className="space-y-3">
               <div className="flex items-center gap-3 text-slate-600">
-                <RefreshCw className="text-[#22C55E]" size={20} />
+                <RefreshCw className="text-[#2E7D46]" size={20} />
                 <span>Log into your account and navigate to "My Services"</span>
               </div>
               <div className="flex items-center gap-3 text-slate-600">
-                <Calendar className="text-[#22C55E]" size={20} />
+                <Calendar className="text-[#2E7D46]" size={20} />
                 <span>Find the scheduled booking and click "Cancel"</span>
               </div>
               <div className="flex items-center gap-3 text-slate-600">
-                <CheckCircle className="text-[#22C55E]" size={20} />
+                <CheckCircle className="text-[#2E7D46]" size={20} />
                 <span>You'll receive a confirmation email with refund details</span>
               </div>
             </div>
@@ -81,7 +81,7 @@ export default function CancellationPage() {
           <section>
             <h2 className="text-xl font-bold text-slate-900 mb-4">Refund Processing</h2>
             <div className="flex items-start gap-3">
-              <DollarSign className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+              <DollarSign className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
               <div>
                 <p className="text-slate-600">Refunds are processed within 5-10 business days and returned to your original payment method. You'll receive an email confirmation once the refund is processed.</p>
               </div>

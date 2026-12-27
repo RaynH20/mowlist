@@ -101,7 +101,7 @@ export default function ReviewForm({
                 rows={3}
                 maxLength={500}
                 placeholder="What did you like? Anything that could be better?"
-                className="w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-transparent resize-none"
+                className="w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent resize-none"
               />
             </div>
             <p className="text-xs text-slate-400 mt-1 text-right">
@@ -126,7 +126,7 @@ export default function ReviewForm({
             <button
               type="submit"
               disabled={submitting || rating < 1}
-              className="flex-1 bg-[#22C55E] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#16A34A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
+              className="flex-1 bg-[#2E7D46] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#1F5135] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
             >
               {submitting ? (
                 <Loader2 size={16} className="animate-spin" />

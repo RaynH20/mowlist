@@ -679,13 +679,13 @@ export default function BookPage() {
               return (
                 <div key={s.number} className={`flex items-center ${index < steps.length - 1 ? 'flex-1' : 'flex-shrink-0'}`}>
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-xs transition-all ${
-                    currentStepNum >= s.number ? 'bg-[#22C55E] text-white shadow-md shadow-green-200' : 'bg-slate-200 text-slate-500'
+                    currentStepNum >= s.number ? 'bg-[#2E7D46] text-white shadow-md shadow-green-200' : 'bg-slate-200 text-slate-500'
                   }`} >
                     {currentStepNum > s.number ? <Check size={14} /> : s.number}
                   </div>
                   {index < steps.length - 1 && (
                     <div className={`flex-1 min-w-[6px] h-1 mx-1 sm:mx-2 rounded-full transition-all ${
-                      currentStepNum > s.number ? 'bg-[#22C55E]' : 'bg-slate-200'
+                      currentStepNum > s.number ? 'bg-[#2E7D46]' : 'bg-slate-200'
                     }`} />
                   )}
                 </div>
@@ -697,7 +697,7 @@ export default function BookPage() {
               const currentStepNum = currentDisplayStep
               return (
                 <span key={s.number} className={`text-[11px] sm:text-xs flex-shrink-0 ${
-                  currentStepNum >= s.number ? 'text-[#22C55E] font-semibold' : 'text-slate-400'
+                  currentStepNum >= s.number ? 'text-[#2E7D46] font-semibold' : 'text-slate-400'
                 }`} >
                   {s.title}
                 </span>
@@ -770,14 +770,14 @@ export default function BookPage() {
                     key={size.id}
                     onClick={() => handleLawnSizeChange(size.id)}
                     className={`flex justify-between items-center p-4 border text-left rounded-xl transition-all ${
-                      formData.lawnSize === size.id ? 'border-[#22C55E] bg-green-50/50 ring-2 ring-green-100' : 'border-slate-200 hover:border-slate-300'
+                      formData.lawnSize === size.id ? 'border-[#2E7D46] bg-green-50/50 ring-2 ring-green-100' : 'border-slate-200 hover:border-slate-300'
                     }`}
                   >
                     <div>
                       <div className="font-semibold text-slate-900 text-sm">{size.title}</div>
                       <div className="text-slate-400 text-xs mt-0.5">{size.desc}</div>
                     </div>
-                    <div className="font-bold text-[#22C55E] text-sm">{size.price}</div>
+                    <div className="font-bold text-[#2E7D46] text-sm">{size.price}</div>
                   </button>
                 ))}
               </div>
@@ -796,7 +796,7 @@ export default function BookPage() {
                           aria-pressed={selected}
                           onClick={() => updateForm('gateAccess', o.id === 'none' ? 'none' : (gateYes ? formData.gateAccess : 'yes'))}
                           className={`py-2.5 border rounded-xl text-xs font-semibold transition-all ${
-                            selected ? 'border-[#22C55E] bg-green-50 text-[#16A34A] ring-2 ring-green-100' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                            selected ? 'border-[#2E7D46] bg-green-50 text-[#1F5135] ring-2 ring-green-100' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                           }`}
                         >
                           {o.label}
@@ -816,7 +816,7 @@ export default function BookPage() {
                             aria-pressed={formData.gateAccess === o.id}
                             onClick={() => updateForm('gateAccess', o.id)}
                             className={`py-2.5 border rounded-xl text-xs font-semibold transition-all ${
-                              formData.gateAccess === o.id ? 'border-[#22C55E] bg-green-50 text-[#16A34A] ring-2 ring-green-100' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                              formData.gateAccess === o.id ? 'border-[#2E7D46] bg-green-50 text-[#1F5135] ring-2 ring-green-100' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                             }`}
                           >
                             {o.label}
@@ -836,7 +836,7 @@ export default function BookPage() {
                           aria-pressed={formData.steepSlope === o.v}
                           onClick={() => setFormData((prev) => ({ ...prev, steepSlope: o.v }))}
                           className={`px-4 py-2 border rounded-xl text-xs font-semibold transition-all ${
-                            formData.steepSlope === o.v ? 'border-[#22C55E] bg-green-50 text-[#16A34A]' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                            formData.steepSlope === o.v ? 'border-[#2E7D46] bg-green-50 text-[#1F5135]' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                           }`}
                         >
                           {o.label}
@@ -858,7 +858,7 @@ export default function BookPage() {
                           key={f.id}
                           onClick={() => updateForm('frequency', f.id)}
                           className={`p-3 border text-left rounded-xl transition-all flex justify-between items-center ${
-                            formData.frequency === f.id ? 'border-[#22C55E] bg-green-50/50' : 'border-slate-200'
+                            formData.frequency === f.id ? 'border-[#2E7D46] bg-green-50/50' : 'border-slate-200'
                           }`}
                         >
                           <div>
@@ -867,7 +867,7 @@ export default function BookPage() {
                           </div>
                           <div className="flex items-center gap-2">
                             {p !== null && <span className="text-xs font-semibold text-slate-600">${p}/visit</span>}
-                            {formData.frequency === f.id && <Check size={14} className="text-[#22C55E]" />}
+                            {formData.frequency === f.id && <Check size={14} className="text-[#2E7D46]" />}
                           </div>
                         </button>
                       )
@@ -892,7 +892,7 @@ export default function BookPage() {
                           key={a.id}
                           onClick={() => toggleAddon(a.id)}
                           className={`p-3 border text-left rounded-xl transition-all flex justify-between items-center gap-3 ${
-                            selected ? 'border-[#22C55E] bg-green-50/50' : 'border-slate-200 hover:border-slate-300'
+                            selected ? 'border-[#2E7D46] bg-green-50/50' : 'border-slate-200 hover:border-slate-300'
                           }`}
                         >
                           <div className="flex items-start gap-2 min-w-0">
@@ -904,7 +904,7 @@ export default function BookPage() {
                           </div>
                           <div className="flex items-center gap-2 flex-shrink-0">
                             <span className="text-xs font-semibold text-slate-600">+${a.price}</span>
-                            {selected ? <Check size={14} className="text-[#22C55E]" /> : <Plus size={14} className="text-slate-400" />}
+                            {selected ? <Check size={14} className="text-[#2E7D46]" /> : <Plus size={14} className="text-slate-400" />}
                           </div>
                         </button>
                       )
@@ -928,7 +928,7 @@ export default function BookPage() {
                   ))}
                   <div className="flex justify-between items-baseline mt-3 pt-3 border-t border-green-200">
                     <span className="font-bold text-slate-800 text-sm">Your price</span>
-                    <span className="font-extrabold text-[#22C55E] text-xl">${calculatePrice()}<span className="text-xs font-semibold text-slate-500">/visit</span></span>
+                    <span className="font-extrabold text-[#2E7D46] text-xl">${calculatePrice()}<span className="text-xs font-semibold text-slate-500">/visit</span></span>
                   </div>
                 </div>
               ) : (
@@ -940,7 +940,7 @@ export default function BookPage() {
               <button
                 onClick={nextStep}
                 disabled={zipDigits.length !== 5 || (!isCustomQuote && !gateAnswered)}
-                className="w-full bg-[#22C55E] hover:bg-green-600 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-1 text-sm"
+                className="w-full bg-[#2E7D46] hover:bg-green-600 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-1 text-sm"
               >
                 Continue <ChevronRight size={16} />
               </button>
@@ -1010,7 +1010,7 @@ export default function BookPage() {
                   <button
                     onClick={nextStep}
                     disabled={!formData.address || !formData.zipCode}
-                    className="flex-1 bg-[#22C55E] hover:bg-green-600 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-all text-sm"
+                    className="flex-1 bg-[#2E7D46] hover:bg-green-600 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-all text-sm"
                   >
                     Continue
                   </button>
@@ -1042,7 +1042,7 @@ export default function BookPage() {
                         key={t}
                         onClick={() => updateForm('time', t)}
                         className={`p-3 border rounded-xl text-center font-semibold text-xs transition-all ${
-                          formData.time === t ? 'border-[#22C55E] bg-green-50 text-[#22C55E] ring-2 ring-green-100' : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                          formData.time === t ? 'border-[#2E7D46] bg-green-50 text-[#2E7D46] ring-2 ring-green-100' : 'border-slate-200 hover:border-slate-300 text-slate-600'
                         }`}
                       >
                         {t}
@@ -1055,7 +1055,7 @@ export default function BookPage() {
                   <button onClick={prevStep} className="flex-1 border border-slate-200 text-slate-600 font-semibold py-3 rounded-xl hover:bg-slate-50 transition-all text-sm">
                     Back
                   </button>
-                  <button onClick={nextStep} className="flex-1 bg-[#22C55E] hover:bg-green-600 text-white font-semibold py-3 rounded-xl transition-all text-sm">
+                  <button onClick={nextStep} className="flex-1 bg-[#2E7D46] hover:bg-green-600 text-white font-semibold py-3 rounded-xl transition-all text-sm">
                     Continue
                   </button>
                 </div>
@@ -1078,7 +1078,7 @@ export default function BookPage() {
                         onClick={() => toggleInstructionTag(tag.id)}
                         aria-pressed={formData.instructionTags.includes(tag.id)}
                         className={`flex items-center gap-2 p-2.5 min-h-[44px] border rounded-xl text-left transition-all text-xs font-semibold ${
-                          formData.instructionTags.includes(tag.id) ? 'border-[#22C55E] bg-green-50 text-[#22C55E]' : 'border-slate-200 hover:border-slate-300'
+                          formData.instructionTags.includes(tag.id) ? 'border-[#2E7D46] bg-green-50 text-[#2E7D46]' : 'border-slate-200 hover:border-slate-300'
                         }`}
                       >
                         <span>{tag.icon}</span>
@@ -1100,7 +1100,7 @@ export default function BookPage() {
                           onClick={() => updateEntry('gateHow', o.id)}
                           aria-pressed={formData.entryForm.gateHow === o.id}
                           className={`min-h-[44px] px-3 border rounded-xl text-left text-xs font-semibold transition-all ${
-                            formData.entryForm.gateHow === o.id ? 'border-[#22C55E] bg-green-50 text-[#16A34A]' : 'border-slate-200 bg-white text-slate-700'
+                            formData.entryForm.gateHow === o.id ? 'border-[#2E7D46] bg-green-50 text-[#1F5135]' : 'border-slate-200 bg-white text-slate-700'
                           }`}
                         >
                           {o.label}
@@ -1138,7 +1138,7 @@ export default function BookPage() {
                           onClick={() => updateEntry('pets', o.id)}
                           aria-pressed={formData.entryForm.pets === o.id}
                           className={`min-h-[44px] px-3 border rounded-xl text-left text-xs font-semibold transition-all ${
-                            formData.entryForm.pets === o.id ? 'border-[#22C55E] bg-green-50 text-[#16A34A]' : 'border-slate-200 bg-white text-slate-700'
+                            formData.entryForm.pets === o.id ? 'border-[#2E7D46] bg-green-50 text-[#1F5135]' : 'border-slate-200 bg-white text-slate-700'
                           }`}
                         >
                           {o.label}
@@ -1216,7 +1216,7 @@ export default function BookPage() {
                         </div>
                       )}
                       {instrPhotos.length < MAX_INSTRUCTION_PHOTOS && (
-                        <label className={`flex items-center justify-center gap-2 min-h-[44px] px-3 border-2 border-dashed rounded-xl text-sm font-semibold cursor-pointer transition-all ${instrPhotoBusy ? 'border-slate-200 text-slate-400' : 'border-slate-300 text-slate-600 hover:border-[#22C55E] hover:text-[#16A34A]'}`}>
+                        <label className={`flex items-center justify-center gap-2 min-h-[44px] px-3 border-2 border-dashed rounded-xl text-sm font-semibold cursor-pointer transition-all ${instrPhotoBusy ? 'border-slate-200 text-slate-400' : 'border-slate-300 text-slate-600 hover:border-[#2E7D46] hover:text-[#1F5135]'}`}>
                           {instrPhotoBusy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
                           {instrPhotoBusy ? 'Getting photo ready…' : instrPhotos.length === 0 ? 'Add a photo' : 'Add another photo'}
                           <input
@@ -1241,7 +1241,7 @@ export default function BookPage() {
                   <button onClick={prevStep} className="flex-1 border border-slate-200 text-slate-600 font-semibold py-3 rounded-xl hover:bg-slate-50 transition-all text-sm">
                     Back
                   </button>
-                  <button onClick={nextStep} className="flex-1 bg-[#22C55E] hover:bg-green-600 text-white font-semibold py-3 rounded-xl transition-all text-sm">
+                  <button onClick={nextStep} className="flex-1 bg-[#2E7D46] hover:bg-green-600 text-white font-semibold py-3 rounded-xl transition-all text-sm">
                     Continue
                   </button>
                 </div>
@@ -1256,7 +1256,7 @@ export default function BookPage() {
             <div>
               <div className="text-center mb-5">
                 <div className="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Lock className="text-[#22C55E]" size={22} />
+                  <Lock className="text-[#2E7D46]" size={22} />
                 </div>
                 <h2 className="text-xl font-bold text-slate-900">Almost done!</h2>
                 <p className="text-slate-400 text-xs mt-1">Create a free account (or log in) to book. We'll keep your quote right where you left it.</p>
@@ -1283,14 +1283,14 @@ export default function BookPage() {
                 {!isCustomQuote && (
                   <div className="flex justify-between pt-2 mt-2 border-t border-slate-200 text-sm">
                     <span className="font-bold text-slate-800">Your price</span>
-                    <span className="font-extrabold text-[#22C55E]">${calculatePrice()}/visit</span>
+                    <span className="font-extrabold text-[#2E7D46]">${calculatePrice()}/visit</span>
                   </div>
                 )}
               </div>
 
               <button
                 onClick={() => goToAuth('/signup/customer')}
-                className="w-full bg-[#22C55E] hover:bg-green-600 text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-1 text-sm"
+                className="w-full bg-[#2E7D46] hover:bg-green-600 text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-1 text-sm"
               >
                 Create account & continue <ChevronRight size={16} />
               </button>
@@ -1338,7 +1338,7 @@ export default function BookPage() {
                   <button onClick={prevStep} className="flex-1 border border-slate-200 text-slate-600 font-semibold py-3 rounded-xl hover:bg-slate-50 transition-all text-sm">
                     Back
                   </button>
-                  <button onClick={nextStep} className="flex-1 bg-[#22C55E] hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition-all text-sm" disabled={!formData.phone}>
+                  <button onClick={nextStep} className="flex-1 bg-[#2E7D46] hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition-all text-sm" disabled={!formData.phone}>
                     Continue
                   </button>
                 </div>
@@ -1373,14 +1373,14 @@ export default function BookPage() {
                           type="button"
                           onClick={() => setProPreference(p.id)}
                           className={`p-3 border text-left rounded-xl transition-all flex justify-between items-start gap-2 ${
-                            proPreference === p.id ? 'border-[#22C55E] bg-green-50/50' : 'border-slate-200 bg-white'
+                            proPreference === p.id ? 'border-[#2E7D46] bg-green-50/50' : 'border-slate-200 bg-white'
                           }`}
                         >
                           <div>
                             <div className="font-semibold text-slate-800 text-xs">{p.label}</div>
                             <div className="text-slate-500 text-[11px] mt-0.5">{p.description}</div>
                           </div>
-                          {proPreference === p.id && <Check size={14} className="text-[#22C55E] flex-shrink-0 mt-0.5" />}
+                          {proPreference === p.id && <Check size={14} className="text-[#2E7D46] flex-shrink-0 mt-0.5" />}
                         </button>
                       ))}
                     </div>
@@ -1410,7 +1410,7 @@ export default function BookPage() {
                 </div>
                 <div className="flex justify-between py-2 border-b border-slate-100">
                   <span className="font-semibold text-slate-500">Scheduled Date</span>
-                  <span className="font-bold text-[#22C55E]">
+                  <span className="font-bold text-[#2E7D46]">
                     {formData.date
                       ? new Date(formData.date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
                       : 'Earliest Available'}
@@ -1423,7 +1423,7 @@ export default function BookPage() {
                 </div>
                 <div className="flex justify-between py-3 border-t border-slate-100 mt-2 text-sm">
                   <span className="font-bold text-slate-800">Total Price</span>
-                  <span className="font-extrabold text-[#22C55E] text-base">${calculatePrice()}</span>
+                  <span className="font-extrabold text-[#2E7D46] text-base">${calculatePrice()}</span>
                 </div>
               </div>
 
@@ -1433,7 +1433,7 @@ export default function BookPage() {
                   type="checkbox"
                   checked={acceptedSurchargeTerms}
                   onChange={(e) => setAcceptedSurchargeTerms(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[#22C55E] flex-shrink-0"
+                  className="mt-0.5 h-4 w-4 accent-[#2E7D46] flex-shrink-0"
                 />
                 <span className="text-xs text-amber-900 leading-relaxed">
                   <span className="font-bold">I understand the overgrown-lawn fee.</span> Most lawns never need it.
@@ -1451,9 +1451,9 @@ export default function BookPage() {
               </ol>
 
               <div className="flex items-center gap-2 mb-4 text-xs text-slate-600">
-                <Shield size={14} className="text-[#22C55E] flex-shrink-0" />
+                <Shield size={14} className="text-[#2E7D46] flex-shrink-0" />
                 <span>
-                  Covered by the <Link to="/guarantee" className="font-semibold text-[#16A34A] underline">MowList Guarantee</Link>: not right? We'll redo it free or refund you.
+                  Covered by the <Link to="/guarantee" className="font-semibold text-[#1F5135] underline">MowList Guarantee</Link>: not right? We'll redo it free or refund you.
                 </span>
               </div>
 
@@ -1464,7 +1464,7 @@ export default function BookPage() {
                 <button
                   onClick={handleSubmitBooking}
                   disabled={!acceptedSurchargeTerms || loading}
-                  className="flex-[2] bg-[#22C55E] hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition-all text-sm flex items-center justify-center gap-2"
+                  className="flex-[2] bg-[#2E7D46] hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition-all text-sm flex items-center justify-center gap-2"
                 >
                   {loading ? <><Loader2 className="animate-spin" size={16} /> One moment...</> : `Continue to card · $${calculatePrice()}`}
                 </button>
@@ -1481,7 +1481,7 @@ export default function BookPage() {
             <div>
               <div className="text-center mb-6">
                 <div className="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Check className="text-[#22C55E]" size={24} />
+                  <Check className="text-[#2E7D46]" size={24} />
                 </div>
                 <h2 className="text-lg font-bold text-slate-900">Almost done</h2>
                 <p className="text-slate-500 text-xs mt-1">Add your card next. It’s held, not charged.</p>
@@ -1498,7 +1498,7 @@ export default function BookPage() {
               <button
                 onClick={handleSubmitBooking}
                 disabled={loading || !acceptedSurchargeTerms}
-                className="w-full bg-[#22C55E] hover:bg-green-600 disabled:opacity-50 text-white font-bold py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 text-sm"
+                className="w-full bg-[#2E7D46] hover:bg-green-600 disabled:opacity-50 text-white font-bold py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 text-sm"
               >
                 {loading ? (
                   <>

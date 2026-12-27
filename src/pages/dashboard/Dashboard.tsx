@@ -127,7 +127,7 @@ export default function Dashboard() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="animate-spin text-[#22C55E]" size={32} />
+        <Loader2 className="animate-spin text-[#2E7D46]" size={32} />
       </div>
     )
   }
@@ -191,7 +191,7 @@ export default function Dashboard() {
         <div className="bg-white rounded-lg shadow-sm p-6 mb-4">
           <div className="text-center">
             <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Sparkles className="text-[#22C55E]" size={32} />
+              <Sparkles className="text-[#2E7D46]" size={32} />
             </div>
             <h2 className="text-lg font-semibold text-slate-900 mb-2">Welcome to MowList!</h2>
             <p className="text-slate-600 text-sm mb-4">
@@ -199,7 +199,7 @@ export default function Dashboard() {
             </p>
             <Link
               to="/book"
-              className="inline-flex items-center gap-2 bg-[#22C55E] text-white px-6 py-2.5 rounded-lg font-medium hover:bg-[#16A34A] transition-colors"
+              className="inline-flex items-center gap-2 bg-[#2E7D46] text-white px-6 py-2.5 rounded-lg font-medium hover:bg-[#1F5135] transition-colors"
             >
               <Scissors size={18} />
               Book Your First Service
@@ -215,7 +215,7 @@ export default function Dashboard() {
             {hasBookings ? 'Upcoming Visits' : 'Upcoming'}
           </h2>
           {hasBookings && (
-            <Link to="/dashboard/services" className="text-[#16A34A] font-medium text-sm flex items-center gap-1 py-2 -my-2">
+            <Link to="/dashboard/services" className="text-[#1F5135] font-medium text-sm flex items-center gap-1 py-2 -my-2">
               View all <ArrowRight size={14} />
             </Link>
           )}
@@ -227,7 +227,7 @@ export default function Dashboard() {
               <Calendar className="text-slate-400" size={24} />
             </div>
             <p className="text-slate-500 text-sm">No upcoming visits</p>
-            <Link to="/book" className="text-[#22C55E] text-sm font-medium mt-2 inline-block hover:underline">
+            <Link to="/book" className="text-[#2E7D46] text-sm font-medium mt-2 inline-block hover:underline">
               Schedule your first service
             </Link>
           </div>
@@ -237,7 +237,7 @@ export default function Dashboard() {
               <CheckCircle className="text-slate-400" size={24} />
             </div>
             <p className="text-slate-500 text-sm">No upcoming visits — all caught up!</p>
-            <Link to="/book" className="text-[#22C55E] text-sm font-medium mt-2 inline-block hover:underline">
+            <Link to="/book" className="text-[#2E7D46] text-sm font-medium mt-2 inline-block hover:underline">
               Book another mow
             </Link>
           </div>
@@ -252,7 +252,7 @@ export default function Dashboard() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <Scissors size={14} className="text-[#22C55E] flex-shrink-0" />
+                      <Scissors size={14} className="text-[#2E7D46] flex-shrink-0" />
                       <span className="font-medium text-slate-900 text-sm">
                         {YARD_SIZE_LABELS[booking.yard_size_category] || 'Lawn Service'}
                       </span>
@@ -297,7 +297,7 @@ export default function Dashboard() {
 
       {/* Quick action - always visible (two cards both went to /book) */}
       <div className="mt-4">
-        <Link to="/book" className="block bg-[#22C55E] rounded-lg p-4 hover:bg-[#16A34A] transition-colors">
+        <Link to="/book" className="block bg-[#2E7D46] rounded-lg p-4 hover:bg-[#1F5135] transition-colors">
           <h3 className="font-medium text-white text-sm mb-1">Book a mow</h3>
           <p className="text-green-100 text-xs">One-time or a weekly plan, in about a minute</p>
         </Link>

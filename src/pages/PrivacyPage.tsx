@@ -7,7 +7,7 @@ export default function PrivacyPage() {
         {/* Header */}
         <div className="text-center mb-12">
           <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Shield className="text-[#22C55E]" size={32} />
+            <Shield className="text-[#2E7D46]" size={32} />
           </div>
           <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">Privacy Policy</h1>
           <p className="text-lg text-slate-600">Last updated: March 2026</p>
@@ -28,14 +28,14 @@ export default function PrivacyPage() {
             <h2 className="text-xl font-bold text-slate-900 mb-4">2. Information We Collect</h2>
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <Users className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <Users className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Personal Information</h3>
                   <p className="text-slate-600">Name, email address, phone number, home address, and payment information when you create an account or book services.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Database className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <Database className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Service Data</h3>
                   <p className="text-slate-600">Information about your property, service preferences, booking history, and communication with service providers.</p>
@@ -65,14 +65,14 @@ export default function PrivacyPage() {
             <h2 className="text-xl font-bold text-slate-900 mb-4">4. Data Security</h2>
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <Lock className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <Lock className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Encryption</h3>
                   <p className="text-slate-600">We use industry-standard encryption to protect your personal information during transmission.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Shield className="text-[#22C55E] mt-1 flex-shrink-0" size={20} />
+                <Shield className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Payment Security</h3>
                   <p className="text-slate-600">All payment processing is handled by Stripe, a PCI-DSS Level 1 certified payment processor. We never store your full credit card details.</p>

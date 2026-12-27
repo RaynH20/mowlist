@@ -101,7 +101,7 @@ export default function SafetyPage() {
         {/* Hero */}
         <div className="text-center py-16">
           <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
-            Trust & <span className="text-[#22C55E]">Safety</span>
+            Trust & <span className="text-[#2E7D46]">Safety</span>
           </h1>
           <p className="text-xl text-slate-600 max-w-2xl mx-auto">
             Your safety and peace of mind are our top priorities. Learn how we protect you on every job.
@@ -112,7 +112,7 @@ export default function SafetyPage() {
         <div className="py-8 space-y-8">
           {features.map((feature, index) => (
             <div key={index} className="bg-slate-50 rounded-xl p-6 flex gap-4">
-              <div className="w-12 h-12 bg-[#22C55E] text-white rounded-full flex items-center justify-center flex-shrink-0">
+              <div className="w-12 h-12 bg-[#2E7D46] text-white rounded-full flex items-center justify-center flex-shrink-0">
                 <feature.icon size={24} />
               </div>
               <div>
@@ -131,7 +131,7 @@ export default function SafetyPage() {
               <div key={index} className="border border-slate-200 rounded-lg overflow-hidden">
                 <div className="bg-slate-50 px-6 py-4 flex items-center justify-between">
                   <h3 className="font-semibold text-slate-900">{policy.title}</h3>
-                  <div className="w-8 h-8 bg-[#22C55E] rounded-full flex items-center justify-center">
+                  <div className="w-8 h-8 bg-[#2E7D46] rounded-full flex items-center justify-center">
                     <CheckCircle className="text-white" size={16} />
                   </div>
                 </div>
@@ -152,14 +152,14 @@ export default function SafetyPage() {
           <div className="grid md:grid-cols-3 gap-4">
             {supportOptions.map((option, index) => (
               <div key={index} className="bg-white rounded-xl p-6 text-center hover:shadow-lg transition-shadow">
-                <div className="w-12 h-12 bg-[#22C55E] text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                <div className="w-12 h-12 bg-[#2E7D46] text-white rounded-full flex items-center justify-center mx-auto mb-4">
                   <option.icon size={24} />
                 </div>
                 <h3 className="font-semibold text-slate-900 mb-1">{option.title}</h3>
                 <p className="text-slate-500 text-sm mb-4">{option.description}</p>
                 <Link
                   to="/contact"
-                  className="inline-block text-[#22C55E] font-medium hover:underline"
+                  className="inline-block text-[#2E7D46] font-medium hover:underline"
                 >
                   {option.action}
                 </Link>
@@ -198,19 +198,19 @@ export default function SafetyPage() {
         {/* Quick Links */}
         <div className="py-8 border-t border-slate-200">
           <div className="flex flex-wrap justify-center gap-6">
-            <Link to="/cancellation" className="text-[#22C55E] hover:underline flex items-center gap-2">
+            <Link to="/cancellation" className="text-[#2E7D46] hover:underline flex items-center gap-2">
               <FileText size={16} />
               Cancellation Policy
             </Link>
-            <Link to="/refund" className="text-[#22C55E] hover:underline flex items-center gap-2">
+            <Link to="/refund" className="text-[#2E7D46] hover:underline flex items-center gap-2">
               <RefreshCw size={16} />
               Refund Policy
             </Link>
-            <Link to="/dispute" className="text-[#22C55E] hover:underline flex items-center gap-2">
+            <Link to="/dispute" className="text-[#2E7D46] hover:underline flex items-center gap-2">
               <AlertTriangle size={16} />
               Dispute Resolution
             </Link>
-            <Link to="/contact" className="text-[#22C55E] hover:underline flex items-center gap-2">
+            <Link to="/contact" className="text-[#2E7D46] hover:underline flex items-center gap-2">
               <MessageCircle size={16} />
               Contact Support
             </Link>

@@ -73,7 +73,7 @@ export default function PricingPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center py-12">
           <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
-            Simple, <span className="text-[#22C55E]">Transparent</span> Pricing
+            Simple, <span className="text-[#2E7D46]">Transparent</span> Pricing
           </h1>
           <p className="text-xl text-slate-600 max-w-2xl mx-auto">
             Lawn mowing at a fair price. Add extra services only when you need them.
@@ -93,7 +93,7 @@ export default function PricingPage() {
                 }`}
               >
                 {plan.highlighted && (
-                  <span className="inline-block text-xs font-semibold bg-[#22C55E] text-white px-2 py-0.5 rounded-full mb-2 self-start">
+                  <span className="inline-block text-xs font-semibold bg-[#2E7D46] text-white px-2 py-0.5 rounded-full mb-2 self-start">
                     Most popular
                   </span>
                 )}
@@ -112,14 +112,14 @@ export default function PricingPage() {
                 <ul className="space-y-2 mb-6 flex-1">
                   {plan.features.map((feature, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm">
-                      <CheckCircle size={16} className="text-[#22C55E] flex-shrink-0 mt-0.5" />
+                      <CheckCircle size={16} className={`${plan.highlighted ? 'text-white' : 'text-[#2E7D46]'} flex-shrink-0 mt-0.5`} />
                       <span className={plan.highlighted ? 'text-blue-100' : 'text-slate-600'}>{feature}</span>
                     </li>
                   ))}
                 </ul>
                 <Link
                   to="/book"
-                  className="block text-center py-2.5 rounded-lg font-medium transition-colors bg-[#22C55E] text-white hover:bg-[#16A34A]"
+                  className="block text-center py-2.5 rounded-lg font-medium transition-colors bg-[#2E7D46] text-white hover:bg-[#1F5135]"
                 >
                   {plan.cta}
                 </Link>
@@ -152,9 +152,9 @@ export default function PricingPage() {
                         <div className="font-medium text-slate-900">{yard.size}</div>
                         <div className="text-sm text-slate-500">{yard.sqft} sqft</div>
                       </td>
-                      <td className="p-4 text-[#22C55E] font-semibold">{yard.weekly}</td>
-                      <td className="p-4 text-[#22C55E] font-semibold">{yard.biweekly}</td>
-                      <td className="p-4 text-[#22C55E] font-semibold">{yard.oneTime}</td>
+                      <td className="p-4 text-[#2E7D46] font-semibold">{yard.weekly}</td>
+                      <td className="p-4 text-[#2E7D46] font-semibold">{yard.biweekly}</td>
+                      <td className="p-4 text-[#2E7D46] font-semibold">{yard.oneTime}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -180,10 +180,10 @@ export default function PricingPage() {
               >
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-                    <Plus size={16} className="text-[#22C55E]" />
+                    <Plus size={16} className="text-[#2E7D46]" />
                     {addon.name}
                   </h3>
-                  <span className="text-[#22C55E] font-bold whitespace-nowrap">{addon.price}</span>
+                  <span className="text-[#2E7D46] font-bold whitespace-nowrap">{addon.price}</span>
                 </div>
                 <p className="text-sm text-slate-600">{addon.desc}</p>
               </div>

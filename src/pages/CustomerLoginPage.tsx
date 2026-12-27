@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Mail, Lock, Eye, EyeOff, Shield, Scissors, AlertCircle, X, ArrowRight } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
 import { getRedirectFromState } from '../lib/authRedirect'
+import Logo from '../components/Logo'
 
 // sessionStorage key for the error so it survives component remounts.
 // (The Sign In button is being clicked 3+ times in rapid succession, which
@@ -140,12 +141,8 @@ export default function CustomerLoginPage() {
           </div>
 
           <div className="text-center mb-8">
-            <Link to="/" className="inline-flex items-center gap-2 text-2xl font-bold">
-              <div className="w-10 h-10 bg-[#22C55E] rounded-lg flex items-center justify-center">
-                <Scissors className="text-white" size={20} />
-              </div>
-              <span className="text-[#22C55E]">Mow</span>
-              <span className="text-[#1E40AF]">List</span>
+            <Link to="/" className="inline-flex items-center">
+              <Logo className="text-[32px]" />
             </Link>
             <h1 className="text-2xl font-bold text-slate-900 mt-6 mb-2">Welcome Back</h1>
             <p className="text-slate-600">Sign in to manage your lawn care</p>
@@ -161,7 +158,7 @@ export default function CustomerLoginPage() {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent bg-slate-50 focus:bg-white transition-colors"
+                  className="w-full pl-10 pr-4 py-3.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent bg-slate-50 focus:bg-white transition-colors"
                   required
                 />
               </div>
@@ -176,7 +173,7 @@ export default function CustomerLoginPage() {
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-12 py-3.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-transparent bg-slate-50 focus:bg-white transition-colors"
+                  className="w-full pl-10 pr-12 py-3.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#2E7D46] focus:border-transparent bg-slate-50 focus:bg-white transition-colors"
                   required
                 />
                 <button
@@ -191,10 +188,10 @@ export default function CustomerLoginPage() {
 
             <div className="flex items-center justify-between">
               <label className="flex items-center">
-                <input type="checkbox" className="rounded text-[#22C55E] focus:ring-[#22C55E]" />
+                <input type="checkbox" className="rounded text-[#2E7D46] focus:ring-[#2E7D46]" />
                 <span className="ml-2 text-sm text-slate-600">Remember me</span>
               </label>
-              <Link to="/forgot-password" className="text-sm text-[#22C55E] hover:underline">
+              <Link to="/forgot-password" className="text-sm text-[#2E7D46] hover:underline">
                 Forgot password?
               </Link>
             </div>
@@ -202,7 +199,7 @@ export default function CustomerLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#22C55E] text-white py-3.5 rounded-lg font-semibold hover:bg-[#16A34A] transition-colors shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+              className="w-full bg-[#2E7D46] text-white py-3.5 rounded-lg font-semibold hover:bg-[#1F5135] transition-colors shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
             >
               {loading ? (
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
@@ -215,7 +212,7 @@ export default function CustomerLoginPage() {
           <div className="mt-6 pt-6 border-t border-slate-100">
             <p className="text-center text-slate-600">
               Don't have an account?{' '}
-              <Link to="/signup/customer" state={redirectTo ? { from: redirectTo } : undefined} className="text-[#22C55E] font-semibold hover:underline">
+              <Link to="/signup/customer" state={redirectTo ? { from: redirectTo } : undefined} className="text-[#2E7D46] font-semibold hover:underline">
                 Create one
               </Link>
             </p>
@@ -233,7 +230,7 @@ export default function CustomerLoginPage() {
 
           {/* Trust Badge */}
           <div className="mt-6 flex items-center justify-center gap-2 text-slate-500 text-sm">
-            <Shield className="text-[#22C55E]" size={16} />
+            <Shield className="text-[#2E7D46]" size={16} />
             <span>Secure, encrypted login</span>
           </div>
         </div>

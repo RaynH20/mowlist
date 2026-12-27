@@ -365,10 +365,10 @@ export default function CustomerJobCard({
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                  <a href={helpHref} className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#16A34A] font-medium">
+                  <a href={helpHref} className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#1F5135] font-medium">
                     <LifeBuoy size={14} /> Get help
                   </a>
-                  <Link to="/guarantee" className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#16A34A] font-medium">
+                  <Link to="/guarantee" className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#1F5135] font-medium">
                     <Shield size={14} /> MowList Guarantee
                   </Link>
                   {canCancel && (
