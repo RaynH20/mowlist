@@ -29,7 +29,13 @@ export default function ContactPage() {
   const [topic, setTopic] = useState<Topic | null>(isTopic(initial) ? initial : null)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [message, setMessage] = useState('')
+  const about = params.get('about')
+  const zipParam = (params.get('zip') || '').replace(/\D/g, '').slice(0, 5)
+  const [message, setMessage] = useState(
+    about === 'large-yard'
+      ? `My lawn is over half an acre (more than 20,000 sq ft).${zipParam ? ` ZIP: ${zipParam}.` : ''}\nAddress, about how big it is, and how often I'd like it mowed: `
+      : ''
+  )
   const [website, setWebsite] = useState('') // hidden spam trap
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')

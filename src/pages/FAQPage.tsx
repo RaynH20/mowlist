@@ -2,7 +2,7 @@ export default function FAQPage() {
   const faqs = [
     {
       question: 'How does MowList work?',
-      answer: 'MowList connects homeowners with local lawn care professionals. Enter your address, choose your service, pick a time, and book. Your pro will arrive, mow your lawn, and you\'ll get a completion photo.',
+      answer: 'Pick your yard size, the parts you want mowed and a date, and see your price right away. A vetted local pro claims the job, mows, and sends before and after photos of each part of your yard. Your card is only charged after you approve the work.',
     },
     {
       question: 'Are the providers verified?',
@@ -22,11 +22,19 @@ export default function FAQPage() {
     },
     {
       question: 'Do I need to be home?',
-      answer: 'No! Many of our customers are not home during service. We\'ll send you updates and a completion photo when done.',
+      answer: 'No. Most customers aren\'t home during the mow. You\'ll get updates and before and after photos when it\'s done.',
     },
     {
       question: 'How does recurring service work?',
       answer: 'Choose weekly or every-2-weeks service and we\'ll schedule each visit for you. Cancel any visit free before your pro is on the way, or stop your plan anytime.',
+    },
+    {
+      question: 'Can I tip my pro?',
+      answer: 'Yes. After you approve a mow you can add a tip of $1 to $100 on the job page. 100% goes to your pro, charged to the card you used for the mow.',
+    },
+    {
+      question: 'My lawn is really big. Can I book it?',
+      answer: 'You can book lawns up to 20,000 sq ft (about half an acre) online. For bigger lawns, tell us about your property on the Contact page and we\'ll let you know as soon as a pro can take it.',
     },
     {
       question: 'What if I\'m not satisfied?',

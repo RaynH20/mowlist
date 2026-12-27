@@ -242,7 +242,12 @@ export async function uploadJobPhoto(
   bookingId: string,
   photoType: 'before' | 'during' | 'after' | 'issue' | 'completion',
   file: File,
-  addonId: string | null = null
+  addonId: string | null = null,
+  /** Part of the yard (front/back/side) for mowing photos, when booked. */
+  area: string | null = null,
+  /** False for a second or third yard area: it must not replace the job's
+   * main Before/After photo (that one starts the work and shows in lists). */
+  updateMain = true
 ): Promise<{ data: { url: string } | null; error: Error | null }> {
   try {
     // Validate file
@@ -283,7 +288,7 @@ export async function uploadJobPhoto(
     const url = urlData.publicUrl
 
     // Update the booking column if it's a before/after photo
-    if (photoType === 'before') {
+    if (photoType === 'before' && updateMain) {
       const { data: updatedRows, error: updateError } = await supabase
         .from('bookings')
         .update({
@@ -295,7 +300,7 @@ export async function uploadJobPhoto(
         .select('id')
       if (updateError) throw updateError
       if (!updatedRows?.length) throw new Error('Photo uploaded, but it couldn’t be added to this job. Refresh and try again.')
-    } else if (photoType === 'after' || photoType === 'completion') {
+    } else if ((photoType === 'after' || photoType === 'completion') && updateMain) {
       const { data: updatedRows, error: updateError } = await supabase
         .from('bookings')
         .update({
@@ -317,6 +322,7 @@ export async function uploadJobPhoto(
         booking_id: bookingId,
         photo_role: photoType,
         addon_id: addonId,
+        ...(area ? { area } : {}),
         photo_url: url,
         uploaded_by: user.id,
       }).then(({ error: insErr }) => {

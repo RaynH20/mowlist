@@ -3,6 +3,7 @@ import { Camera, X, Loader2, ImagePlus, Image as ImageIcon, Plus, Scissors } fro
 import type { BookingPhoto } from '../lib/database.types'
 import type { Addon } from '../lib/addons'
 import { uploadJobPhoto, getBookingPhotos, deleteBookingPhoto } from '../lib/api'
+import { mowSlots, photoInSlot, normalizeAreas } from '../lib/yardAreas'
 
 interface PerServicePhotoUploaderProps {
   bookingId: string
@@ -20,6 +21,9 @@ interface PerServicePhotoUploaderProps {
   onPhotoUploaded?: (info?: { service: string; role: string }) => void
   /** True while the pro still has to answer the overgrown question. */
   waitingOnOvergrown?: boolean
+  /** Parts of the yard the customer booked (front/back/side). Two or more
+   * means one Before/After pair per area. */
+  yardAreas?: string[] | null
 }
 
 type PhotoRole = 'before' | 'after'
@@ -28,6 +32,9 @@ type ServiceKey = 'base' | string // 'base' for the mow, or addon id
 interface ServiceState {
   key: ServiceKey
   label: string
+  /** Set for mowing slots: which part of the yard (null = whole lawn) */
+  area?: string | null
+  isMow?: boolean
   /** Photo URLs keyed by role (before/after) — undefined means missing */
   before?: string
   after?: string
@@ -53,7 +60,15 @@ export default function PerServicePhotoUploader({
   onPhotosChange,
   onPhotoUploaded,
   waitingOnOvergrown = false,
+  yardAreas = null,
 }: PerServicePhotoUploaderProps) {
+  const slots = mowSlots(yardAreas)
+  const firstArea = normalizeAreas(yardAreas)[0] ?? null
+  const slotFor = (key: string) => slots.find((sl) => sl.key === key)
+  const matches = (svc: { key: string; isMow?: boolean }, p: BookingPhoto) => {
+    const sl = svc.isMow ? slotFor(svc.key) : undefined
+    return sl ? photoInSlot(p as BookingPhoto & { area?: string | null }, sl, firstArea) : p.addon_id === svc.key
+  }
   const [services, setServices] = useState<ServiceState[]>([])
   const [loading, setLoading] = useState(true)
   const [photoToDelete, setPhotoToDelete] = useState<BookingPhoto | null>(null)
@@ -77,15 +92,20 @@ export default function PerServicePhotoUploader({
       onPhotosChange?.(allPhotos)
 
       const list: ServiceState[] = [
-        {
-          key: 'base',
-          label: 'Lawn Mowing',
-          beforeRow: allPhotos.find((p) => (p.addon_id === null || p.addon_id === '') && p.photo_role === 'before'),
-          afterRow: allPhotos.find((p) => (p.addon_id === null || p.addon_id === '') && p.photo_role === 'after'),
-          before: allPhotos.find((p) => (p.addon_id === null || p.addon_id === '') && p.photo_role === 'before')?.photo_url,
-          after: allPhotos.find((p) => (p.addon_id === null || p.addon_id === '') && p.photo_role === 'after')?.photo_url,
-          extras: allPhotos.filter((p) => (p.addon_id === null || p.addon_id === '') && p.photo_role === 'during'),
-        },
+        ...slots.map((sl) => {
+          const mine = allPhotos.filter((p) => photoInSlot(p as BookingPhoto & { area?: string | null }, sl, firstArea))
+          return {
+            key: sl.key,
+            label: sl.label,
+            area: sl.area,
+            isMow: true,
+            beforeRow: mine.find((p) => p.photo_role === 'before'),
+            afterRow: mine.find((p) => p.photo_role === 'after'),
+            before: mine.find((p) => p.photo_role === 'before')?.photo_url,
+            after: mine.find((p) => p.photo_role === 'after')?.photo_url,
+            extras: mine.filter((p) => p.photo_role === 'during'),
+          }
+        }),
         ...selectedAddons.map((addon) => ({
           key: addon.id,
           label: addon.name,
@@ -102,21 +122,24 @@ export default function PerServicePhotoUploader({
     }
     load()
     return () => { cancelled = true }
-  }, [bookingId, selectedAddons.length])
+  }, [bookingId, selectedAddons.length, slots.length])
 
   const refresh = async () => {
     const { data: photos } = await getBookingPhotos(bookingId)
     const allPhotos = (photos || []) as BookingPhoto[]
     onPhotosChange?.(allPhotos)
     setServices((prev) =>
-      prev.map((svc) => ({
-        ...svc,
-        beforeRow: allPhotos.find((p) => (svc.key === 'base' ? (p.addon_id === null || p.addon_id === '') : p.addon_id === svc.key) && p.photo_role === 'before'),
-        afterRow: allPhotos.find((p) => (svc.key === 'base' ? (p.addon_id === null || p.addon_id === '') : p.addon_id === svc.key) && p.photo_role === 'after'),
-        before: allPhotos.find((p) => (svc.key === 'base' ? (p.addon_id === null || p.addon_id === '') : p.addon_id === svc.key) && p.photo_role === 'before')?.photo_url,
-        after: allPhotos.find((p) => (svc.key === 'base' ? (p.addon_id === null || p.addon_id === '') : p.addon_id === svc.key) && p.photo_role === 'after')?.photo_url,
-        extras: allPhotos.filter((p) => (svc.key === 'base' ? (p.addon_id === null || p.addon_id === '') : p.addon_id === svc.key) && p.photo_role === 'during'),
-      }))
+      prev.map((svc) => {
+        const mine = allPhotos.filter((p) => matches(svc, p))
+        return {
+          ...svc,
+          beforeRow: mine.find((p) => p.photo_role === 'before'),
+          afterRow: mine.find((p) => p.photo_role === 'after'),
+          before: mine.find((p) => p.photo_role === 'before')?.photo_url,
+          after: mine.find((p) => p.photo_role === 'after')?.photo_url,
+          extras: mine.filter((p) => p.photo_role === 'during'),
+        }
+      })
     )
   }
 
@@ -148,8 +171,13 @@ export default function PerServicePhotoUploader({
 
     const uploadKey = `${service}:${role}`
     setUploading(uploadKey)
-    const addonId = service === 'base' ? null : service
-    const { error: upErr } = await uploadJobPhoto(bookingId, role, file, addonId)
+    const mowSlot = slotFor(service)
+    const addonId = mowSlot ? null : service
+    const area = mowSlot?.area ?? null
+    // Only the first mowing area updates the job's main Before/After photo
+    // (that is what starts the work and what older screens show).
+    const isMain = !mowSlot || mowSlot.key === 'base'
+    const { error: upErr } = await uploadJobPhoto(bookingId, role, file, addonId, area, isMain)
     setUploading(null)
     if (upErr) {
       setError(upErr.message)
@@ -195,8 +223,8 @@ export default function PerServicePhotoUploader({
     || ['in_progress', 'pending_review', 'disputed', 'completed'].includes(bookingStatus)
 
   const renderService = (svc: ServiceState) => {
-        const addon = svc.key !== 'base' ? selectedAddons.find((a) => a.id === svc.key) : null
-        const isBase = svc.key === 'base'
+        const isBase = !!svc.isMow
+        const addon = !isBase ? selectedAddons.find((a) => a.id === svc.key) : null
         const icon = addon?.icon || (isBase ? '🌱' : '✨')
         const beforeUploading = uploading === `${svc.key}:before`
         const afterUploading = uploading === `${svc.key}:after`
@@ -308,29 +336,36 @@ export default function PerServicePhotoUploader({
         )
   }
 
-  const baseService = services.find((svc) => svc.key === 'base')
-  const addonServices = services.filter((svc) => svc.key !== 'base')
+  const mowServices = services.filter((svc) => svc.isMow)
+  const addonServices = services.filter((svc) => !svc.isMow)
   const addonPhotoCount = addonServices.reduce(
     (n, svc) => n + (svc.before ? 1 : 0) + (svc.after ? 1 : 0) + svc.extras.length,
     0
   )
+  const multiArea = mowServices.length > 1
+  const needBefore = showBefore ? mowServices.find((svc) => !svc.before) : undefined
+  const needAfter = showAfter ? mowServices.find((svc) => !svc.after) : undefined
+  const where = (svc: ServiceState) => (multiArea ? (svc.area ? `the ${svc.label.replace('Mowing: ', '').toLowerCase()}` : 'the lawn') : 'the whole lawn')
 
   return (
     <div className="space-y-4">
       {/* What to do right now, in one line */}
-      {baseService && (
+      {mowServices.length > 0 && (
         <p className="text-sm font-medium text-slate-700">
-          {showBefore && !baseService.before
-            ? '📸 First: take a before photo of the whole lawn.'
-            : showAfter && !baseService.after && waitingOnOvergrown
+          {needBefore
+            ? `📸 ${mowServices[0].before ? 'Next' : 'First'}: take a before photo of ${where(needBefore)}.`
+            : needAfter && waitingOnOvergrown
               ? '👇 First answer the grass-height question below.'
-              : showAfter && !baseService.after
-              ? '📸 Now: take an after photo from the same spot.'
+              : needAfter
+              ? `📸 Now: take an after photo of ${where(needAfter)} from the same spot.`
               : '✅ Required photos done.'}
         </p>
       )}
+      {multiArea && (
+        <p className="text-xs text-slate-500 -mt-2">The customer booked {mowServices.length} areas: take a before and an after photo of each.</p>
+      )}
 
-      {baseService && renderService(baseService)}
+      {mowServices.map((svc) => renderService(svc))}
 
       {/* Add-on photos are optional — they used to be required one by one,
           which meant up to 14 extra photos per job. */}

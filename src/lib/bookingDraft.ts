@@ -29,6 +29,8 @@ export interface BookingDraft {
   steepSlope: boolean
   /** Follow-up answers for the entry tags (gate access, pets, "where?" notes) */
   entryForm: EntryForm
+  /** Parts of the yard to mow (front/back/side) */
+  yardAreas?: string[]
   step: number
   savedAt: number
 }
@@ -80,6 +82,7 @@ export function loadBookingDraft(): BookingDraft | null {
       gateAccess: str(d.gateAccess),
       steepSlope: d.steepSlope === true,
       entryForm: readEntryForm(d.entryForm),
+      yardAreas: isStringArray(d.yardAreas) ? d.yardAreas : undefined,
       step: typeof d.step === 'number' && d.step >= 1 ? Math.floor(d.step) : 1,
       savedAt: d.savedAt,
     }

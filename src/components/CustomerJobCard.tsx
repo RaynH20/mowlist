@@ -277,6 +277,7 @@ export default function CustomerJobCard({
               bookingId={booking.id}
               address={address ?? null}
               selectedAddons={(booking as any).selected_addons}
+              yardAreas={(booking as any).yard_areas}
               scheduledDate={booking.scheduled_date}
               scheduledTimeWindow={booking.scheduled_time_window}
               beforePhotoUrl={booking.before_photo_url}

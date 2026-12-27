@@ -212,7 +212,7 @@ export default function PricingPage() {
               </div>
               <div className="bg-blue-50 border border-blue-100 rounded-xl p-6">
                 <h3 className="font-semibold text-slate-900 mb-2">What about really big or weird yards?</h3>
-                <p className="text-slate-600">Lawns well over 10,000 sq ft, acreage, or commercial properties need a custom price. Contact us and we'll get back to you with a fair quote.</p>
+                <p className="text-slate-600">Large covers lawns up to 20,000 sq ft (about half an acre). We can't book bigger lawns or commercial properties online yet, but <Link to="/contact?topic=booking&about=large-yard" className="font-semibold text-[#1F5135] underline">tell us about yours</Link> and we'll let you know as soon as a pro can take it.</p>
               </div>
             </div>
           </div>

@@ -4,6 +4,7 @@ import {
   AlertCircle, Wallet, ArrowUpRight, MapPin, ChevronDown, ChevronUp
 } from 'lucide-react'
 import { useAuth } from '../../lib/auth-context'
+import { supabase } from '../../lib/supabase'
 import { getProEarningsBreakdown, type ProBookingWithDetails, type TripFee } from '../../lib/proDashboard'
 import { serviceTypeLabel, yardSizeLabel } from '../../lib/labels'
 import { parseLocalDate } from '../../lib/dates'
@@ -24,8 +25,27 @@ export default function ProEarnings() {
     tripFees: [] as TripFee[],
   })
 
+  const [tips, setTips] = useState<{ total: number; count: number; unpaid: number }>({ total: 0, count: 0, unpaid: 0 })
+
   useEffect(() => {
     if (user) fetchEarnings()
+  }, [user])
+
+  // Tips (migration 44): read through RLS, only this pro's own.
+  useEffect(() => {
+    if (!user) return
+    let cancelled = false
+    supabase
+      .from('tips')
+      .select('amount, transfer_id')
+      .eq('status', 'succeeded')
+      .then(({ data, error }) => {
+        if (cancelled || error || !data) return
+        const total = data.reduce((n, t: any) => n + Number(t.amount || 0), 0)
+        const unpaid = data.filter((t: any) => !t.transfer_id).reduce((n, t: any) => n + Number(t.amount || 0), 0)
+        setTips({ total, count: data.length, unpaid })
+      })
+    return () => { cancelled = true }
   }, [user])
 
   const fetchEarnings = async () => {
@@ -104,6 +124,18 @@ export default function ProEarnings() {
           iconBg="bg-emerald-50"
         />
       </div>
+
+      {tips.count > 0 && (
+        <div className="bg-[#EAF5EC] rounded-xl p-4 border border-[#CFE6D4] mb-6 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm text-[#1F5135] font-medium">Tips from customers</p>
+            <p className="text-xs text-slate-600 mt-0.5">
+              {tips.count} tip{tips.count === 1 ? '' : 's'}, 100% yours{tips.unpaid > 0 ? ` · $${tips.unpaid.toFixed(2)} waiting for your payout setup` : ''}
+            </p>
+          </div>
+          <p className="text-2xl font-bold text-[#1F5135]">${tips.total.toFixed(2)}</p>
+        </div>
+      )}
 
       {/* Payout status */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">

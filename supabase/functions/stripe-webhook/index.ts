@@ -163,6 +163,12 @@ serve(async (req) => {
     })
   }
 
+  // Tips (create-tip) are their own small payments: they must never update a
+  // booking's payment or add a mow payment row. create-tip records them itself.
+  if (event.type.startsWith('payment_intent.') && event.data?.object?.metadata?.kind === 'tip') {
+    return new Response(JSON.stringify({ received: true, skipped: 'tip' }), { headers: corsHeaders })
+  }
+
   try {
     // Handle specific event types
     switch (event.type) {

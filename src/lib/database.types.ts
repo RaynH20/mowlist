@@ -178,6 +178,8 @@ export interface BookingPhoto {
   photo_role?: string | null
   /** Which add-on this photo documents; null = the base mow. Migration 24. */
   addon_id?: string | null
+  /** Part of the yard for mowing photos (front/back/side). Migration 44. */
+  area?: string | null
 }
 
 export type PayoutStatus = 'pending' | 'in_transit' | 'paid' | 'failed' | 'cancelled'
