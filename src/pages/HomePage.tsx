@@ -70,14 +70,14 @@ export default function HomePage() {
           <div className="max-w-3xl">
             {/* Trust badge above headline */}
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 text-white text-sm font-medium px-3 py-1.5 rounded-full mb-6">
-              <Sparkles size={14} className="text-[#2E7D46]" />
+              <Sparkles size={14} className="text-[#3E9B55]" />
               Now launching in Wilkes-Barre, PA
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-[1.05] tracking-tight mb-6">
               Your lawn,
               <br />
-              <span className="text-[#2E7D46]">professionally mowed.</span>
+              <span className="text-[#3E9B55]">professionally mowed.</span>
             </h1>
 
             <p className="text-lg md:text-xl text-slate-200 mb-8 max-w-2xl leading-relaxed">
@@ -112,19 +112,19 @@ export default function HomePage() {
             {/* Trust indicators */}
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-200">
               <div className="flex items-center gap-1.5">
-                <CheckCircle size={14} className="text-[#2E7D46]" />
+                <CheckCircle size={14} className="text-[#3E9B55]" />
                 <span>Card held, not charged, until you approve</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Award size={14} className="text-[#2E7D46]" />
+                <Award size={14} className="text-[#3E9B55]" />
                 <span>Pros rated after every job</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Shield size={14} className="text-[#2E7D46]" />
+                <Shield size={14} className="text-[#3E9B55]" />
                 <span>Before & after photos on every job</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle size={14} className="text-[#2E7D46]" />
+                <CheckCircle size={14} className="text-[#3E9B55]" />
                 <span>24hr Done Right guarantee</span>
               </div>
             </div>
