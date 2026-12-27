@@ -3,6 +3,11 @@
 Approved December 26, 2026. The logo is built in code in `src/components/Logo.tsx`
 (`BRAND` holds the same color numbers as this file).
 
+## Taglines
+
+- Customers: **Book in a minute. Pay after you see it.**
+- Pros: **Pick your jobs. Get paid after every mow.**
+
 ## The logo
 
 - Font: **Rubik ExtraBold (800)**. "Mow" is slanted (italic), "List" is upright.

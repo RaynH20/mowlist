@@ -44,19 +44,34 @@ export default function ForProsPage() {
     <div className="pt-24 pb-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Hero */}
-        <div className="text-center py-16">
-          <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
-            Become a <span className="text-[#2E7D46]">MowList Pro</span>
-          </h1>
-          <p className="text-xl text-slate-600 max-w-2xl mx-auto mb-8">
-            Get mowing jobs near you, paid by card, with no lead fees. Accept the jobs that fit your route and keep 85% of every job.
-          </p>
-          <Link
-            to="/signup/pro"
-            className="inline-flex items-center gap-2 bg-[#2E7D46] text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-[#1F5135] transition-colors"
-          >
-            Apply Now <ArrowRight size={20} />
-          </Link>
+        <div className="relative overflow-hidden rounded-3xl mb-16 min-h-[460px] md:min-h-[520px] flex items-center">
+          <img
+            src="/earn-mowing-lawns-with-your-own-mower.webp"
+            alt="Man standing in his open garage next to his push mower, looking at his phone before signing up to mow lawns with MowList"
+            width={1600}
+            height={900}
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover object-[70%_center]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-900/85 via-slate-900/55 to-transparent" aria-hidden="true" />
+          <div className="relative px-6 sm:px-10 md:px-14 py-14 max-w-xl text-left">
+            <p className="text-sm font-semibold text-[#3E9B55] uppercase tracking-wider mb-3">For lawn care pros</p>
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">
+              Become a MowList Pro
+            </h1>
+            <p className="text-2xl md:text-3xl font-semibold text-[#3E9B55] mb-5">
+              Pick your jobs. Get paid after every mow.
+            </p>
+            <p className="text-lg text-slate-200 mb-8">
+              Already have a mower? Get mowing jobs near you, paid by card, with no lead fees. Accept the jobs that fit your route and keep 85% of every job.
+            </p>
+            <Link
+              to="/signup/pro"
+              className="inline-flex items-center gap-2 bg-[#2E7D46] text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-[#1F5135] transition-colors"
+            >
+              Apply Now <ArrowRight size={20} />
+            </Link>
+          </div>
         </div>
 
         {/* Benefits */}

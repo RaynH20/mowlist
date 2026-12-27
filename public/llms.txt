@@ -1,5 +1,7 @@
 # MowList
 
+Tagline: "Book in a minute. Pay after you see it." For pros: "Pick your jobs. Get paid after every mow."
+
 > MowList (mowlist.com) is an online marketplace for booking lawn mowing from independent local lawn care pros. Customers pick their yard size and a date, see the full price upfront, and book in about 60 seconds. Their card is held, not charged, until they approve the finished mow from before-and-after photos.
 
 MowList is launching in Northeast Pennsylvania: Wilkes-Barre, Scranton, Kingston, Mountain Top, Pittston and Hazleton. More cities will follow, one metro at a time.
