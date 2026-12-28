@@ -102,6 +102,14 @@ export default function TermsPage() {
             </ul>
           </section>
 
+          {/* Referrals and MowBucks */}
+          <section>
+            <h2 className="text-xl font-bold text-slate-900 mb-4">Referrals and MowBucks</h2>
+            <p className="text-slate-600 leading-relaxed">
+              A referral code gives a new customer $10 off their first mow: one per customer and one per household, and not on your own code. MowBucks are MowList credit, not money. They have no cash value, can't be sold or transferred, and are used only on MowList mows. Rewards are given only after the new customer's first mow is approved and paid, and are taken back if that mow is refunded. MowList may change or end the referral program, or remove credit gained by misuse, at any time.
+            </p>
+          </section>
+
           {/* Limitation of Liability */}
           <section>
             <h2 className="text-xl font-bold text-slate-900 mb-4">6. Limitation of Liability</h2>

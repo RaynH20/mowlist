@@ -213,14 +213,14 @@ export default function HomePage() {
               {
                 step: '2',
                 icon: Phone,
-                title: 'Get matched instantly',
+                title: 'Get matched with a local pro',
                 desc: 'A local pro claims your job. See their profile, rating, and reviews before they arrive.',
               },
               {
                 step: '3',
                 icon: Scissors,
                 title: 'Sit back, enjoy',
-                desc: 'Your pro handles everything. Get a notification when they\'re done, with photos. Pay only after — no subscription required.',
+                desc: 'Your pro handles everything and sends before and after photos. Pay only after you approve them. No contract required.',
               },
             ].map((s, i) => (
               <div key={i} className="relative h-full">

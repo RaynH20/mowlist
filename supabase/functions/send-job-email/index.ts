@@ -310,5 +310,24 @@ serve(async (req) => {
     }))
   }
 
+  // ----- Referrals (migration 55): tell whoever shared the code -----
+  if (statusChanged && b.booking_status === 'completed' && b.referral_id) {
+    const { data: rf } = await db.from('referrals').select('referrer_user_id, status, reward_amount, code').eq('id', b.referral_id).maybeSingle()
+    if (rf && rf.status === 'rewarded') {
+      const { data: ru } = await db.from('users').select('email').eq('id', rf.referrer_user_id).maybeSingle()
+      const isPro = String(rf.code || '').startsWith('PRO-')
+      const amt = Number(rf.reward_amount || 10).toFixed(2)
+      results.referrer = await send(ru?.email, isPro ? `You earned a $${amt} yard sign bonus` : `You earned $${amt} in MowBucks`, emailHtml({
+        color: COLORS.done, tag: isPro ? 'Yard sign bonus' : 'MowBucks',
+        title: isPro ? `$${amt} bonus for a new customer` : `$${amt} in MowBucks is yours`,
+        body: isPro
+          ? `A new customer used your code ${esc(String(rf.code))} and their first mow is done. Your $${amt} bonus is sent to your Stripe account within the hour (once your payouts are set up).`
+          : `A friend used your code and their first mow is done. Your $${amt} in MowBucks comes off your next mow automatically. Keep sharing your code to earn more.`,
+        button: isPro ? { label: 'See earnings', url: `${SITE_URL}/pro/earnings` } : { label: 'Book a mow', url: `${SITE_URL}/book` },
+      }))
+    }
+  }
+
+
   return json({ ok: true, results })
 })
