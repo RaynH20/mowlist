@@ -41,7 +41,7 @@ Lawns over 20,000 sq ft (about half an acre) and commercial properties can't be 
 
 ## For lawn care pros
 
-Independent lawn care businesses keep 85% of each job (90% for founding pros), choose which jobs to take, pay no lead fees or sign-up costs, and are paid through Stripe after each approved job. Pros must be 18 or older, verify their identity through Stripe, and are rated by customers after every job.
+Independent lawn care businesses keep 85% of each job (90% for founding pros: the first 10 pros in each area, for their first season, plus a free MowList shirt after 10 completed mows), choose which jobs to take, pay no lead fees or sign-up costs, and are paid through Stripe after each approved job. Pros must be 18 or older, verify their identity through Stripe, and are rated by customers after every job.
 
 ## Key pages
 

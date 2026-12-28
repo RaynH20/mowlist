@@ -203,6 +203,10 @@
           "a": "Pros keep 85% of each job's price (90% for founding pros). There are no sign-up fees or lead fees. Tips are 100% yours. MowList pays the card processing fees."
         },
         {
+          "q": "What is a founding pro?",
+          "a": "The first 10 pros in each new area. Founding pros keep 90% of each job (instead of 85%) for their first season, and get a free MowList shirt after their first 10 completed mows. Wearing it is up to you."
+        },
+        {
           "q": "Do I need insurance or a license to join?",
           "a": "MowList doesn't require, check or provide insurance or licenses. You're an independent business, so it's your choice. You must be 18 or older and verify your identity through Stripe."
         },
