@@ -10,6 +10,7 @@ import { getCustomerFavorites, type Favorite } from '../lib/api'
 import { YARD_SIZES, getBasePrice, calculateQuoteTotal } from '../lib/pricing'
 import { useSalesTaxRate, salesTaxOf, withSalesTax, taxPercentLabel } from '../lib/salesTax'
 import PlatformDisclaimer from '../components/PlatformDisclaimer'
+import WaitlistForm from '../components/WaitlistForm'
 import { YARD_AREAS, DEFAULT_YARD_AREAS, normalizeAreas, areasSummary } from '../lib/yardAreas'
 import { suggestSize, SIZE_NAME, type LotType, type MowTime } from '../lib/yardSize'
 import { lookupZip } from '../lib/serviceAreas'
@@ -300,6 +301,8 @@ export default function BookPage() {
 
   const zipDigits = formData.zipCode.replace(/\D/g, '')
   const zipCoverage = zipDigits.length === 5 ? lookupZip(zipDigits) : null
+  // Booking is open only in the launch area (the database checks too, migration 51).
+  const outsideArea = !!zipCoverage && zipCoverage.status === 'coming_soon'
 
   const frequencies = [
     { id: 'one-time', name: 'One-Time', description: 'A single visit' },
@@ -793,15 +796,18 @@ export default function BookPage() {
                   </div>
                 )}
                 {zipCoverage && zipCoverage.status === 'launching' && (
-                  <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-xl text-[#1E40AF] text-xs flex items-start gap-2">
-                    <Star size={14} className="flex-shrink-0 mt-0.5" />
-                    <span>We're launching{zipCoverage.city ? ` in ${zipCoverage.city}` : ' here'} soon — book now to be first in line.</span>
+                  <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-xl text-green-700 text-xs flex items-start gap-2">
+                    <Check size={14} className="flex-shrink-0 mt-0.5" />
+                    <span>MowList is booking{zipCoverage.city ? ` in ${zipCoverage.city}` : ' here'}.</span>
                   </div>
                 )}
-                {zipCoverage && zipCoverage.status === 'coming_soon' && (
-                  <div className="mt-2 p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-600 text-xs flex items-start gap-2">
-                    <MapPin size={14} className="flex-shrink-0 mt-0.5" />
-                    <span>We're not in {zipCoverage.stateName || 'your area'} yet, but we're growing fast. Here's what you'd pay — we'll reach out as soon as pros are available near you.</span>
+                {outsideArea && zipCoverage && (
+                  <div className="mt-2 p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-xs space-y-2">
+                    <p className="flex items-start gap-2">
+                      <MapPin size={14} className="flex-shrink-0 mt-0.5" />
+                      <span>MowList isn't booking {zipCoverage.stateName ? `in ${zipCoverage.stateName} ` : 'here '}yet. We're starting in Northeast Pennsylvania (Wilkes-Barre, Scranton, Kingston, Mountain Top, Pittston and Hazleton). Leave your email and we'll tell you when we come to you.</span>
+                    </p>
+                    <WaitlistForm zip={zipDigits} placeName={zipCoverage.stateName || undefined} compact />
                   </div>
                 )}
               </div>
@@ -1090,7 +1096,7 @@ export default function BookPage() {
 
               <button
                 onClick={nextStep}
-                disabled={bigYard || zipDigits.length !== 5 || (!isCustomQuote && !gateAnswered)}
+                disabled={bigYard || zipDigits.length !== 5 || outsideArea || (!isCustomQuote && !gateAnswered)}
                 className="w-full bg-[#2E7D46] hover:bg-green-600 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-1 text-sm"
               >
                 Continue <ChevronRight size={16} />
@@ -1154,13 +1160,18 @@ export default function BookPage() {
                     placeholder="18701"
                   />
                 </div>
+                {outsideArea && (
+                  <p className="mt-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    MowList isn't booking in this ZIP code yet. We're starting in Northeast Pennsylvania. Go back a step to leave your email and we'll tell you when we come to you.
+                  </p>
+                )}
                 <div className="flex gap-3 mt-6">
                   <button onClick={prevStep} className="flex-1 border border-slate-200 text-slate-600 font-semibold py-3 rounded-xl hover:bg-slate-50 transition-all text-sm">
                     Back
                   </button>
                   <button
                     onClick={nextStep}
-                    disabled={!formData.address || !formData.zipCode}
+                    disabled={!formData.address || !formData.zipCode || outsideArea}
                     className="flex-1 bg-[#2E7D46] hover:bg-green-600 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-all text-sm"
                   >
                     Continue

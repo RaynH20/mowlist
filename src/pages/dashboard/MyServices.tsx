@@ -58,6 +58,8 @@ function isExpired(b: CustomerBookingDetails, today: string): boolean {
 
 function needsCustomer(b: CustomerBookingDetails, today: string): boolean {
   if (b.booking_status === 'pending_review' || b.booking_status === 'disputed') return true
+  // The pro asked to move the day (migration 52), or says the yard is bigger.
+  if ((b as any).move_request_status === 'pending' || (b as any).size_flag_status === 'pending') return true
   return b.payment_status === 'failed' && !isTerminal(b) && !isExpired(b, today)
 }
 
