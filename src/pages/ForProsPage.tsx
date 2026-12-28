@@ -8,7 +8,7 @@ export default function ForProsPage() {
     {
       icon: DollarSign,
       title: 'Keep 85%',
-      description: 'No lead fees, no subscriptions, no sign-up costs. Founding pros keep 90% their first season.',
+      description: 'No lead fees, no subscriptions, no sign-up costs. Our first 10 pros in each area keep 90% their first season.',
     },
     {
       icon: Calendar,
@@ -126,7 +126,7 @@ export default function ForProsPage() {
               <li>• Add-ons (bagging, hedge trimming, leaf cleanup) pay the same split. Edging is part of every mow.</li>
               <li>• Overgrown lawns (over 9 inches) pay 50% more on the mow. Photograph it before you start.</li>
               <li>• Every-2-weeks and one-time jobs pay more per visit (longer grass, no repeat).</li>
-              <li>• Founding pro rate: our first pros in each new area keep 90% for their first season.</li>
+              <li>• Founding pros: the first 10 pros in each new area keep 90% for their first season, and get a free MowList shirt after their first 10 completed mows. Wearing it is up to you.</li>
             </ul>
           </div>
         </div>
