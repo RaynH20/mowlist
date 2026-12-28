@@ -29,9 +29,9 @@ const json = (body: unknown, status = 200) =>
 
 // Same table as src/lib/pricing.ts BASE_PRICES.
 const BASE: Record<string, Record<string, number>> = {
-  small: { weekly: 35, biweekly: 42, one_time: 55 },
-  medium: { weekly: 45, biweekly: 52, one_time: 65 },
-  large: { weekly: 60, biweekly: 70, one_time: 85 },
+  small: { weekly: 35, biweekly: 45, one_time: 55 },
+  medium: { weekly: 50, biweekly: 62, one_time: 72 },
+  large: { weekly: 75, biweekly: 90, one_time: 105 },
 }
 const sizeKey = (s: string) => (s === 'standard' ? 'medium' : s)
 const freqKey = (f: string) => (f === 'weekly' || f === 'biweekly' ? f : 'one_time')
@@ -64,7 +64,7 @@ serve(async (req) => {
   if (!bookingId) return json({ error: 'Missing booking.' }, 400)
 
   const { data: b } = await db.from('bookings')
-    .select('id, customer_id, plan_id, booking_status, yard_size_category, service_frequency, estimated_price, overgrown_surcharge_max, payment_intent_id, size_flag_to, size_flag_status, sales_tax_rate')
+    .select('id, customer_id, plan_id, booking_status, yard_size_category, service_frequency, selected_addons, estimated_price, overgrown_surcharge_max, payment_intent_id, size_flag_to, size_flag_status, sales_tax_rate')
     .eq('id', bookingId).maybeSingle()
   if (!b || b.customer_id !== user.id) return json({ error: 'Mow not found.' }, 404)
   if (b.size_flag_status !== 'pending' || !b.size_flag_to) return json({ error: 'There is no size change waiting on this mow.' }, 409)
@@ -76,7 +76,11 @@ serve(async (req) => {
   const oldBase = BASE[sizeKey(String(b.yard_size_category))]?.[f]
   const newBase = BASE[sizeKey(b.size_flag_to)]?.[f]
   if (!oldBase || !newBase || newBase <= oldBase) return json({ error: "Couldn't work out the new price." }, 400)
-  const newPrice = Math.round((Number(b.estimated_price) - oldBase + newBase) * 100) / 100
+  // New price = new base + the add-ons already on the booking. (Not old price
+  // minus old base: a booking made before a price change would come out wrong.)
+  const addonTotal = Array.isArray((b as any).selected_addons)
+    ? (b as any).selected_addons.reduce((n: number, a: any) => n + (Number(a?.price) || 0), 0) : 0
+  const newPrice = Math.round((newBase + addonTotal) * 100) / 100
   // Keep the overgrown allowance (50% of the mow) if this booking had one.
   const newCap = Number(b.overgrown_surcharge_max || 0) > 0 ? Math.floor(newBase * 0.5) : 0
 
@@ -147,7 +151,8 @@ serve(async (req) => {
       const vOld = BASE[sizeKey(String(v.yard_size_category))]?.[vf]
       const vNew = BASE[sizeKey(b.size_flag_to)]?.[vf]
       if (!vOld || !vNew || vNew <= vOld) continue
-      const price = Math.round((Number(v.estimated_price) - vOld + vNew) * 100) / 100
+      const vAddons = Array.isArray(v.selected_addons) ? v.selected_addons.reduce((n: number, x: any) => n + (Number(x?.price) || 0), 0) : 0
+      const price = Math.round((vNew + vAddons) * 100) / 100
       const fee = Math.round(price * feePercent) / 100
       await db.from('bookings').update({
         yard_size_category: sizeKey(b.size_flag_to), estimated_price: price, platform_fee: fee,

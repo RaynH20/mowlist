@@ -46,9 +46,13 @@ export const FREQUENCIES: FrequencyInfo[] = [
 // usually overgrown). Monthly was dropped: in NEPA it means overgrown grass
 // at the lowest price, which pros decline.
 export const BASE_PRICES: Record<YardSizeId, Record<FrequencyId, number>> = {
-  small: { weekly: 35, biweekly: 42, 'one-time': 55 },
-  medium: { weekly: 45, biweekly: 52, 'one-time': 65 },
-  large: { weekly: 60, biweekly: 70, 'one-time': 85 },
+  // Dec 27, 2026: Medium and Large raised so pros take big yards; every-2-weeks
+  // steps grow with the yard (two weeks of growth is more work on a big lawn).
+  // Edging and blow-off are included. Keep in step with ml_base_mow_price
+  // (migration 53) and resize-booking.
+  small: { weekly: 35, biweekly: 45, 'one-time': 55 },
+  medium: { weekly: 50, biweekly: 62, 'one-time': 72 },
+  large: { weekly: 75, biweekly: 90, 'one-time': 105 },
 }
 
 export function isYardSizeId(value: unknown): value is YardSizeId {

@@ -123,7 +123,7 @@ export default function ForProsPage() {
               </tbody>
             </table>
             <ul className="mt-4 space-y-1 text-sm text-slate-600">
-              <li>• Add-ons (edging, bagging, hedge trimming, leaf cleanup) pay the same split.</li>
+              <li>• Add-ons (bagging, hedge trimming, leaf cleanup) pay the same split. Edging is part of every mow.</li>
               <li>• Overgrown lawns (over 9 inches) pay 50% more on the mow. Photograph it before you start.</li>
               <li>• Every-2-weeks and one-time jobs pay more per visit (longer grass, no repeat).</li>
               <li>• Founding pro rate: our first pros in each new area keep 90% for their first season.</li>

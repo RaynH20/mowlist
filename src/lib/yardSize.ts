@@ -34,10 +34,16 @@ const FREQ: Record<string, 'weekly' | 'biweekly' | 'one-time'> = { weekly: 'week
 const SIZE: Record<string, YardSizeId> = { small: 'small', standard: 'medium', medium: 'medium', large: 'large' }
 
 /** New per-visit price if the booking moves from its size to `to`. */
-export function resizedPrice(price: number, fromSize: string, toSize: string, frequency: string): number | null {
+// New price = new size's base + the add-ons on the booking (same as the
+// resize-booking edge function). Without add-ons info, falls back to swapping bases.
+export function resizedPrice(price: number, fromSize: string, toSize: string, frequency: string, addons?: any[] | null): number | null {
   const f = FREQ[frequency] ?? 'one-time'
   const a = SIZE[fromSize] ? getBasePrice(SIZE[fromSize], f) : null
   const b = SIZE[toSize] ? getBasePrice(SIZE[toSize], f) : null
   if (a == null || b == null) return null
+  if (Array.isArray(addons)) {
+    const extra = addons.reduce((n, x) => n + (Number(x?.price) || 0), 0)
+    return Math.round((b + extra) * 100) / 100
+  }
   return Math.round((price - a + b) * 100) / 100
 }
