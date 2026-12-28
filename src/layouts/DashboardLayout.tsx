@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../lib/auth-context'
 import { supabase } from '../lib/supabase'
 import Logo from '../components/Logo'
+import { Avatar, PROFILE_UPDATED_EVENT } from '../lib/avatars'
 
 export default function DashboardLayout() {
   const location = useLocation()
@@ -19,7 +20,7 @@ export default function DashboardLayout() {
   useEffect(() => {
     if (!user) return
     let cancelled = false
-    supabase
+    const load = () => supabase
       .from('customer_profiles')
       .select('first_name, last_name, avatar_url')
       .eq('user_id', user.id)
@@ -32,7 +33,10 @@ export default function DashboardLayout() {
           setProfileAvatar(data.avatar_url ?? null)
         }
       })
-    return () => { cancelled = true }
+    load()
+    // Account Settings saved: show the new name / picture right away.
+    window.addEventListener(PROFILE_UPDATED_EVENT, load)
+    return () => { cancelled = true; window.removeEventListener(PROFILE_UPDATED_EVENT, load) }
   }, [user])
 
   const handleSignOut = async () => {
@@ -56,19 +60,7 @@ export default function DashboardLayout() {
         </Link>
         {(profileName || profileAvatar) && (
           <div className="flex items-center gap-2 mt-3">
-            <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center overflow-hidden flex-shrink-0">
-              {profileAvatar ? (
-                <img
-                  src={profileAvatar}
-                  alt={profileName || ''}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <span className="text-white font-semibold text-sm">
-                  {(profileName || '?').split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase()}
-                </span>
-              )}
-            </div>
+            <Avatar url={profileAvatar} name={profileName} />
             {profileName && (
               <p className="text-sm text-white font-medium truncate">{profileName}</p>
             )}
@@ -76,7 +68,7 @@ export default function DashboardLayout() {
         )}
       </div>
       {/* Book Service button - always visible, prominent */}
-      <div className="p-4 border-b border-[#047857]">
+      <div className="p-4 border-b border-white/15">
         <Link
           to="/book"
           onClick={() => setIsMobileMenuOpen(false)}
