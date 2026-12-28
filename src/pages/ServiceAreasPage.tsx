@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import WaitlistForm from '../components/WaitlistForm'
 import {
   MapPin, CheckCircle, Sparkles, Rocket, ArrowRight, Search,
   Mail, Bell, Users, Briefcase, TrendingUp, Megaphone, Download, Share2
@@ -35,23 +36,16 @@ const STATUS_BADGE: Record<ServiceStatus, { label: string; bg: string; text: str
 export default function ServiceAreasPage() {
   const [zip, setZip] = useState('')
   const [result, setResult] = useState<LookupResult>(null)
-  const [notified, setNotified] = useState<{ zip: string; state: string } | null>(null)
+  const [waitKind, setWaitKind] = useState<'customer' | 'pro'>('customer')
   const [filter, setFilter] = useState<'all' | ServiceStatus>('all')
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     if (zip.trim().length >= 3) {
       setResult(lookupZip(zip))
-      setNotified(null)
     }
   }
 
-  const handleNotify = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (result && zip) {
-      setNotified({ zip, state: result.stateName || result.stateCode })
-    }
-  }
 
   // Quick stats
   const liveCount = ACTIVE_CITIES.filter(c => c.status === 'live').length
@@ -138,22 +132,7 @@ export default function ServiceAreasPage() {
       {result && (
         <section className="bg-slate-50 border-b border-slate-200">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            {notified ? (
-              // Notification confirmation
-              <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center">
-                <div className="w-16 h-16 bg-[#2E7D46] rounded-full flex items-center justify-center mx-auto mb-4">
-                  <CheckCircle className="text-white" size={32} />
-                </div>
-                <h3 className="text-2xl font-bold text-slate-900 mb-2">You're on the list!</h3>
-                <p className="text-slate-600 max-w-md mx-auto">
-                  We'll email you as soon as MowList launches in <strong>{notified.state}</strong>. While you wait, every pro in this area gets $50 off their first month —{' '}
-                  <Link to="/for-pros" className="text-[#2E7D46] font-medium hover:underline">
-                    become a pro
-                  </Link>
-                  .
-                </p>
-              </div>
-            ) : result.status === 'live' ? (
+            {result.status === 'live' ? (
               // LIVE result
               <div className="bg-white border-2 border-[#2E7D46] rounded-2xl p-6 md:p-8">
                 <div className="flex items-start gap-4">
@@ -194,26 +173,25 @@ export default function ServiceAreasPage() {
                   </div>
                   <div className="flex-1">
                     <h3 className="text-xl md:text-2xl font-bold text-slate-900 mb-1">
-                      We're launching in {result.city ? `${result.city}, ` : ''}{result.stateName}!
+                      MowList is in {result.city ? `${result.city}, ` : ''}{result.stateName}!
                     </h3>
                     <p className="text-slate-600 mb-5">
-                      Local promotion is underway. Be the first pro in your area, or get notified when customers can start booking.
+                      MowList is booking here. Local pros are signing up now.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-3">
                       <Link
-                        to="/for-pros"
+                        to={`/book?zip=${zip.replace(/\D/g, '').slice(0, 5)}`}
                         className="bg-[#2E7D46] hover:bg-[#1F5135] text-white font-semibold px-5 py-3 rounded-xl transition-all flex items-center justify-center gap-2"
                       >
-                        <Briefcase size={18} />
-                        Be the first pro
+                        Book a mow
                       </Link>
-                      <button
-                        onClick={handleNotify}
+                      <Link
+                        to="/for-pros"
                         className="bg-slate-100 hover:bg-slate-200 text-slate-900 font-semibold px-5 py-3 rounded-xl transition-all flex items-center justify-center gap-2"
                       >
-                        <Bell size={18} />
-                        Notify me
-                      </button>
+                        <Briefcase size={18} />
+                        Mow lawns with MowList
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -231,25 +209,18 @@ export default function ServiceAreasPage() {
                         ? `MowList isn't in ${result.stateName} yet — but it's on the way.`
                         : `MowList isn't in your area yet — but it's on the way.`}
                     </h3>
-                    <p className="text-slate-600 mb-5">
-                      We're expanding city by city. The fastest way to bring MowList to your area? Be the first pro.
+                    <p className="text-slate-600 mb-4">
+                      We're starting in Northeast Pennsylvania and growing one area at a time. Leave your email and we'll tell you when we come to you.
                     </p>
-                    <div className="flex flex-col sm:flex-row gap-3">
-                      <Link
-                        to="/for-pros"
-                        className="bg-[#2E7D46] hover:bg-[#1F5135] text-white font-semibold px-5 py-3 rounded-xl transition-all flex items-center justify-center gap-2"
-                      >
-                        <Briefcase size={18} />
-                        Become a pro
-                      </Link>
-                      <button
-                        onClick={handleNotify}
-                        className="bg-slate-100 hover:bg-slate-200 text-slate-900 font-semibold px-5 py-3 rounded-xl transition-all flex items-center justify-center gap-2"
-                      >
-                        <Bell size={18} />
-                        Notify me when we launch
-                      </button>
+                    <div className="flex gap-2 mb-3 text-sm" role="radiogroup" aria-label="I want to">
+                      {([['customer', 'Get my lawn mowed'], ['pro', 'Mow lawns for money']] as const).map(([k, label]) => (
+                        <button key={k} type="button" role="radio" aria-checked={waitKind === k} onClick={() => setWaitKind(k)}
+                          className={`px-3 min-h-[40px] rounded-full border font-medium ${waitKind === k ? 'border-[#2E7D46] bg-green-50 text-[#1F5135]' : 'border-slate-200 text-slate-600'}`}>
+                          {label}
+                        </button>
+                      ))}
                     </div>
+                    <WaitlistForm key={waitKind} zip={zip.replace(/\D/g, '').slice(0, 5)} kind={waitKind} placeName={result.stateName || undefined} />
                   </div>
                 </div>
               </div>
