@@ -94,7 +94,7 @@ export default function TermsPage() {
             </p>
             <ul className="list-disc list-inside text-slate-600 space-y-2 ml-2">
               <li>Provide services as described in your bookings</li>
-              <li>Maintain proper licensing and insurance</li>
+              <li>Carry any licenses and insurance your own business needs (MowList does not require, check or provide them)</li>
               <li>Arrive within the scheduled time window</li>
               <li>Treat customers with professionalism and respect</li>
               <li>Complete services to satisfactory standards</li>
@@ -106,7 +106,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-slate-900 mb-4">6. Limitation of Liability</h2>
             <p className="text-slate-600 leading-relaxed">
-              MowList acts as a marketplace connecting customers with independent service providers. We are not responsible for the actual services provided. While we vet providers and facilitate payments, we do not guarantee the quality of services provided by third-party providers.
+              MowList is a booking platform connecting customers with independent service providers. Pros are independent contractors: MowList does not employ, supervise or insure them, and does not verify their insurance or licensing. We are not responsible for the services pros provide. We facilitate booking and payment, and we do not warrant the quality of services provided by third-party providers.
             </p>
           </section>
 

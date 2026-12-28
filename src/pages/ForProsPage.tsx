@@ -1,3 +1,4 @@
+import PlatformDisclaimer from '../components/PlatformDisclaimer'
 import { Link } from 'react-router-dom'
 import { YARD_SIZES, BASE_PRICES } from '../lib/pricing'
 import { DollarSign, Calendar, Star, MapPin, ArrowRight, CheckCircle, Clock, Shield } from 'lucide-react'
@@ -7,7 +8,7 @@ export default function ForProsPage() {
     {
       icon: DollarSign,
       title: 'Keep 85%',
-      description: 'No lead fees, no subscriptions, no per-job insurance fees. Founding pros keep 90% their first season.',
+      description: 'No lead fees, no subscriptions, no sign-up costs. Founding pros keep 90% their first season.',
     },
     {
       icon: Calendar,
@@ -27,11 +28,11 @@ export default function ForProsPage() {
   ]
 
   const requirements = [
-    'Valid driver\'s license',
-    'Own lawn care equipment',
-    'Smartphone with data plan',
-    'Reliable transportation',
-    'Proof of insurance',
+    '18 or older',
+    'Your own mower and trimmer',
+    'A smartphone with data',
+    'A way to get to jobs',
+    'A bank account for Stripe payouts',
   ]
 
   const howItWorks = [
@@ -160,6 +161,7 @@ export default function ForProsPage() {
                 </div>
               ))}
             </div>
+            <PlatformDisclaimer audience="pro" className="mt-6" />
           </div>
         </div>
 

@@ -52,9 +52,9 @@ export default function GuaranteePage() {
           <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
             <Shield className="text-[#2E7D46]" size={32} />
           </div>
-          <h1 className="text-4xl font-bold text-slate-900 mb-4">The MowList Guarantee</h1>
+          <h1 className="text-4xl font-bold text-slate-900 mb-4">Not right? You don't pay.</h1>
           <p className="text-lg text-slate-600">
-            Not right? We'll redo it free or you don't pay.
+            The MowList Done Right Policy: you approve every mow before you're charged.
           </p>
         </div>
 
@@ -75,12 +75,12 @@ export default function GuaranteePage() {
         <div className="mt-10 p-5 rounded-xl bg-slate-50 text-sm text-slate-600">
           <p className="font-semibold text-slate-900 mb-1">How to use it</p>
           <p>
-            Open the job in <Link to="/dashboard/services" className="text-[#1F5135] font-semibold underline">My Services</Link>,
+            Open the job in <Link to="/dashboard/services" className="text-[#1F5135] font-semibold underline">My Mows</Link>,
             then tap <span className="font-semibold">Dispute</span> (during review) or <span className="font-semibold">Get help</span> (anytime).
             You can also email <a href="mailto:contact@mowlist.com" className="text-[#1F5135] font-semibold underline">contact@mowlist.com</a>.
           </p>
           <p className="mt-3 text-xs text-slate-500">
-            This guarantee covers the mowing and add-ons you booked through MowList. Full details are in our{' '}
+            This policy covers the mowing and add-ons you booked through MowList. Pros are independent businesses: MowList doesn't employ, supervise or insure them. Full details are in our{' '}
             <Link to="/terms" className="underline">Terms of Service</Link>.
           </p>
         </div>

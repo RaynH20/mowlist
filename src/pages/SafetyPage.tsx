@@ -1,222 +1,24 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Shield, CheckCircle, Clock, Star, Phone, Mail, MessageCircle, AlertTriangle, RefreshCw, FileText, Users, MapPin, ChevronDown, ChevronUp } from 'lucide-react'
+import PolicyPage from '../components/PolicyPage'
 
+// Trust & Safety. Keep it honest: MowList is a booking platform and does not
+// vet, insure or license pros. The protections are the payment hold, photo
+// proof, ratings and the review window.
 export default function SafetyPage() {
-  const [openFaq, setOpenFaq] = useState<number | null>(null)
-
-  const features = [
-    {
-      icon: Shield,
-      title: 'Vetted Professionals',
-      description: 'All lawn pros undergo comprehensive background checks, identity verification, and insurance validation before accepting jobs.',
-    },
-    {
-      icon: CheckCircle,
-      title: 'Verified Insurance',
-      description: 'All service providers must maintain liability insurance for your protection.',
-    },
-    {
-      icon: Clock,
-      title: 'Real-Time Tracking',
-      description: 'Know exactly when your pro is arriving with live status updates.',
-    },
-    {
-      icon: Star,
-      title: 'Rating System',
-      description: 'Transparent ratings and reviews help maintain service quality.',
-    },
-  ]
-
-  const policies = [
-    {
-      title: 'Service Guarantee',
-      content: 'We stand behind every service. If you\'re not satisfied, we\'ll make it right — free of charge. Our goal is 100% customer satisfaction on every job.',
-    },
-    {
-      title: 'Cancellation Policy',
-      content: 'You can cancel any booking free of charge up to 24 hours before the scheduled service time. Cancellations within 24 hours may incur a small fee to cover provider planning time.',
-    },
-    {
-      title: 'Refund Policy',
-      content: 'If a service isn\'t completed to your satisfaction, we offer full or partial refunds based on the situation. Disputed charges are held in escrow until the issue is resolved.',
-    },
-    {
-      title: 'Dispute Resolution',
-      content: 'We take disputes seriously. Our support team reviews all issues within 48 hours. Funds are held securely until both parties reach an agreement or our team makes a final determination.',
-    },
-    {
-      title: 'Provider Vetting',
-      content: 'Every lawn pro passes: criminal background check, identity verification, insurance validation, and reference review. We re-verify insurance annually.',
-    },
-    {
-      title: 'Photo Completion Proof',
-      content: 'Providers upload before and after photos for every job. You\'ll receive a notification when service is complete with proof of quality work.',
-    },
-  ]
-
-  const supportOptions = [
-    {
-      icon: Phone,
-      title: 'Phone Support',
-      description: 'Mon-Fri 9am-6pm',
-      action: 'Call Us',
-    },
-    {
-      icon: Mail,
-      title: 'Email Support',
-      description: '24/7 response',
-      action: 'Email Us',
-    },
-    {
-      icon: MessageCircle,
-      title: 'Live Chat',
-      description: 'Instant help',
-      action: 'Start Chat',
-    },
-  ]
-
-  const faqs = [
-    {
-      question: 'How are providers vetted?',
-      answer: 'All providers undergo criminal background checks, identity verification, insurance validation, and reference checks before being approved to work on MowList.',
-    },
-    {
-      question: 'What if something goes wrong?',
-      answer: 'Contact our support team immediately. We\'ll work with you and the provider to resolve any issues, including refunds if necessary.',
-    },
-    {
-      question: 'How do payments work?',
-      answer: 'Payments are processed securely after service completion. Funds are held in escrow until you confirm the job is done to your satisfaction.',
-    },
-    {
-      question: 'Can I get a refund?',
-      answer: 'Yes, we offer full refunds if service isn\'t completed as promised. Simply contact us within 48 hours of the service to file a refund request.',
-    },
-  ]
-
   return (
-    <div className="pt-24 pb-16 bg-white">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Hero */}
-        <div className="text-center py-16">
-          <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
-            Trust & <span className="text-[#2E7D46]">Safety</span>
-          </h1>
-          <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-            Your safety and peace of mind are our top priorities. Learn how we protect you on every job.
-          </p>
-        </div>
-
-        {/* Trust Features */}
-        <div className="py-8 space-y-8">
-          {features.map((feature, index) => (
-            <div key={index} className="bg-slate-50 rounded-xl p-6 flex gap-4">
-              <div className="w-12 h-12 bg-[#2E7D46] text-white rounded-full flex items-center justify-center flex-shrink-0">
-                <feature.icon size={24} />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-slate-900 mb-2">{feature.title}</h3>
-                <p className="text-slate-600">{feature.description}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Policies Section */}
-        <div className="py-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-8 text-center">Our Policies</h2>
-          <div className="grid gap-4">
-            {policies.map((policy, index) => (
-              <div key={index} className="border border-slate-200 rounded-lg overflow-hidden">
-                <div className="bg-slate-50 px-6 py-4 flex items-center justify-between">
-                  <h3 className="font-semibold text-slate-900">{policy.title}</h3>
-                  <div className="w-8 h-8 bg-[#2E7D46] rounded-full flex items-center justify-center">
-                    <CheckCircle className="text-white" size={16} />
-                  </div>
-                </div>
-                <div className="px-6 py-4">
-                  <p className="text-slate-600">{policy.content}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Support Section */}
-        <div className="py-12 bg-gradient-to-br from-slate-50 to-green-50 rounded-2xl p-8">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6 text-center">Need Help?</h2>
-          <p className="text-slate-600 text-center mb-8">
-            Our support team is here to help with any questions or concerns.
-          </p>
-          <div className="grid md:grid-cols-3 gap-4">
-            {supportOptions.map((option, index) => (
-              <div key={index} className="bg-white rounded-xl p-6 text-center hover:shadow-lg transition-shadow">
-                <div className="w-12 h-12 bg-[#2E7D46] text-white rounded-full flex items-center justify-center mx-auto mb-4">
-                  <option.icon size={24} />
-                </div>
-                <h3 className="font-semibold text-slate-900 mb-1">{option.title}</h3>
-                <p className="text-slate-500 text-sm mb-4">{option.description}</p>
-                <Link
-                  to="/contact"
-                  className="inline-block text-[#2E7D46] font-medium hover:underline"
-                >
-                  {option.action}
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* FAQ Section */}
-        <div className="py-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-8 text-center">Frequently Asked Questions</h2>
-          <div className="space-y-3">
-            {faqs.map((faq, index) => (
-              <div key={index} className="border border-slate-200 rounded-lg">
-                <button
-                  className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50"
-                  onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                >
-                  <span className="font-medium text-slate-900">{faq.question}</span>
-                  {openFaq === index ? (
-                    <ChevronUp className="text-slate-400" size={20} />
-                  ) : (
-                    <ChevronDown className="text-slate-400" size={20} />
-                  )}
-                </button>
-                {openFaq === index && (
-                  <div className="px-6 pb-4">
-                    <p className="text-slate-600">{faq.answer}</p>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Quick Links */}
-        <div className="py-8 border-t border-slate-200">
-          <div className="flex flex-wrap justify-center gap-6">
-            <Link to="/cancellation" className="text-[#2E7D46] hover:underline flex items-center gap-2">
-              <FileText size={16} />
-              Cancellation Policy
-            </Link>
-            <Link to="/refund" className="text-[#2E7D46] hover:underline flex items-center gap-2">
-              <RefreshCw size={16} />
-              Refund Policy
-            </Link>
-            <Link to="/dispute" className="text-[#2E7D46] hover:underline flex items-center gap-2">
-              <AlertTriangle size={16} />
-              Dispute Resolution
-            </Link>
-            <Link to="/contact" className="text-[#2E7D46] hover:underline flex items-center gap-2">
-              <MessageCircle size={16} />
-              Contact Support
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+    <PolicyPage
+      title="Trust & Safety"
+      intro="How MowList keeps every booking fair, and what we don't do."
+      sections={[
+        { heading: 'What MowList is', body: <p>MowList is a booking platform. Pros are independent contractors who run their own lawn care businesses. We don't employ, supervise or insure them, and we don't verify their insurance or licensing. If insurance matters to you, ask your pro.</p> },
+        { heading: 'Who can be a pro', body: <p>Pros must be 18 or older and verify their identity through Stripe before they can be paid. Customers rate their pro after every job, and those ratings show on the pro's profile.</p> },
+        { heading: "You pay only after you've seen the work", body: <p>Your card is held when you book, not charged. Your pro takes before and after photos of each part of the yard you booked. You have 24 hours to approve or report a problem. If you report one, you aren't charged while it's open, and your pro comes back to fix it free. If it still isn't right, the charge is cancelled. See the <Link to="/guarantee" className="font-semibold text-[#1F5135] underline">Done Right Policy</Link>.</p> },
+        { heading: 'No surprise charges', body: <p>You see the full price, including 6% PA sales tax, before you book. The only possible extra is the overgrown-lawn fee you agree to when booking, and your pro must photograph the grass before adding it. You can dispute it before you're charged.</p> },
+        { heading: 'Choosing who comes back', body: <p>After any mow you can keep your pro, try someone new next time, or block a pro so they never get your jobs again.</p> },
+        { heading: 'Your privacy', body: <p>Pros see your street address only after they claim your job; before that, the job board shows an approximate spot. Gate codes are shown to your pro only on the day of the job. Your card details are handled by Stripe and never seen by MowList or your pro.</p> },
+        { heading: 'If something goes wrong', body: <p>Don't approve the mow, and tell us right away with the Help button or the <Link to="/contact" className="font-semibold text-[#1F5135] underline">Contact page</Link>. Because pros are independent businesses, damage to property is between you and the pro (and your homeowners insurance). We'll help you reach your pro, and a mow you haven't approved isn't charged. In an emergency, call 911.</p> },
+        { heading: 'For pros', body: <p>You choose your jobs and see the details before you claim one. Customers pay through a card hold, so the money is there when they approve. If a customer cancels after you're on your way, the $15 trip fee is all yours. You're responsible for your own taxes, insurance and licenses.</p> },
+      ]}
+    />
   )
 }

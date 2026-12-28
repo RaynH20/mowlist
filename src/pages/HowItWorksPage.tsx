@@ -44,8 +44,8 @@ export default function HowItWorksPage() {
   const benefits = [
     {
       icon: Shield,
-      title: 'Vetted Professionals',
-      description: 'All providers are background-checked and fully insured.',
+      title: 'Photo Proof',
+      description: 'Before and after photos of every part of your yard you booked.',
     },
     {
       icon: CreditCard,
@@ -54,8 +54,8 @@ export default function HowItWorksPage() {
     },
     {
       icon: Star,
-      title: 'Satisfaction Guaranteed',
-      description: 'Not happy? We\'ll make it right or refund your service.',
+      title: "Not Right? You Don't Pay",
+      description: 'Report a problem within 24 hours. Your pro fixes it free, or the charge is cancelled.',
     },
     {
       icon: Clock,
@@ -71,7 +71,7 @@ export default function HowItWorksPage() {
     },
     {
       question: 'Are the providers verified?',
-      answer: 'Yes! All pros go through background checks, identity verification, and insurance verification before they can accept jobs on our platform.',
+      answer: 'Pros verify their identity through Stripe before they can be paid, and customers rate them after every job. MowList is a booking platform: pros are independent businesses, and we don\'t verify their insurance or licensing.',
     },
     {
       question: 'How does payment work?',

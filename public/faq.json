@@ -122,7 +122,7 @@
         },
         {
           "q": "What if I'm not happy with the mow?",
-          "a": "Tap Dispute on the job within the 24-hour review window and say what was missed. You aren't charged while it's open, and your pro comes back to fix it at no extra cost. If the redo doesn't fix it, or your pro can't come back, MowList cancels the charge. That's the MowList Guarantee."
+          "a": "Tap Dispute on the job within the 24-hour review window and say what was missed. You aren't charged while it's open, and your pro comes back to fix it at no extra cost. If the redo doesn't fix it, or your pro can't come back, MowList cancels the charge. That's our Done Right Policy."
         },
         {
           "q": "How do refunds work?",
@@ -131,6 +131,10 @@
         {
           "q": "Can I dispute the overgrown-lawn fee?",
           "a": "Yes. Your pro has to photograph the grass first. Dispute it from the job page before you approve."
+        },
+        {
+          "q": "What if my property is damaged?",
+          "a": "Tell us right away with Help, and don't approve the mow yet. Pros are independent businesses, so damage is between you and the pro (and your homeowners insurance). We'll help you reach your pro, and a mow you haven't approved isn't charged."
         }
       ]
     },
@@ -155,8 +159,8 @@
           "a": "Yes. After any mow, tap Try someone new next time and your next visit goes to other pros. You can also block a pro so they never get your jobs again."
         },
         {
-          "q": "Are the pros checked?",
-          "a": "Pros verify their identity through Stripe before they can be paid, and customers rate them after every job. Background and insurance checks are coming soon."
+          "q": "Are the pros checked or insured?",
+          "a": "MowList is a booking platform. Pros are independent businesses: we don't employ, supervise or insure them, and we don't verify their insurance or licensing. Pros must be 18 or older and verify their identity through Stripe before they can be paid, and customers rate them after every job. If insurance matters to you, ask your pro."
         }
       ]
     },
@@ -185,6 +189,10 @@
         {
           "q": "How much do pros make?",
           "a": "Pros keep 85% of each job's price (90% for founding pros). There are no sign-up fees or lead fees. Tips are 100% yours. MowList pays the card processing fees."
+        },
+        {
+          "q": "Do I need insurance or a license to join?",
+          "a": "MowList doesn't require, check or provide insurance or licenses. You're an independent business, so it's your choice. You must be 18 or older and verify your identity through Stripe."
         },
         {
           "q": "How do I get paid?",

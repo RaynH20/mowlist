@@ -371,7 +371,7 @@ export default function CustomerJobCard({
                     <LifeBuoy size={14} /> Get help
                   </a>
                   <Link to="/guarantee" className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#1F5135] font-medium">
-                    <Shield size={14} /> MowList Guarantee
+                    <Shield size={14} /> Done Right Policy
                   </Link>
                   {canCancel && (
                     <button

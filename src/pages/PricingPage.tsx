@@ -15,8 +15,8 @@ export default function PricingPage() {
       features: [
         'Professional lawn mowing',
         'Grass clipping blow-off of hard surfaces',
-        'Vetted local pro',
-        'Satisfaction guaranteed',
+        'Independent local pro',
+        'Pay only after you approve',
       ],
       cta: 'Book Now',
       highlighted: false,
