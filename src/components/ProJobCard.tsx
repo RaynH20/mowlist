@@ -17,6 +17,7 @@ import { supabase } from '../lib/supabase'
 import { OVERGROWN_HEIGHT_INCHES } from '../lib/addons'
 import { parseEntryDetails, accessRowsForPro, gateCodeHiddenNote, type GateCodeView } from '../lib/entryDetails'
 import { releaseVisit } from '../lib/plans'
+import AskToMove from './pro/AskToMove'
 import { reportError } from '../lib/errorReporting'
 import CustomerPhotoViewer from './CustomerPhotoViewer'
 import AddonBadges from './AddonBadges'
@@ -500,6 +501,9 @@ export default function ProJobCard({
               )}
 
               {/* Upcoming job the pro can't make: hand it back before heading out */}
+              {/* Rain or a problem: ask the customer to move the day */}
+              {!hideActions && !isClaimable && <AskToMove job={job} />}
+
               {job.booking_status === 'provider_assigned' && onUpdate && !hideActions && (
                 <ReleaseJobButton job={job} onReleased={onReleased} />
               )}

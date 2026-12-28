@@ -12,6 +12,7 @@ import {
   pushBookingToRadar, expireStaleOffers, cancelMatching, isWaitingForPro, isMatching, isMissingFunctionError,
 } from '../lib/matching'
 import { cancelBooking, TRIP_FEE, CANCEL_WITH_FEE_STATUSES } from '../lib/stripeCustomer'
+import ChangeDaySection from '../components/ChangeDaySection'
 import { toast, Toaster } from 'sonner'
 import { yardSizeLabel } from '../lib/labels'
 import { parseLocalDate } from '../lib/dates'
@@ -234,6 +235,8 @@ export default function LiveJobPage() {
             </Link>
           </div>
         )}
+
+        <ErrorBoundary name="change-day"><ChangeDaySection booking={booking} proName={proName} onDone={reload} /></ErrorBoundary>
 
         {(booking as any).size_flag_status === 'pending' && (
           <ErrorBoundary name="yard-size"><YardSizeAnswer booking={booking} proName={proName} onDone={reload} /></ErrorBoundary>

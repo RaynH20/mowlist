@@ -96,6 +96,42 @@ serve(async (req) => {
     }))
     return json({ ok: true, results: { admin: r } })
   }
+  // Moving a mow to another day (migration 52).
+  const proEmail = async (proId = b.provider_id) => {
+    if (!proId) return null
+    const { data: pp } = await db.from('provider_profiles').select('user_id').eq('id', proId).maybeSingle()
+    const { data: pu } = pp ? await db.from('users').select('email').eq('id', pp.user_id).maybeSingle() : { data: null }
+    return pu?.email || null
+  }
+  const dayText = (d: string, t?: string | null) => `${fmtDate(d)}${t ? ` at ${t}` : ''}`
+  if (b.move_request_status !== old?.move_request_status && ['pending', 'accepted', 'declined'].includes(b.move_request_status)) {
+    const REASON: Record<string, string> = { rain: 'the weather', equipment: 'an equipment problem', sick: 'being sick', other: 'something that came up' }
+    if (b.move_request_status === 'pending') {
+      const { data: cu } = await db.from('users').select('email').eq('id', b.customer_id).maybeSingle()
+      const r = await send(cu?.email, 'Your pro asked to move your mow', emailHtml({
+        color: COLORS.review, tag: 'Your answer needed', title: `Move to ${dayText(b.move_request_date, b.move_request_time)}?`,
+        body: `Your pro can’t make ${esc(fmtDate(b.scheduled_date))} because of ${esc(REASON[b.move_request_reason] || 'something that came up')}${b.move_request_note ? ` (“${esc(String(b.move_request_note))}”)` : ''}. Accept the new day, or keep your date and we’ll send the job to other local pros. You’re still only charged after you approve the finished mow.`,
+        button: { label: 'Answer your pro', url: `${SITE_URL}/job/${b.id}` },
+      }))
+      return json({ ok: true, results: { move_customer: r } })
+    }
+    const ok = b.move_request_status === 'accepted'
+    const r = await send(await proEmail(b.provider_id || old?.provider_id), ok ? 'The customer moved the mow to your new day' : 'The customer kept the original day', emailHtml({
+      color: ok ? COLORS.done : COLORS.cancelled, tag: 'Move request', title: ok ? `Now ${dayText(b.scheduled_date, b.scheduled_time_window)}` : 'The job went back to other pros',
+      body: ok ? 'The mow is on your schedule for the new day.' : 'The customer kept their date, so the job was offered to other pros. It’s off your schedule. No penalty.',
+      button: { label: ok ? 'Open the job' : 'Find other jobs', url: ok ? `${SITE_URL}/pro/available?booking=${b.id}` : `${SITE_URL}/pro/available` },
+    }))
+    return json({ ok: true, results: { move_pro: r } })
+  }
+  if (b.date_changed_by === 'customer' && b.date_changed_at !== old?.date_changed_at && b.provider_id) {
+    const r = await send(await proEmail(), 'A customer changed the day of a job', emailHtml({
+      color: COLORS.scheduled, tag: 'New day', title: `Now ${dayText(b.scheduled_date, b.scheduled_time_window)}`,
+      body: `The customer moved this mow from ${esc(fmtDate(old?.scheduled_date))}. If you can’t make the new day, hand the job back from the job page and it goes to other pros.`,
+      button: { label: 'Open the job', url: `${SITE_URL}/pro/available?booking=${b.id}` },
+    }))
+    return json({ ok: true, results: { date_pro: r } })
+  }
+
   // Yard bigger than booked (migration 45): ask the customer, then tell the pro.
   if (b.size_flag_status !== old?.size_flag_status && ['pending', 'accepted', 'declined'].includes(b.size_flag_status)) {
     const sizeName = (x: string) => ({ small: 'Small', standard: 'Medium', medium: 'Medium', large: 'Large', over: 'over half an acre' } as Record<string, string>)[x] || x
