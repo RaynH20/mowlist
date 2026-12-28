@@ -9,6 +9,7 @@ import { geocodeAddress } from '../lib/geocode'
 import { getCustomerFavorites, type Favorite } from '../lib/api'
 import { YARD_SIZES, getBasePrice, calculateQuoteTotal } from '../lib/pricing'
 import { YARD_AREAS, DEFAULT_YARD_AREAS, normalizeAreas, areasSummary } from '../lib/yardAreas'
+import { suggestSize, SIZE_NAME, type LotType, type MowTime } from '../lib/yardSize'
 import { lookupZip } from '../lib/serviceAreas'
 import { loadBookingDraft, saveBookingDraft, clearBookingDraft, type BookingDraft } from '../lib/bookingDraft'
 import { PRO_PREFERENCES, createServicePlan, isMissingPlansSchema, type ProPreference } from '../lib/plans'
@@ -251,6 +252,10 @@ export default function BookPage() {
     yardAreas: (normalizeAreas(initialDraft?.yardAreas).length ? normalizeAreas(initialDraft?.yardAreas) : [...DEFAULT_YARD_AREAS]) as string[],
   })
   const [bigYard, setBigYard] = useState(false)
+  // "Not sure of your size?" helper
+  const [sizeHelpOpen, setSizeHelpOpen] = useState(false)
+  const [lotType, setLotType] = useState<LotType | null>(null)
+  const [mowTime, setMowTime] = useState<MowTime | null>(null)
 
   // Keep the quote in sessionStorage so it survives the signup/login trip.
   useEffect(() => {
@@ -806,6 +811,52 @@ export default function BookPage() {
                   </div>
                 </button>
               </div>
+              <div className="-mt-3 mb-6">
+                {!sizeHelpOpen ? (
+                  <button type="button" onClick={() => setSizeHelpOpen(true)} className="text-sm font-semibold text-[#1F5135] underline">
+                    Not sure of your size?
+                  </button>
+                ) : (
+                  <div className="p-4 rounded-xl bg-blue-50 border border-blue-100 text-sm">
+                    <div className="flex items-start justify-between gap-2 mb-3">
+                      <p className="font-semibold text-slate-900">Two quick questions</p>
+                      <button type="button" onClick={() => setSizeHelpOpen(false)} className="text-xs text-slate-500 underline">Close</button>
+                    </div>
+                    <p className="text-slate-700 mb-2">What kind of lot is it?</p>
+                    <div className="grid grid-cols-3 gap-2 mb-4">
+                      {([['city', 'City lot'], ['suburban', 'Typical suburban'], ['big', 'Big lot']] as [LotType, string][]).map(([id, label]) => (
+                        <button key={id} type="button" aria-pressed={lotType === id} onClick={() => setLotType(id)}
+                          className={`py-2.5 px-1 border rounded-xl text-xs font-semibold transition-all ${lotType === id ? 'border-[#1E40AF] bg-white text-[#1E40AF] ring-2 ring-blue-100' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}>
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-slate-700 mb-2">How long does it take to mow with a push mower?</p>
+                    <div className="grid grid-cols-3 gap-2 mb-4">
+                      {([['short', 'Under 30 min'], ['medium', '30–60 min'], ['long', 'Over an hour']] as [MowTime, string][]).map(([id, label]) => (
+                        <button key={id} type="button" aria-pressed={mowTime === id} onClick={() => setMowTime(id)}
+                          className={`py-2.5 px-1 border rounded-xl text-xs font-semibold transition-all ${mowTime === id ? 'border-[#1E40AF] bg-white text-[#1E40AF] ring-2 ring-blue-100' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}>
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    {suggestSize(lotType, mowTime) && (
+                      <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-white border border-blue-100">
+                        <p className="text-slate-800">
+                          Sounds like a <span className="font-semibold">{SIZE_NAME[suggestSize(lotType, mowTime)!]} yard</span>.
+                          {mowTime === 'long' && lotType === 'big' ? ' If it takes well over two hours, it may be over half an acre.' : ''}
+                        </p>
+                        <button type="button" onClick={() => { setBigYard(false); handleLawnSizeChange(suggestSize(lotType, mowTime)!); setSizeHelpOpen(false) }}
+                          className="flex-shrink-0 px-3 py-2 rounded-lg bg-[#2E7D46] text-white text-xs font-semibold hover:bg-[#1F5135]">
+                          Use {SIZE_NAME[suggestSize(lotType, mowTime)!]}
+                        </button>
+                      </div>
+                    )}
+                    <p className="text-[11px] text-slate-500 mt-3">If your pro finds the yard is bigger, they'll ask you to OK the right price before mowing.</p>
+                  </div>
+                )}
+              </div>
+
               {bigYard && (
                 <div className="-mt-3 mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
                   <p className="font-semibold mb-1">We can't book lawns over half an acre online yet.</p>
