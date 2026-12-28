@@ -208,7 +208,7 @@ export default function HomePage() {
                 step: '1',
                 icon: Calendar,
                 title: 'Book in 60 seconds',
-                desc: 'Enter your ZIP, pick your service, choose a date. See the price upfront — what you see is what you pay.',
+                desc: 'Enter your ZIP, pick your service, choose a date. See the full price, tax included, before you book.',
               },
               {
                 step: '2',
