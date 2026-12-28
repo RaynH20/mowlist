@@ -6,9 +6,10 @@ import {
 import { useAuth } from '../../lib/auth-context'
 import { supabase } from '../../lib/supabase'
 import { getProEarningsBreakdown, type ProBookingWithDetails, type TripFee } from '../../lib/proDashboard'
-import { serviceTypeLabel, yardSizeLabel } from '../../lib/labels'
+import { yardSizeLabel } from '../../lib/labels'
 import { parseLocalDate } from '../../lib/dates'
 import JobPhotoGallery from '../../components/JobPhotoGallery'
+import JobReceipt, { jobNumber } from '../../components/pro/JobReceipt'
 
 export default function ProEarnings() {
   const { user } = useAuth()
@@ -245,7 +246,7 @@ export default function ProEarnings() {
                     <p className="text-xs text-slate-400 mt-0.5">
                       {formatDate(job.completed_at || job.scheduled_date)}
                       {' · '}
-                      <span>{serviceTypeLabel(job.service_type)}</span>
+                      <span>{jobNumber(job.id)}</span>
                     </p>
                   </div>
                   <div className="text-right flex-shrink-0 flex items-center gap-2">
@@ -260,20 +261,7 @@ export default function ProEarnings() {
                 </button>
                 {expandedJob === job.id && (
                   <div className="px-4 pb-4 bg-slate-50 border-t border-slate-100 space-y-3">
-                    <div className="grid grid-cols-3 gap-2 text-sm pt-3">
-                      <div>
-                        <p className="text-xs text-slate-500">Service</p>
-                        <p className="font-medium text-slate-900">{serviceTypeLabel(job.service_type)}</p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-slate-500">Yard size</p>
-                        <p className="font-medium text-slate-900">{yardSizeLabel(job.yard_size_category)}</p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-slate-500">Your payout</p>
-                        <p className="font-medium text-[#2E7D46]">${(job.provider_payout_amount || 0).toFixed(2)}</p>
-                      </div>
-                    </div>
+                    <div className="pt-3"><JobReceipt job={job} /></div>
                     <div>
                       <p className="text-xs text-slate-500 mb-2">Photos you uploaded</p>
                       <JobPhotoGallery bookingId={job.id} allowUpload={false} compact />

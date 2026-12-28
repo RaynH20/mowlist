@@ -11,6 +11,7 @@ import { stageStyle, shortStatusLabel } from '../lib/jobStages'
 import PerServicePhotoUploader from './PerServicePhotoUploader'
 import { areasSummary } from '../lib/yardAreas'
 import YardSizeCheck from './pro/YardSizeCheck'
+import JobReceipt from './pro/JobReceipt'
 import OvergrownFlag from './OvergrownFlag'
 import { supabase } from '../lib/supabase'
 import { OVERGROWN_HEIGHT_INCHES } from '../lib/addons'
@@ -438,6 +439,7 @@ export default function ProJobCard({
               )}
             </div>
           )}
+          {isCompleted && <JobReceipt job={job} />}
           {isCompleted && (
             <div>
               <p className="text-xs text-slate-500 mb-2 font-semibold uppercase tracking-wider">
