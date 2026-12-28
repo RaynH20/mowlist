@@ -4,22 +4,8 @@ import { User, Mail, Phone, Home, Save, Loader2, AlertCircle, CheckCircle, LogOu
 import { useAuth } from '../../lib/auth-context'
 import { supabase } from '../../lib/supabase'
 import type { Address } from '../../lib/database.types'
+import { PRESET_AVATARS, PROFILE_UPDATED_EVENT } from '../../lib/avatars'
 
-// Preset avatars customers can pick from (no upload needed)
-const PRESET_AVATARS = [
-  { id: 'house-1', emoji: '🏡', label: 'House' },
-  { id: 'tree-1', emoji: '🌳', label: 'Tree' },
-  { id: 'flower-1', emoji: '🌸', label: 'Flower' },
-  { id: 'sun-1', emoji: '☀️', label: 'Sun' },
-  { id: 'mountain-1', emoji: '⛰️', label: 'Mountain' },
-  { id: 'beach-1', emoji: '🏖️', label: 'Beach' },
-  { id: 'cactus-1', emoji: '🌵', label: 'Cactus' },
-  { id: 'leaf-1', emoji: '🍃', label: 'Leaf' },
-  { id: 'dog-1', emoji: '🐕', label: 'Dog' },
-  { id: 'cat-1', emoji: '🐈', label: 'Cat' },
-  { id: 'balloon-1', emoji: '🎈', label: 'Balloon' },
-  { id: 'star-1', emoji: '⭐', label: 'Star' },
-]
 
 interface FormData {
   firstName: string
@@ -141,12 +127,13 @@ export default function AccountSettings() {
     setError(null)
     try {
       const ext = file.name.split('.').pop() || 'jpg'
-      const filePath = `avatars/${user.id}/avatar-${Date.now()}.${ext}`
+      // Own bucket (migration 47): each customer writes only to their folder.
+      const filePath = `${user.id}/avatar-${Date.now()}.${ext.toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg'}`
       const { error: upErr } = await supabase.storage
-        .from('job-photos')
+        .from('avatars')
         .upload(filePath, file, { upsert: true, contentType: file.type })
       if (upErr) throw upErr
-      const { data: pub } = supabase.storage.from('job-photos').getPublicUrl(filePath)
+      const { data: pub } = supabase.storage.from('avatars').getPublicUrl(filePath)
       setAvatarUrl(pub.publicUrl)
       setAvatarSource('uploaded')
       setShowAvatarPicker(false)
@@ -177,7 +164,7 @@ export default function AccountSettings() {
     setSuccess(false)
     try {
       // Update customer_profiles (first/last name + avatar)
-      const { error: profileError } = await supabase
+      const { data: savedProfile, error: profileError } = await supabase
         .from('customer_profiles')
         .update({
           first_name: formData.firstName || null,
@@ -186,8 +173,12 @@ export default function AccountSettings() {
           avatar_source: avatarSource,
         } as any)
         .eq('user_id', user.id)
+        .select('user_id')
 
       if (profileError) throw profileError
+      // Without .select() a blocked update looks like a success.
+      if (!savedProfile?.length) throw new Error("Your profile couldn't be saved. Please refresh and try again.")
+      window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT))
 
       // Update user phone
       const { error: userError } = await supabase
