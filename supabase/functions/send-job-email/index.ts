@@ -132,6 +132,19 @@ serve(async (req) => {
     return json({ ok: true, results: { date_pro: r } })
   }
 
+  // The customer added or removed an add-on on an upcoming mow (add-to-visit).
+  const addonIds = (x: any) => (Array.isArray(x) ? x.map((a: any) => String(a?.id)).sort().join(',') : '')
+  if (b.provider_id && old && addonIds(b.selected_addons) !== addonIds(old.selected_addons)
+      && ['booked', 'provider_assigned'].includes(b.booking_status)) {
+    const names = (Array.isArray(b.selected_addons) ? b.selected_addons : []).map((a: any) => esc(String(a?.name || a?.id))).join(', ')
+    const r = await send(await proEmail(), 'A customer changed the add-ons on a job', emailHtml({
+      color: COLORS.scheduled, tag: 'Job updated', title: names ? `Add-ons now: ${names}` : 'No add-ons on this job now',
+      body: `For ${esc(fmtDate(b.scheduled_date))}. Your pay for this job is now $${Number(b.provider_payout_amount || 0).toFixed(2)}. If you can’t do the extra work, hand the job back from the job page.`,
+      button: { label: 'Open the job', url: `${SITE_URL}/pro/available?booking=${b.id}` },
+    }))
+    return json({ ok: true, results: { addons_pro: r } })
+  }
+
   // Yard bigger than booked (migration 45): ask the customer, then tell the pro.
   if (b.size_flag_status !== old?.size_flag_status && ['pending', 'accepted', 'declined'].includes(b.size_flag_status)) {
     const sizeName = (x: string) => ({ small: 'Small', standard: 'Medium', medium: 'Medium', large: 'Large', over: 'over half an acre' } as Record<string, string>)[x] || x

@@ -13,6 +13,7 @@ import {
 } from '../lib/matching'
 import { cancelBooking, TRIP_FEE, CANCEL_WITH_FEE_STATUSES } from '../lib/stripeCustomer'
 import ChangeDaySection from '../components/ChangeDaySection'
+import AddToVisitSection from '../components/AddToVisitSection'
 import { toast, Toaster } from 'sonner'
 import { yardSizeLabel } from '../lib/labels'
 import { parseLocalDate } from '../lib/dates'
@@ -237,6 +238,7 @@ export default function LiveJobPage() {
         )}
 
         <ErrorBoundary name="change-day"><ChangeDaySection booking={booking} proName={proName} onDone={reload} /></ErrorBoundary>
+        <ErrorBoundary name="add-to-visit"><AddToVisitSection booking={booking} onDone={reload} /></ErrorBoundary>
 
         {(booking as any).size_flag_status === 'pending' && (
           <ErrorBoundary name="yard-size"><YardSizeAnswer booking={booking} proName={proName} onDone={reload} /></ErrorBoundary>
@@ -359,7 +361,7 @@ export default function LiveJobPage() {
             ) : (
               <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
                 <a href={helpHref} className="inline-flex items-center gap-1.5 text-slate-600 font-medium min-h-[44px]"><LifeBuoy size={14} /> Get help</a>
-                <Link to="/guarantee" className="inline-flex items-center gap-1.5 text-slate-600 font-medium min-h-[44px]"><Shield size={14} /> Guarantee</Link>
+                <Link to="/guarantee" className="inline-flex items-center gap-1.5 text-slate-600 font-medium min-h-[44px]"><Shield size={14} /> Done Right Policy</Link>
                 {canCancel && (
                   <button onClick={() => setConfirmCancel(true)} className="inline-flex items-center gap-1.5 text-red-600 font-medium ml-auto min-h-[44px]">
                     <XCircle size={14} /> {cancelHasFee ? `Cancel ($${TRIP_FEE} fee)` : 'Cancel free'}

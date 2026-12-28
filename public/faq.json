@@ -151,6 +151,14 @@
           "a": "Yes. Cancel that visit free before your pro is on the way. Your plan keeps going after it."
         },
         {
+          "q": "Can I add hedge trimming or leaf cleanup to a later visit?",
+          "a": "Yes. Open that mow's page and tap Add to this visit, any time before your pro is on the way. It's for that visit only, and your card is only charged after you approve the work."
+        },
+        {
+          "q": "Can I change the day of a mow?",
+          "a": "Yes. Open the mow's page and tap Change day, any time before your pro is on the way. Your pro gets an email. If your pro needs to move it, for example for rain, you'll get a request to accept the new day or keep yours."
+        },
+        {
           "q": "Can I keep the same pro?",
           "a": "Yes. After a mow, tap Make them your regular pro and they get first chance at your next visits."
         },
