@@ -5,6 +5,17 @@ import {
   Scissors, Calendar, Pause, CreditCard, Sparkles, Award,
   Phone, MessageCircle, ChevronDown, TrendingUp, BadgeCheck
 } from 'lucide-react'
+import faqData from '../../public/faq.json'
+
+const ALL_FAQ: { q: string; a: string }[] = faqData.sections.flatMap((s) => s.items)
+const HOME_FAQ_QUESTIONS = [
+  'How much does a mow cost?',
+  'When is my card charged?',
+  'Do I need to be home?',
+  'How do I cancel?',
+  'What if I\'m not happy with the mow?',
+  'Are the pros checked?',
+]
 
 export default function HomePage() {
   const [zipCode, setZipCode] = useState('')
@@ -22,32 +33,10 @@ export default function HomePage() {
     }
   }
 
-  const faqs = [
-    {
-      q: 'How much does it cost?',
-      a: 'Pricing depends on your lawn size and frequency. Weekly mowing for a small yard is $35 a visit, every-2-weeks is $42, and a one-time mow is $55. Driveway blow-off is always included. Add edging (+$10), bagging (+$10), or hedge trimming (+$40) at checkout. You see the full price upfront — no surprise fees.',
-    },
-    {
-      q: 'How do I know the pros are trustworthy?',
-      a: 'Pros verify their identity through Stripe before they can be paid, and customers rate them after every job, so you can see a pro\'s rating before they arrive. Every job has before and after photos, and your card isn\'t charged until you approve the work.',
-    },
-    {
-      q: 'Do I need to be home?',
-      a: 'No. Most customers aren\'t home during service. As long as your pro has access to the yard, they\'ll handle everything and send you a photo when done.',
-    },
-    {
-      q: 'Can I skip a week or cancel anytime?',
-      a: 'Yes. Cancel any single visit free with one tap before your pro is on the way (after that, a $15 trip fee goes to your pro), or stop your weekly or every-2-weeks plan anytime.',
-    },
-    {
-      q: 'When do I get charged?',
-      a: 'You\'re charged only after the job is complete. The pro marks the job done in the app, Stripe processes the payment, and you get a receipt by email. MowList takes a 15% service fee, the rest goes to your pro.',
-    },
-    {
-      q: 'What if I\'m not happy with the service?',
-      a: 'Reach out within 24 hours and we\'ll re-mow for free or refund the full amount. We stand behind every job.',
-    },
-  ]
+  // Picked from the main FAQ (public/faq.json) so the answers never drift apart.
+  const faqs = HOME_FAQ_QUESTIONS
+    .map((q) => ALL_FAQ.find((f) => f.q === q))
+    .filter((f): f is { q: string; a: string } => !!f)
 
   return (
     <div className="bg-white">

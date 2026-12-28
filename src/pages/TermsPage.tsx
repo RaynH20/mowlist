@@ -114,7 +114,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-slate-900 mb-4">7. Contact Us</h2>
             <p className="text-slate-600 leading-relaxed">
-              If you have any questions about these Terms, please contact us at support@mowlist.com or visit our Contact page.
+              If you have any questions about these Terms, please contact us at contact@mowlist.com or visit our Contact page.
             </p>
           </section>
         </div>
