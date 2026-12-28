@@ -169,7 +169,7 @@ export default function HomePage() {
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2 text-white/90">
                 <BadgeCheck size={18} className="flex-shrink-0" />
-                <span>Pros ID-verified through Stripe</span>
+                <span>Pros verify their ID with Stripe to get paid</span>
               </div>
               <div className="flex items-center gap-2 text-white/90">
                 <Shield size={18} className="flex-shrink-0" />
@@ -318,7 +318,7 @@ export default function HomePage() {
               {
                 icon: CreditCard,
                 title: 'Secure Payments',
-                desc: 'Powered by Stripe. You only pay after the job is done. Refunded if you\'re not happy.',
+                desc: 'Powered by Stripe. Your card is charged only after you approve the photos. Not right? Your pro fixes it free, or you don\'t pay.',
               },
             ].map((b, i) => {
               const tone = [
@@ -353,7 +353,7 @@ export default function HomePage() {
                 Real pros. Real neighbors. <span className="text-[#2E7D46]">Real accountability.</span>
               </h2>
               <p className="text-lg text-slate-300 mb-8">
-                MowList pros are independent local lawn care businesses. They have skin in the game — their reputation, their earnings, their next booking all depend on doing right by you.
+                MowList pros are independent locals, from full-time lawn care businesses to neighbors with a good mower. Their rating, their earnings and their next booking all depend on doing right by you.
               </p>
               <div className="grid grid-cols-2 gap-6">
                 <div>
@@ -394,6 +394,26 @@ export default function HomePage() {
                 />
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================
+          GIVE $10, GET $10 — MowBucks referrals (migration 55)
+          ================================================================ */}
+      <section className="py-14 md:py-16 bg-[#EAF5EC] border-y border-[#CFE6D4]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-8 items-center">
+          <div className="md:col-span-2">
+            <p className="text-sm font-semibold text-[#2E7D46] uppercase tracking-wider mb-2">MowBucks</p>
+            <h2 className="text-2xl md:text-4xl font-bold text-slate-900 mb-3">Give $10, get $10.</h2>
+            <p className="text-slate-700 text-lg">
+              Share your code with a friend. They get $10 off their first mow. Once it's done, you get $10 in MowBucks, and they come off your next mow automatically.
+            </p>
+            <p className="text-xs text-slate-500 mt-3">New customers only, one per household. MowBucks aren't cash.</p>
+          </div>
+          <div className="flex flex-col gap-3">
+            <Link to="/dashboard" className="bg-[#2E7D46] hover:bg-[#1F5135] text-white font-semibold px-6 py-3 rounded-xl text-center">Get my code</Link>
+            <Link to="/book" className="bg-white border border-slate-300 text-slate-800 font-semibold px-6 py-3 rounded-xl text-center">Have a code? Book a mow</Link>
           </div>
         </div>
       </section>
@@ -546,11 +566,10 @@ export default function HomePage() {
                       className={`text-slate-400 flex-shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="px-5 pb-5 text-slate-600 leading-relaxed">
-                      {f.a}
-                    </div>
-                  )}
+                  {/* Always in the page (for search engines), shown when open. */}
+                  <div hidden={!isOpen} className="px-5 pb-5 text-slate-600 leading-relaxed">
+                    {f.a}
+                  </div>
                 </div>
               )
             })}

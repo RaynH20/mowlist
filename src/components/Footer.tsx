@@ -153,6 +153,9 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-blue-800 mt-8 pt-8 text-center text-blue-200">
+          <p className="text-xs text-blue-200/80 max-w-3xl mx-auto mb-3">
+            MowList is a booking platform. Pros are independent contractors: MowList doesn't employ, supervise or insure them, and doesn't verify their insurance or licensing.
+          </p>
           <p>&copy; {new Date().getFullYear()} MowList. All rights reserved.</p>
         </div>
       </div>
