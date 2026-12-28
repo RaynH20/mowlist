@@ -223,7 +223,8 @@ export default function BookPage() {
     state: initialDraft?.state ?? '',
     lawnSize: initialDraft?.lawnSize || 'medium',
     serviceType: 'recurring',
-    frequency: initialDraft?.frequency || 'weekly',
+    // ?plan=one-time|weekly|biweekly (footer links) picks the plan.
+    frequency: (['one-time', 'weekly', 'biweekly'].includes(searchParams.get('plan') || '') ? searchParams.get('plan')! : null) || initialDraft?.frequency || 'weekly',
     date: initialDraft?.date ?? '',
     time: initialDraft?.time ?? '',
     name: user?.email?.split('@')[0] || '',

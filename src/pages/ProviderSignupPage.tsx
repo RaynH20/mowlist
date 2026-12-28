@@ -216,7 +216,7 @@ export default function ProviderSignupPage() {
             <label className="flex items-start gap-2">
               <input type="checkbox" className="rounded text-[#2563EB] mt-1" required />
               <span className="text-sm text-slate-600">
-                I'm 18 or older, and I run my own independent lawn care business.
+                I'm 18 or older, and I'll work as an independent contractor, not a MowList employee.
               </span>
             </label>
 

@@ -31,7 +31,7 @@ export default function TermsPage() {
                 <Users className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Account Registration</h3>
-                  <p className="text-slate-600">You must provide accurate and complete information when creating an account. You are responsible for maintaining the security of your account credentials.</p>
+                  <p className="text-slate-600">You must be 18 or older to use MowList. You must provide accurate and complete information when creating an account. You are responsible for maintaining the security of your account credentials.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -52,7 +52,7 @@ export default function TermsPage() {
                 <Calendar className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Booking Services</h3>
-                  <p className="text-slate-600">When you book a service through MowList, you agree to the pricing and terms specified for that service. Bookings are subject to availability.</p>
+                  <p className="text-slate-600">When you book a service through MowList, you agree to the pricing and terms specified for that service. Bookings are subject to availability. Prices are shown before you book and include Pennsylvania sales tax where it applies.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -73,7 +73,7 @@ export default function TermsPage() {
                 <DollarSign className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Payment Terms</h3>
-                  <p className="text-slate-600">Payments are processed securely through Stripe. Your payment is held until service is completed and confirmed by you.</p>
+                  <p className="text-slate-600">Payments are processed securely through Stripe. Your card is held when you book and charged when you approve the finished work, or automatically 24 hours after the pro finishes if you don't report a problem.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
