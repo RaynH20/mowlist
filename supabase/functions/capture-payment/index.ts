@@ -57,7 +57,7 @@ serve(async (req) => {
       .select(`
         id, payment_intent_id, payment_status, booking_status, customer_id,
         provider_id, estimated_price, provider_payout_amount,
-        surcharge_amount, customer_approved_at, auto_capture_at,
+        surcharge_amount, sales_tax_rate, customer_approved_at, auto_capture_at,
         provider_profiles!bookings_provider_id_fkey(
           stripe_connect_account_id, stripe_connect_payouts_enabled
         )
@@ -142,9 +142,13 @@ serve(async (req) => {
     // Capture only what the job actually cost: the booked price plus any
     // overgrown surcharge the pro applied. The hold may be larger (it covers
     // the most the surcharge could be); Stripe releases the rest automatically.
-    const captureCents = Math.round(
+    // PA sales tax goes on top of that. MowList keeps the tax (it pays it to
+    // the state); the pro's payout and MowList's fee are on the pre-tax price.
+    const taxRate = Math.max(0, Number((booking as any).sales_tax_rate || 0))
+    const preTaxCents = Math.round(
       (Number(booking.estimated_price || 0) + Number((booking as any).surcharge_amount || 0)) * 100
     )
+    const captureCents = preTaxCents + Math.round(preTaxCents * taxRate)
     const captureBody = new URLSearchParams()
     if (captureCents > 0) captureBody.append('amount_to_capture', String(captureCents))
 
@@ -192,7 +196,11 @@ serve(async (req) => {
     // Declared out here: it used to live inside the if-block below and the
     // payouts insert further down crashed with a ReferenceError right after
     // the pro had been paid, leaving the booking looking unpaid.
-    const payoutCents = Math.round(capturedCents * (100 - feePercent) / 100)
+    // Split what was captured back into price and tax. (Exact: for any
+    // price p, round(p * (1 + r)) / (1 + r) rounds back to p.)
+    const capturedPreTaxCents = taxRate > 0 ? Math.round(capturedCents / (1 + taxRate)) : capturedCents
+    const capturedTaxCents = capturedCents - capturedPreTaxCents
+    const payoutCents = Math.round(capturedPreTaxCents * (100 - feePercent) / 100)
     const proProfile: any = (booking as any).provider_profiles
     // Older Stripe API versions return charges.data[0] instead of latest_charge.
     const chargeId: string | null = captureData.latest_charge || captureData.charges?.data?.[0]?.id || null
@@ -290,8 +298,9 @@ serve(async (req) => {
         stripe_payment_intent_id: paymentIntentId,
         stripe_charge_id: chargeId,
         amount: capturedCents / 100,
-        platform_fee: (capturedCents - payoutCents) / 100,
+        platform_fee: (capturedPreTaxCents - payoutCents) / 100,
         pro_payout_amount: payoutCents / 100,
+        sales_tax: capturedTaxCents / 100,
         currency: captureData.currency || 'usd',
         status: 'captured',
         captured_at: capturedAtIso,
@@ -308,8 +317,9 @@ serve(async (req) => {
       payment_status: 'captured',
       payment_captured_at: capturedAtIso,
       final_price: capturedCents / 100,
-      platform_fee: (capturedCents - payoutCents) / 100,
+      platform_fee: (capturedPreTaxCents - payoutCents) / 100,
       provider_payout_amount: payoutCents / 100,
+      sales_tax_amount: capturedTaxCents / 100,
     }
     if (transferId) {
       updates.stripe_transfer_id = transferId

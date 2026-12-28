@@ -156,7 +156,10 @@ serve(async (req) => {
   const where = addr ? esc(`${addr.street_1}, ${addr.city}`) : 'your address'
   const jobUrl = `${SITE_URL}/job/${b.id}`
   const proUrl = `${SITE_URL}/pro/available?booking=${b.id}`
-  const price = Number(b.final_price ?? (Number(b.estimated_price) + Number(b.surcharge_amount || 0))).toFixed(2)
+  // Customer price includes PA sales tax (round(cents × rate), same as the charge).
+  const preTaxCents = Math.round((Number(b.estimated_price) + Number(b.surcharge_amount || 0)) * 100)
+  const withTaxCents = preTaxCents + Math.round(preTaxCents * Math.max(0, Number(b.sales_tax_rate || 0)))
+  const price = Number(b.final_price ?? withTaxCents / 100).toFixed(2)
   const payout = Number(b.provider_payout_amount || 0).toFixed(2)
   const results: Record<string, string> = {}
 

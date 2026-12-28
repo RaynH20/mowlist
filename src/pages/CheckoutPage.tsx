@@ -7,6 +7,7 @@ import { ChevronLeft, CreditCard, Lock, Shield, AlertCircle, Loader2, Trash2, Ch
 import { useAuth } from '../lib/auth-context'
 import { supabase } from '../lib/supabase'
 import { calculateAddonTotal, hydrateAddons } from '../lib/addons'
+import { salesTaxOf, withSalesTax, taxPercentLabel } from '../lib/salesTax'
 import { reportError } from '../lib/errorReporting'
 import {
   createPaymentIntent,
@@ -128,6 +129,12 @@ function CheckoutForm() {
   const surchargeCap = isPayingExisting && existingBooking
     ? Number(existingBooking.overgrown_surcharge_max || 0)
     : 0
+  // PA sales tax, stamped on the booking by the database.
+  const taxRate = isPayingExisting && existingBooking ? Number((existingBooking as any).sales_tax_rate || 0) : 0
+  const salesTax = salesTaxOf(total, taxRate)
+  const totalWithTax = withSalesTax(total, taxRate)
+  const holdAmount = withSalesTax(total + surchargeCap, taxRate)
+  const surchargeWithTax = withSalesTax(surchargeCap, taxRate)
 
   // Add-ons the customer picked at booking time. BookPage already rolled their
   // price into estimated_price, so the charge has always been correct — but
@@ -588,7 +595,7 @@ function CheckoutForm() {
                   </>
                 ) : (
                   <>
-                    <Lock size={20} /> {holdLater ? 'Save card & book' : `Hold $${(total + surchargeCap).toFixed(2)} on card`}
+                    <Lock size={20} /> {holdLater ? 'Save card & book' : `Hold $${holdAmount.toFixed(2)} on card`}
                   </>
                 )}
               </button>
@@ -599,10 +606,10 @@ function CheckoutForm() {
               )}
 
               <p className="text-xs text-slate-600 text-center leading-relaxed">
-                {holdLater && <>We'll hold ${(total + surchargeCap).toFixed(2)} on this card 2 days before your visit. </>}
-                You're not charged now. You're charged ${total.toFixed(2)} only after you approve the finished work
+                {holdLater && <>We'll hold ${holdAmount.toFixed(2)} on this card 2 days before your visit. </>}
+                You're not charged now. You're charged ${totalWithTax.toFixed(2)}{salesTax > 0 && ' (tax included)'} only after you approve the finished work
                 {surchargeCap > 0 && (
-                  <> (plus ${surchargeCap.toFixed(2)} only if the lawn is over 9 inches and the pro photographs it)</>
+                  <> (plus ${surchargeWithTax.toFixed(2)} only if the lawn is over 9 inches and the pro photographs it)</>
                 )}
                 . Cancel free until your pro is on the way.{' '}
                 <Link to="/guarantee" className="font-semibold text-[#1F5135] underline">MowList Guarantee</Link>
@@ -667,10 +674,16 @@ function CheckoutForm() {
                           <span className="text-slate-900">${a.price.toFixed(2)}</span>
                         </div>
                       ))}
+                      {salesTax > 0 && (
+                        <div className="flex justify-between">
+                          <span className="text-slate-600">PA sales tax ({taxPercentLabel(taxRate)})</span>
+                          <span className="text-slate-900">${salesTax.toFixed(2)}</span>
+                        </div>
+                      )}
                     </div>
                     <div className="border-t border-slate-200 pt-3 flex justify-between font-semibold text-base">
                       <span className="text-slate-900">Total</span>
-                      <span className="text-[#2E7D46]">${total.toFixed(2)}</span>
+                      <span className="text-[#2E7D46]">${totalWithTax.toFixed(2)}</span>
                     </div>
                   </div>
                 ) : (

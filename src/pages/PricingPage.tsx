@@ -162,6 +162,7 @@ export default function PricingPage() {
                 </tbody>
               </table>
             </div>
+            <p className="text-xs text-slate-500 text-center mt-3">Prices are per visit, plus 6% PA sales tax. No booking fees.</p>
           </div>
         </div>
 

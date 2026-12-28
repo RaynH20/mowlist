@@ -134,7 +134,7 @@ serve(async (req) => {
     // charged with no booking behind it.
     const { data: booking, error: bookingErr } = await supabaseAdmin
       .from('bookings')
-      .select('id, customer_id, booking_status, payment_status, estimated_price, overgrown_surcharge_max, payment_intent_id')
+      .select('id, customer_id, booking_status, payment_status, estimated_price, overgrown_surcharge_max, payment_intent_id, sales_tax_rate')
       .eq('id', booking_id)
       .maybeSingle()
 
@@ -183,7 +183,11 @@ serve(async (req) => {
     // captured later; Stripe releases the rest.
     const surchargeCap = Math.max(0, Number(booking.overgrown_surcharge_max || 0))
     const baseCents = Math.round(amount * 100)
-    const amountInCents = baseCents + Math.round(surchargeCap * 100)
+    // PA sales tax (rate stamped on the booking by the database) is added on
+    // top. The pro's payout and MowList's fee are always on the pre-tax price.
+    const taxRate = Math.max(0, Number((booking as any).sales_tax_rate || 0))
+    const preTaxHoldCents = baseCents + Math.round(surchargeCap * 100)
+    const amountInCents = preTaxHoldCents + Math.round(preTaxHoldCents * taxRate)
 
     const email = customer_email || authData.user.email || ''
 
@@ -210,6 +214,7 @@ serve(async (req) => {
     // the customer approves (or the 24h window expires).
     // See capture-payment edge function for the actual capture.
     params.append('capture_method', 'manual')
+    params.append('metadata[sales_tax_rate]', String(taxRate))
     params.append('automatic_payment_methods[enabled]', 'true')
 
     if (payment_method_id) {

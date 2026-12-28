@@ -92,7 +92,7 @@ serve(async (req) => {
 
   const { data: visits, error: visitsErr } = await supabaseAdmin
     .from('bookings')
-    .select('id, plan_id, hold_scheduled, customer_id, estimated_price, overgrown_surcharge_max, scheduled_date, booking_status, payment_status, payment_intent_id, updated_at')
+    .select('id, plan_id, hold_scheduled, customer_id, estimated_price, overgrown_surcharge_max, sales_tax_rate, scheduled_date, booking_status, payment_status, payment_intent_id, updated_at')
     .or('plan_id.not.is.null,hold_scheduled.eq.true')
     .in('payment_status', ['pending', 'failed'])
     .is('payment_intent_id', null)
@@ -124,9 +124,12 @@ serve(async (req) => {
 
       let ok = false
       if (customerId && pm) {
-        const amountCents =
+        const preTaxCents =
           Math.round(Number(v.estimated_price) * 100) +
           Math.round(Math.max(0, Number(v.overgrown_surcharge_max || 0)) * 100)
+        // PA sales tax on top (rate stamped on the visit by the database).
+        const taxRate = Math.max(0, Number(v.sales_tax_rate || 0))
+        const amountCents = preTaxCents + Math.round(preTaxCents * taxRate)
         const params = new URLSearchParams()
         params.append('amount', String(amountCents))
         params.append('currency', 'usd')
@@ -138,6 +141,7 @@ serve(async (req) => {
         params.append('metadata[booking_id]', v.id)
         params.append('metadata[mowlist_user_id]', v.customer_id)
         params.append('metadata[source]', 'service_plan')
+        params.append('metadata[sales_tax_rate]', String(taxRate))
         params.append('description', `MowList visit #${v.id.slice(0, 8)}`)
         if (user?.email) params.append('receipt_email', user.email)
 

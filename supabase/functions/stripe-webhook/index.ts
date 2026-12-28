@@ -183,9 +183,12 @@ serve(async (req) => {
         const userId = pi.metadata?.mowlist_user_id
 
         const totalAmount = pi.amount / 100
-        const platformFeeCents = Math.round(pi.amount * PLATFORM_FEE_PERCENT / 100)
+        // The hold includes PA sales tax; the fee estimate is on the pre-tax part.
+        const holdRate = Math.max(0, Number(pi.metadata?.sales_tax_rate || 0))
+        const holdPreTax = holdRate > 0 ? Math.round(pi.amount / (1 + holdRate)) : pi.amount
+        const platformFeeCents = Math.round(holdPreTax * PLATFORM_FEE_PERCENT / 100)
         const platformFee = platformFeeCents / 100
-        const proPayout = (pi.amount - platformFeeCents) / 100
+        const proPayout = (holdPreTax - platformFeeCents) / 100
 
         // Stripe can deliver events out of order. Never move a row that is
         // already captured, released or refunded back to 'authorized'.
@@ -284,16 +287,23 @@ serve(async (req) => {
         // pro's real rate (10% founding / 15% standard).
         const receivedCents: number = pi.amount_received ?? pi.amount
         let feePercent = PLATFORM_FEE_PERCENT
+        let taxRate = 0
         if (bookingId) {
           const { data: feeData } = await supabaseAdmin.rpc('booking_fee_percent', { p_booking_id: bookingId })
           feePercent = Number(feeData ?? PLATFORM_FEE_PERCENT) || PLATFORM_FEE_PERCENT
+          const { data: taxRow } = await supabaseAdmin.from('bookings').select('sales_tax_rate').eq('id', bookingId).maybeSingle()
+          taxRate = Math.max(0, Number(taxRow?.sales_tax_rate || 0))
         }
-        // A $15 late-cancel trip fee goes entirely to the pro (cancel-booking).
-        if (pi.metadata?.kind === 'trip_fee') feePercent = 0
+        // A $15 late-cancel trip fee goes entirely to the pro (cancel-booking),
+        // and isn't a lawn care charge, so no sales tax on it.
+        if (pi.metadata?.kind === 'trip_fee') { feePercent = 0; taxRate = 0 }
         const totalAmount = receivedCents / 100
-        const platformFeeCents = Math.round(receivedCents * feePercent / 100)
+        // Same split as capture-payment: price + PA sales tax.
+        const preTaxCents = taxRate > 0 ? Math.round(receivedCents / (1 + taxRate)) : receivedCents
+        const salesTax = (receivedCents - preTaxCents) / 100
+        const platformFeeCents = Math.round(preTaxCents * feePercent / 100)
         const platformFee = platformFeeCents / 100
-        const proPayout = (receivedCents - platformFeeCents) / 100
+        const proPayout = (preTaxCents - platformFeeCents) / 100
 
         // Update or insert payment record
         const { error: dbErr2 } = await supabaseAdmin.from('payments').upsert(
@@ -307,6 +317,7 @@ serve(async (req) => {
             amount: totalAmount,
             platform_fee: platformFee,
             pro_payout_amount: proPayout,
+            sales_tax: salesTax,
             currency: pi.currency,
             // 'succeeded' is not one of the allowed payment statuses
             // (pending / authorized / captured / failed / refunded /
@@ -339,6 +350,7 @@ serve(async (req) => {
               final_price: totalAmount,
               platform_fee: platformFee,
               provider_payout_amount: proPayout,
+              sales_tax_amount: salesTax,
             })
             .eq('id', bookingId)
         }

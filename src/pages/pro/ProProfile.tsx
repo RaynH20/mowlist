@@ -590,8 +590,9 @@ export default function ProProfile() {
               </div>
             )}
 
-            <div className="mt-4">
-              <p className="text-xs font-medium text-slate-500 mb-1.5">Do you have a trailer?</p>
+            {hasRider && (<div className="mt-4">
+              <p className="text-xs font-medium text-slate-500 mb-0.5">Can you bring a riding mower to jobs?</p>
+              <p className="text-xs text-slate-400 mb-1.5">A trailer, truck bed or van all count.</p>
               <div className="flex gap-2">
                 {[{ v: true, label: 'Yes' }, { v: false, label: 'No' }].map((o) => (
                   <button
@@ -606,7 +607,7 @@ export default function ProProfile() {
                   </button>
                 ))}
               </div>
-            </div>
+            </div>)}
 
             {equip.equipment.length > 0 && !hasAnyMower && (
               <p className="mt-4 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5">

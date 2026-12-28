@@ -67,7 +67,7 @@ export function formatEquipmentLine(
     }
     return e.short
   })
-  if (hasTrailer) parts.push('Trailer')
+  if (hasTrailer && EQUIPMENT_OPTIONS.some((e) => owned.has(e.id) && isRiderMower(e.id))) parts.push('Brings riding mower')
   return parts.join(' · ')
 }
 

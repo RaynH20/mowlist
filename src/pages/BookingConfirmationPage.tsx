@@ -4,6 +4,7 @@ import { Check, Calendar, MapPin, CreditCard, Download, Clock, Home, ArrowRight,
 import { supabase } from '../lib/supabase'
 import AddonBadges from '../components/AddonBadges'
 import { parseLocalDate } from '../lib/dates'
+import { salesTaxOf, withSalesTax, taxPercentLabel } from '../lib/salesTax'
 
 interface BookingConfirmationState {
   bookingId: string
@@ -40,7 +41,10 @@ export default function BookingConfirmationPage() {
   const lawnSize = YARD_LABELS[booking?.yard_size_category] || state?.lawnSize || ''
   const price = Number(booking?.estimated_price ?? state?.price ?? 0)
   const surchargeCap = Number(booking?.overgrown_surcharge_max ?? 0)
-  const holdTotal = price + surchargeCap
+  const taxRate = Number(booking?.sales_tax_rate ?? 0)
+  const salesTax = salesTaxOf(price, taxRate)
+  const priceWithTax = withSalesTax(price, taxRate)
+  const holdTotal = withSalesTax(price + surchargeCap, taxRate)
   const date = booking?.scheduled_date
     ? parseLocalDate(booking.scheduled_date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) +
       (booking.scheduled_time_window ? ` · ${booking.scheduled_time_window}` : '')
@@ -124,6 +128,7 @@ export default function BookingConfirmationPage() {
             <span>Overgrown-lawn fee (only if it applies)</span>
             <span>up to $${surchargeCap.toFixed(2)}</span>
           </div>
+          ${salesTax > 0 ? `<div class="item"><span>PA sales tax (${taxPercentLabel(taxRate)})</span><span>$${salesTax.toFixed(2)}</span></div>` : ''}
           <div class="item total">
             <span>Held on card (not charged)</span>
             <span>$${holdTotal.toFixed(2)}</span>
@@ -221,6 +226,12 @@ export default function BookingConfirmationPage() {
                   <span className="font-bold text-slate-800">up to ${surchargeCap.toFixed(2)}</span>
                 </div>
               )}
+              {salesTax > 0 && (
+                <div className="flex justify-between items-center text-xs text-slate-600">
+                  <span>PA sales tax ({taxPercentLabel(taxRate)})</span>
+                  <span className="font-bold text-slate-800">${salesTax.toFixed(2)}</span>
+                </div>
+              )}
               {selectedAddons && (
                 <div className="pt-2">
                   <AddonBadges selectedAddons={selectedAddons} />
@@ -240,7 +251,7 @@ export default function BookingConfirmationPage() {
           <div>
             <div className="text-xs font-bold text-green-800">Funds Held Securely</div>
             <div className="text-[11px] text-green-700/80 mt-0.5">
-              Nothing is charged yet. After the mow you'll see before and after photos. You're charged ${price.toFixed(2)} when you approve (or 24 hours later if you don't report a problem), and the rest of the hold is released.
+              Nothing is charged yet. After the mow you'll see before and after photos. You're charged ${priceWithTax.toFixed(2)}{salesTax > 0 && ' (tax included)'} when you approve (or 24 hours later if you don't report a problem), and the rest of the hold is released.
             </div>
           </div>
         </div>
