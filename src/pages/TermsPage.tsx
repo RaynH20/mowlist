@@ -31,7 +31,7 @@ export default function TermsPage() {
                 <Users className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Account Registration</h3>
-                  <p className="text-slate-600">You must provide accurate and complete information when creating an account. You are responsible for maintaining the security of your account credentials.</p>
+                  <p className="text-slate-600">You must be 18 or older to use MowList. You must provide accurate and complete information when creating an account. You are responsible for maintaining the security of your account credentials.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -52,7 +52,7 @@ export default function TermsPage() {
                 <Calendar className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Booking Services</h3>
-                  <p className="text-slate-600">When you book a service through MowList, you agree to the pricing and terms specified for that service. Bookings are subject to availability.</p>
+                  <p className="text-slate-600">When you book a service through MowList, you agree to the pricing and terms specified for that service. Bookings are subject to availability. Prices are shown before you book and include Pennsylvania sales tax where it applies.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -73,7 +73,7 @@ export default function TermsPage() {
                 <DollarSign className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
                 <div>
                   <h3 className="font-semibold text-slate-900">Payment Terms</h3>
-                  <p className="text-slate-600">Payments are processed securely through Stripe. Your payment is held until service is completed and confirmed by you.</p>
+                  <p className="text-slate-600">Payments are processed securely through Stripe. Your card is held when you book and charged when you approve the finished work, or automatically 24 hours after the pro finishes if you don't report a problem.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -94,7 +94,7 @@ export default function TermsPage() {
             </p>
             <ul className="list-disc list-inside text-slate-600 space-y-2 ml-2">
               <li>Provide services as described in your bookings</li>
-              <li>Maintain proper licensing and insurance</li>
+              <li>Carry any licenses and insurance your own business needs (MowList does not require, check or provide them)</li>
               <li>Arrive within the scheduled time window</li>
               <li>Treat customers with professionalism and respect</li>
               <li>Complete services to satisfactory standards</li>
@@ -106,7 +106,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-slate-900 mb-4">6. Limitation of Liability</h2>
             <p className="text-slate-600 leading-relaxed">
-              MowList acts as a marketplace connecting customers with independent service providers. We are not responsible for the actual services provided. While we vet providers and facilitate payments, we do not guarantee the quality of services provided by third-party providers.
+              MowList is a booking platform connecting customers with independent service providers. Pros are independent contractors: MowList does not employ, supervise or insure them, and does not verify their insurance or licensing. We are not responsible for the services pros provide. We facilitate booking and payment, and we do not warrant the quality of services provided by third-party providers.
             </p>
           </section>
 

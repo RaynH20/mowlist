@@ -22,11 +22,11 @@ const FROM = BASE_PRICES.small.weekly
 const PAGES: Record<string, PageMeta> = {
   '/': {
     title: 'MowList | Book Lawn Mowing in Wilkes-Barre, PA Online',
-    description: `Book a vetted local lawn mowing pro in Wilkes-Barre, PA in about 60 seconds. Upfront prices from $${FROM} a visit, before-and-after photos, and your card isn't charged until you approve the work.`,
+    description: `Book a local lawn mowing pro in Wilkes-Barre, PA in about 60 seconds. Upfront prices from $${FROM} a visit, before-and-after photos, and your card isn't charged until you approve the work.`,
   },
   '/how-it-works': {
     title: 'How MowList Works | Book, Watch, Approve, Then Pay',
-    description: 'Pick your yard size and date, a vetted local pro claims the job, you get before-and-after photos, and you only pay after you approve the mow. Free cancellation until your pro is on the way.',
+    description: 'Pick your yard size and date, a local pro claims the job, you get before-and-after photos, and you only pay after you approve the mow. Free cancellation until your pro is on the way.',
   },
   '/pricing': {
     title: 'Lawn Mowing Prices | Flat, Upfront Pricing | MowList',
@@ -41,12 +41,12 @@ const PAGES: Record<string, PageMeta> = {
     description: 'Independent lawn care pros keep 85% of every job (90% for founding pros), pick the jobs they want, and get paid through Stripe after each mow. No lead fees or sign-up costs.',
   },
   '/guarantee': {
-    title: 'The MowList Done Right Guarantee | 24-Hour Re-Mow or Refund',
-    description: "Not happy with your mow? Tell us within 24 hours and we'll have it re-mowed for free or refund you in full.",
+    title: "Done Right Policy | Not Right? You Don't Pay | MowList",
+    description: "You get 24 hours to review photos before you're charged. Report a problem and your pro fixes it free, or the charge is cancelled.",
   },
   '/faq': {
     title: 'Lawn Mowing FAQ | Prices, Payment, Cancellations | MowList',
-    description: 'Answers about MowList prices, when your card is charged, cancelling or skipping a visit, whether you need to be home, and how pros are vetted.',
+    description: 'Answers about MowList prices, when your card is charged, cancelling or skipping a visit, whether you need to be home, and who the pros are.',
   },
   '/contact': {
     title: 'Contact MowList | Lawn Mowing Help',
@@ -54,7 +54,7 @@ const PAGES: Record<string, PageMeta> = {
   },
   '/safety': {
     title: 'Trust and Safety | MowList',
-    description: 'How MowList verifies pros, protects your payment and handles problems with a job.',
+    description: 'MowList is a booking platform for independent lawn pros. How your payment is held, how photo proof works, and what to do if something goes wrong.',
   },
   '/terms': { title: 'Terms of Service | MowList', description: 'The terms for using MowList as a customer or a lawn care pro.' },
   '/privacy': { title: 'Privacy Policy | MowList', description: 'How MowList collects, uses and protects your information.' },
@@ -79,12 +79,12 @@ export function metaFor(path: string): PageMeta {
       return {
         index: true,
         title: `Lawn Mowing in ${city.city}, ${city.stateCode} | Book Online | MowList`,
-        description: `Book lawn mowing in ${city.city}, ${city.stateCode} in under a minute. Upfront prices from $${FROM}, vetted local pros, before-and-after photos, and you only pay after you approve the work.`,
+        description: `Book lawn mowing in ${city.city}, ${city.stateCode} in under a minute. Upfront prices from $${FROM}, local pros, before-and-after photos, and you only pay after you approve the work.`,
       }
     }
   }
   if (p === '/book') {
-    return { index: true, title: 'Book Lawn Mowing | See Your Price | MowList', description: `Enter your ZIP and yard size to see your exact price, then book a vetted local lawn pro. Weekly mowing from $${FROM}.` }
+    return { index: true, title: 'Book Lawn Mowing | See Your Price | MowList', description: `Enter your ZIP and yard size to see your exact price, then book a local lawn pro. Weekly mowing from $${FROM}.` }
   }
   const index = !NOINDEX_PREFIXES.some((x) => p === x || p.startsWith(x + '/'))
   return { index, title: 'MowList', description: PAGES['/'].description }

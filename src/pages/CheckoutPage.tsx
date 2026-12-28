@@ -8,6 +8,7 @@ import { useAuth } from '../lib/auth-context'
 import { supabase } from '../lib/supabase'
 import { calculateAddonTotal, hydrateAddons } from '../lib/addons'
 import { salesTaxOf, withSalesTax, taxPercentLabel } from '../lib/salesTax'
+import PlatformDisclaimer from '../components/PlatformDisclaimer'
 import { reportError } from '../lib/errorReporting'
 import {
   createPaymentIntent,
@@ -612,8 +613,9 @@ function CheckoutForm() {
                   <> (plus ${surchargeWithTax.toFixed(2)} only if the lawn is over 9 inches and the pro photographs it)</>
                 )}
                 . Cancel free until your pro is on the way.{' '}
-                <Link to="/guarantee" className="font-semibold text-[#1F5135] underline">MowList Guarantee</Link>
+                <Link to="/guarantee" className="font-semibold text-[#1F5135] underline">Done Right Policy</Link>
               </p>
+              <PlatformDisclaimer />
 
               <div className="flex items-center justify-center gap-2 text-xs text-slate-500">
                 <Shield size={12} /> 256-bit SSL encryption

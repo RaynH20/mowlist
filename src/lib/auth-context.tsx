@@ -23,7 +23,7 @@ interface AuthContextType {
   user: AuthUser | null
   session: Session | null
   loading: boolean
-  signUp: (email: string, password: string, role: UserRole, data?: SignUpData) => Promise<{ error: Error | null }>
+  signUp: (email: string, password: string, role: UserRole, data?: SignUpData, extra?: Record<string, string>) => Promise<{ error: Error | null }>
   signIn: (
     email: string,
     password: string,
@@ -95,7 +95,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const signUp = async (email: string, password: string, role: UserRole, signupData?: SignUpData) => {
+  // extra: small facts stored on the login itself (e.g. the pro's 18+ confirmation time).
+  const signUp = async (email: string, password: string, role: UserRole, signupData?: SignUpData, extra?: Record<string, string>) => {
     try {
       // Sign up with Supabase Auth - pass all signup data in metadata so the trigger
       // can create user, profile, and address atomically (avoids RLS/timing issues
@@ -113,6 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             city: signupData?.city || null,
             state: signupData?.state || null,
             zipCode: signupData?.zipCode || null,
+            ...(extra || {}),
           }
         }
       })

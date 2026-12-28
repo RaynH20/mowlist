@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import PlatformDisclaimer from '../components/PlatformDisclaimer'
 import { Link, useNavigate } from 'react-router-dom'
 import { Mail, Lock, Eye, EyeOff, User, Phone, AlertCircle, Check, X, Briefcase, CheckCircle } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
@@ -47,7 +48,10 @@ export default function ProviderSignupPage() {
     setLoading(true)
 
     const role: UserRole = 'provider'
-    const { error } = await signUp(email, password, role)
+    const { error } = await signUp(email, password, role, undefined, {
+      // Pros confirm they're 18+ and an independent business. Kept with the login as a record.
+      adult_independent_confirmed_at: new Date().toISOString(),
+    })
 
     if (error) {
       setError(error.message)
@@ -81,7 +85,7 @@ export default function ProviderSignupPage() {
           <div className="mb-6 p-4 bg-blue-50 rounded-lg space-y-2">
             <div className="flex items-center gap-2 text-sm text-slate-700">
               <CheckCircle className="text-[#2E7D46]" size={16} />
-              <span>Guaranteed payments</span>
+              <span>Paid after every approved job</span>
             </div>
             <div className="flex items-center gap-2 text-sm text-slate-700">
               <CheckCircle className="text-[#2E7D46]" size={16} />
@@ -208,6 +212,15 @@ export default function ProviderSignupPage() {
                 </div>
               )}
             </div>
+
+            <label className="flex items-start gap-2">
+              <input type="checkbox" className="rounded text-[#2563EB] mt-1" required />
+              <span className="text-sm text-slate-600">
+                I'm 18 or older, and I'll work as an independent contractor, not a MowList employee.
+              </span>
+            </label>
+
+            <PlatformDisclaimer audience="pro" />
 
             <label className="flex items-start gap-2">
               <input type="checkbox" className="rounded text-[#2563EB] mt-1" required />

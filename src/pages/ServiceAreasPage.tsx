@@ -165,7 +165,7 @@ export default function ServiceAreasPage() {
                       Great news — MowList is live in {result.city}, {result.stateCode}!
                     </h3>
                     <p className="text-slate-600 mb-5">
-                      Vetted local pros are accepting jobs in your area right now. Book a one-time mow or set up weekly service.
+                      Local pros are accepting jobs in your area right now. Book a one-time mow or set up weekly service.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-3">
                       <Link

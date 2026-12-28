@@ -24,7 +24,7 @@ export default function HowItWorksPage() {
     {
       number: 4,
       title: 'Pay Securely',
-      description: 'Enter your payment information. Money is held until the job is complete.',
+      description: "Add your card. It's held, not charged, until you approve the work.",
       icon: CreditCard,
     },
     {
@@ -36,7 +36,7 @@ export default function HowItWorksPage() {
     {
       number: 6,
       title: 'Relax & Enjoy',
-      description: 'Your lawn looks great! Get a completion photo and rate your experience.',
+      description: 'Check the before and after photos, approve to pay, and rate your pro.',
       icon: CheckCircle,
     },
   ]
@@ -44,8 +44,8 @@ export default function HowItWorksPage() {
   const benefits = [
     {
       icon: Shield,
-      title: 'Vetted Professionals',
-      description: 'All providers are background-checked and fully insured.',
+      title: 'Photo Proof',
+      description: 'Before and after photos of every part of your yard you booked.',
     },
     {
       icon: CreditCard,
@@ -54,8 +54,8 @@ export default function HowItWorksPage() {
     },
     {
       icon: Star,
-      title: 'Satisfaction Guaranteed',
-      description: 'Not happy? We\'ll make it right or refund your service.',
+      title: "Not Right? You Don't Pay",
+      description: 'Report a problem within 24 hours. Your pro fixes it free, or the charge is cancelled.',
     },
     {
       icon: Clock,
@@ -67,15 +67,15 @@ export default function HowItWorksPage() {
   const faqs = [
     {
       question: 'How does MowList work?',
-      answer: 'MowList connects homeowners with local lawn care professionals. Enter your address, choose your service, pick a time, and book. Your pro will arrive, mow your lawn, and you\'ll get a completion photo.',
+      answer: 'MowList connects homeowners with local lawn care professionals. Enter your address, choose your service, pick a time, and book. A local pro claims the job, mows, and sends before and after photos. You pay after you approve.',
     },
     {
       question: 'Are the providers verified?',
-      answer: 'Yes! All pros go through background checks, identity verification, and insurance verification before they can accept jobs on our platform.',
+      answer: 'Pros verify their identity through Stripe before they can be paid, and customers rate them after every job. MowList is a booking platform: pros are independent businesses, and we don\'t verify their insurance or licensing.',
     },
     {
       question: 'How does payment work?',
-      answer: 'Your payment is authorized when you book but only charged after the service is completed. We hold the funds to ensure your satisfaction.',
+      answer: 'Your card is held when you book, not charged. You\'re charged when you approve the finished mow, or automatically 24 hours after your pro finishes if you don\'t report a problem.',
     },
     {
       question: 'Can I cancel or skip a visit?',
@@ -83,7 +83,7 @@ export default function HowItWorksPage() {
     },
     {
       question: 'What if it rains?',
-      answer: 'If weather prevents service, your pro will reschedule to the next available slot. You\'ll be notified automatically.',
+      answer: 'If it\'s too wet to mow, your pro may come a day or two later. If your pro misses your date, your job goes to other local pros. You\'re never charged for a mow that didn\'t happen',
     },
   ]
 
@@ -156,7 +156,7 @@ export default function HowItWorksPage() {
         {/* CTA */}
         <div className="py-16 text-center">
           <h2 className="text-3xl font-bold text-slate-900 mb-6">Ready to Get Started?</h2>
-          <p className="text-xl text-slate-600 mb-8">Join thousands of happy homeowners</p>
+          <p className="text-xl text-slate-600 mb-8">Book your first mow in about a minute</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               to="/book"

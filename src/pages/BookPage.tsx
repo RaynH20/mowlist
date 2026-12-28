@@ -9,6 +9,7 @@ import { geocodeAddress } from '../lib/geocode'
 import { getCustomerFavorites, type Favorite } from '../lib/api'
 import { YARD_SIZES, getBasePrice, calculateQuoteTotal } from '../lib/pricing'
 import { useSalesTaxRate, salesTaxOf, withSalesTax, taxPercentLabel } from '../lib/salesTax'
+import PlatformDisclaimer from '../components/PlatformDisclaimer'
 import { YARD_AREAS, DEFAULT_YARD_AREAS, normalizeAreas, areasSummary } from '../lib/yardAreas'
 import { suggestSize, SIZE_NAME, type LotType, type MowTime } from '../lib/yardSize'
 import { lookupZip } from '../lib/serviceAreas'
@@ -222,7 +223,8 @@ export default function BookPage() {
     state: initialDraft?.state ?? '',
     lawnSize: initialDraft?.lawnSize || 'medium',
     serviceType: 'recurring',
-    frequency: initialDraft?.frequency || 'weekly',
+    // ?plan=one-time|weekly|biweekly (footer links) picks the plan.
+    frequency: (['one-time', 'weekly', 'biweekly'].includes(searchParams.get('plan') || '') ? searchParams.get('plan')! : null) || initialDraft?.frequency || 'weekly',
     date: initialDraft?.date ?? '',
     time: initialDraft?.time ?? '',
     name: user?.email?.split('@')[0] || '',
@@ -1617,7 +1619,7 @@ export default function BookPage() {
 
               <ol className="space-y-2 text-xs text-slate-600 mb-4 rounded-xl bg-slate-50 p-3">
                 <li className="flex gap-2"><span className="w-4 h-4 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">1</span><span>Add your card next. It's <span className="font-semibold">held, not charged</span>.</span></li>
-                <li className="flex gap-2"><span className="w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">2</span><span>We find a vetted local pro right away.</span></li>
+                <li className="flex gap-2"><span className="w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">2</span><span>We find a local pro right away.</span></li>
                 <li className="flex gap-2"><span className="w-4 h-4 rounded-full bg-violet-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">3</span><span>Watch it live. No need to be home.</span></li>
                 <li className="flex gap-2"><span className="w-4 h-4 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">4</span><span>Approve the photos to pay. Cancel free until your pro is on the way.</span></li>
               </ol>
@@ -1625,9 +1627,11 @@ export default function BookPage() {
               <div className="flex items-center gap-2 mb-4 text-xs text-slate-600">
                 <Shield size={14} className="text-[#2E7D46] flex-shrink-0" />
                 <span>
-                  Covered by the <Link to="/guarantee" className="font-semibold text-[#1F5135] underline">MowList Guarantee</Link>: not right? We'll redo it free or refund you.
+                  Not right? Your pro fixes it free, or you don't pay. <Link to="/guarantee" className="font-semibold text-[#1F5135] underline">Done Right Policy</Link>
                 </span>
               </div>
+
+              <PlatformDisclaimer className="mb-4" />
 
               <div className="flex gap-3">
                 <button onClick={prevStep} className="flex-1 border border-slate-200 text-slate-600 font-semibold py-3 rounded-xl hover:bg-slate-50 transition-all text-sm">
@@ -1661,7 +1665,7 @@ export default function BookPage() {
 
               <ol className="space-y-3 text-xs text-slate-600 mb-6">
                 <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-amber-500 text-white font-bold flex items-center justify-center flex-shrink-0">1</span><span>Add your card. It's <span className="font-semibold">held, not charged</span>.</span></li>
-                <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center flex-shrink-0">2</span><span>We find a vetted local pro right away. You'll see who on your job page.</span></li>
+                <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center flex-shrink-0">2</span><span>We find a local pro right away. You'll see who on your job page.</span></li>
                 <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-violet-600 text-white font-bold flex items-center justify-center flex-shrink-0">3</span><span>Watch it live: on the way, mowing, done. No need to be home.</span></li>
                 <li className="flex gap-3"><span className="w-5 h-5 rounded-full bg-orange-500 text-white font-bold flex items-center justify-center flex-shrink-0">4</span><span>Check the before and after photos. You're charged only when you approve, or after 24 hours if you don't flag a problem.</span></li>
               </ol>

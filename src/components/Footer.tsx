@@ -14,7 +14,7 @@ export default function Footer() {
             </Link>
             <p className="mt-4 text-white font-semibold">Book in a minute. Pay after you see it.</p>
             <p className="mt-2 text-blue-200">
-              Trusted local lawn pros, upfront prices, and photos of every finished mow.
+              Local lawn pros, upfront prices, and photos of every finished mow.
             </p>
             {/* Social links hidden until real MowList accounts exist */}
             <div className="hidden space-x-4 mt-6">
@@ -38,17 +38,17 @@ export default function Footer() {
             <h3 className="text-lg font-semibold mb-4">Services</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/book" className="text-blue-200 hover:text-white transition-colors">
+                <Link to="/book?plan=one-time" className="text-blue-200 hover:text-white transition-colors">
                   One-Time Mowing
                 </Link>
               </li>
               <li>
-                <Link to="/book" className="text-blue-200 hover:text-white transition-colors">
+                <Link to="/book?plan=weekly" className="text-blue-200 hover:text-white transition-colors">
                   Weekly Service
                 </Link>
               </li>
               <li>
-                <Link to="/book" className="text-blue-200 hover:text-white transition-colors">
+                <Link to="/book?plan=biweekly" className="text-blue-200 hover:text-white transition-colors">
                   Every-2-Weeks Service
                 </Link>
               </li>
@@ -103,7 +103,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/guarantee" className="text-blue-200 hover:text-white transition-colors">
-                  MowList Guarantee
+                  Done Right Policy
                 </Link>
               </li>
               <li>

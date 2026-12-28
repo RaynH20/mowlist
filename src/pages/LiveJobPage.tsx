@@ -212,7 +212,7 @@ export default function LiveJobPage() {
             <div className="min-w-0">
               <p className="text-xs text-slate-500">Your pro</p>
               <p className="font-bold text-slate-900 text-lg leading-snug break-words">{booking.provider_name || 'Your pro'}</p>
-              <p className="text-xs text-slate-500">Vetted MowList pro · covered by the MowList Guarantee</p>
+              <p className="text-xs text-slate-500">Independent local pro · Done Right Policy</p>
             </div>
           </div>
         )}

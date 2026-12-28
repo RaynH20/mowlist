@@ -170,7 +170,7 @@ export default function ProviderLoginPage() {
           <div className="mt-6 space-y-2">
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <CheckCircle className="text-[#2E7D46]" size={16} />
-              <span>Guaranteed payments</span>
+              <span>Paid after every approved job</span>
             </div>
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <CheckCircle className="text-[#2E7D46]" size={16} />

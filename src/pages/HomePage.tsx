@@ -14,7 +14,7 @@ const HOME_FAQ_QUESTIONS = [
   'Do I need to be home?',
   'How do I cancel?',
   'What if I\'m not happy with the mow?',
-  'Are the pros checked?',
+  'Are the pros checked or insured?',
 ]
 
 export default function HomePage() {
@@ -70,7 +70,7 @@ export default function HomePage() {
             </h1>
 
             <p className="text-lg md:text-xl text-slate-200 mb-8 max-w-2xl leading-relaxed">
-              Book a vetted local pro in 60 seconds. Flat pricing, no contracts, no surprises — just a great-looking yard.
+              Book a local lawn pro in 60 seconds. Flat pricing, no contracts, no surprises — just a great-looking yard.
             </p>
 
             {/* CTAs + zip */}
@@ -114,7 +114,7 @@ export default function HomePage() {
               </div>
               <div className="flex items-center gap-1.5">
                 <CheckCircle size={14} className="text-[#3E9B55]" />
-                <span>24hr Done Right guarantee</span>
+                <span>Not right? You don't pay</span>
               </div>
             </div>
           </div>
@@ -138,7 +138,7 @@ export default function HomePage() {
               { num: '60 sec', label: 'To book' },
               { num: '$35', label: 'Weekly mowing from' },
               { num: '$0', label: 'Charged until you approve' },
-              { num: '24hr', label: 'Done Right guarantee' },
+              { num: '24hr', label: 'Review before you pay' },
             ].map((s, i) => (
               <div key={i} className="text-center">
                 <div className="text-3xl md:text-4xl font-bold text-[#3E9B55] mb-1">{s.num}</div>
@@ -150,7 +150,7 @@ export default function HomePage() {
       </section>
 
       {/* ================================================================
-          DONE RIGHT GUARANTEE — prominent trust banner
+          DONE RIGHT POLICY — trust banner
           ================================================================ */}
       <section className="bg-gradient-to-r from-[#2E7D46] to-[#1F5135] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12">
@@ -160,9 +160,9 @@ export default function HomePage() {
                 <Award size={28} />
               </div>
               <div>
-                <h2 className="text-2xl md:text-3xl font-bold mb-2">The MowList Done Right Guarantee</h2>
+                <h2 className="text-2xl md:text-3xl font-bold mb-2">Not right? You don't pay.</h2>
                 <p className="text-white/90 text-lg">
-                  Not happy with your mow? Tell us within 24 hours and we'll re-mow your lawn for free or refund you in full. No questions, no hassle.
+                  You have 24 hours to look at the photos before you're charged. Report a problem and your pro comes back to fix it free. If it still isn't right, the charge is cancelled.
                 </p>
               </div>
             </div>
@@ -214,7 +214,7 @@ export default function HomePage() {
                 step: '2',
                 icon: Phone,
                 title: 'Get matched instantly',
-                desc: 'A vetted local pro claims your job within minutes. See their profile, rating, and reviews before they arrive.',
+                desc: 'A local pro claims your job. See their profile, rating, and reviews before they arrive.',
               },
               {
                 step: '3',
