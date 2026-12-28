@@ -21,7 +21,7 @@ import { cancelBooking } from '../lib/stripeCustomer'
 import { cancelMatching, isWaitingForPro, isMissingFunctionError } from '../lib/matching'
 import { reportError } from '../lib/errorReporting'
 import { Link } from 'react-router-dom'
-import { withSalesTax } from '../lib/salesTax'
+import { customerTotal, withSalesTax } from '../lib/salesTax'
 
 interface CustomerJobCardProps {
   booking: Booking
@@ -130,7 +130,7 @@ export default function CustomerJobCard({
   const statusBorder = stage.bar
 
   // What the customer was actually charged — same rules as the live job page.
-  const price = Number((booking as any).final_price ?? withSalesTax(Number(booking.estimated_price || 0) + Number((booking as any).surcharge_amount || 0), (booking as any).sales_tax_rate))
+  const price = Number((booking as any).final_price ?? customerTotal(Number(booking.estimated_price || 0), Number((booking as any).surcharge_amount || 0), Number((booking as any).discount_amount || 0), (booking as any).sales_tax_rate).total)
   const tripFee = Number((booking as any).cancellation_fee || 0)
   const isCancelledStage = stageKey === 'cancelled'
   const chargeLine: string | null = !showCharge

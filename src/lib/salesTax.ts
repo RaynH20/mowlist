@@ -15,6 +15,19 @@ export function withSalesTax(amount: number, rate: number | null | undefined): n
   return Math.round((amount + salesTaxOf(amount, rate)) * 100) / 100
 }
 
+/**
+ * What the customer pays for a mow: price + overgrown fee, minus a friend's
+ * code / MowBucks discount (at least $1 left), plus sales tax. Same math as
+ * capture-payment.
+ */
+export function customerTotal(price: number, surcharge: number, discount: number, rate: number | null | undefined) {
+  const full = Math.round((Number(price || 0) + Number(surcharge || 0)) * 100)
+  const disc = Math.min(Math.max(0, Math.round(Number(discount || 0) * 100)), Math.max(0, full - 100))
+  const preTax = (full - disc) / 100
+  const tax = salesTaxOf(preTax, rate)
+  return { discount: disc / 100, preTax, tax, total: Math.round((preTax + tax) * 100) / 100 }
+}
+
 /** "6%" from 0.06 */
 export function taxPercentLabel(rate: number | null | undefined): string {
   const p = Math.round(Number(rate || 0) * 10000) / 100

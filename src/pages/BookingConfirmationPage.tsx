@@ -42,9 +42,11 @@ export default function BookingConfirmationPage() {
   const price = Number(booking?.estimated_price ?? state?.price ?? 0)
   const surchargeCap = Number(booking?.overgrown_surcharge_max ?? 0)
   const taxRate = Number(booking?.sales_tax_rate ?? 0)
-  const salesTax = salesTaxOf(price, taxRate)
-  const priceWithTax = withSalesTax(price, taxRate)
-  const holdTotal = withSalesTax(price + surchargeCap, taxRate)
+  // Friend's code / MowBucks come off before tax (migration 55).
+  const discount = Math.min(Math.max(0, Number(booking?.discount_amount ?? 0)), Math.max(0, price - 1))
+  const salesTax = salesTaxOf(price - discount, taxRate)
+  const priceWithTax = withSalesTax(price - discount, taxRate)
+  const holdTotal = withSalesTax(price - discount + surchargeCap, taxRate)
   const date = booking?.scheduled_date
     ? parseLocalDate(booking.scheduled_date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) +
       (booking.scheduled_time_window ? ` · ${booking.scheduled_time_window}` : '')
@@ -224,6 +226,12 @@ export default function BookingConfirmationPage() {
                 <div className="flex justify-between items-center text-xs text-slate-600">
                   <span>Overgrown-lawn fee (only if grass is over 9")</span>
                   <span className="font-bold text-slate-800">up to ${surchargeCap.toFixed(2)}</span>
+                </div>
+              )}
+              {discount > 0 && (
+                <div className="flex justify-between items-center text-xs text-[#2E7D46]">
+                  <span>{booking?.discount_source === 'mowbucks' ? 'MowBucks' : "Friend's code"}</span>
+                  <span className="font-bold">−${discount.toFixed(2)}</span>
                 </div>
               )}
               {salesTax > 0 && (

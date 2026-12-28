@@ -65,7 +65,7 @@ serve(async (req) => {
   if (!bookingId || !ADDONS[addonId]) return json({ error: 'Pick an add-on.' }, 400)
 
   const { data: b } = await db.from('bookings')
-    .select('id, customer_id, booking_status, selected_addons, estimated_price, overgrown_surcharge_max, sales_tax_rate, payment_intent_id, payment_status')
+    .select('id, customer_id, booking_status, selected_addons, estimated_price, overgrown_surcharge_max, sales_tax_rate, discount_amount, payment_intent_id, payment_status')
     .eq('id', bookingId).maybeSingle()
   if (!b || b.customer_id !== user.id) return json({ error: 'Mow not found.' }, 404)
   if (!NOT_STARTED.includes(b.booking_status)) {
@@ -107,7 +107,9 @@ serve(async (req) => {
       const paymentMethod = typeof old.data.payment_method === 'string' ? old.data.payment_method : old.data.payment_method?.id
       if (!customer || !paymentMethod) return json({ error: "Couldn't find the card used for this mow." }, 400)
       const taxRate = Math.max(0, Number(b.sales_tax_rate || 0))
-      const preTaxCents = Math.round((newPrice + Math.max(0, Number(b.overgrown_surcharge_max || 0))) * 100)
+      // A friend's code / MowBucks discount still comes off (MowList covers it).
+      const discCents = Math.min(Math.round(Math.max(0, Number((b as any).discount_amount || 0)) * 100), Math.max(0, Math.round(newPrice * 100) - 100))
+      const preTaxCents = Math.round((newPrice + Math.max(0, Number(b.overgrown_surcharge_max || 0))) * 100) - discCents
       const p = new URLSearchParams()
       p.append('amount', String(preTaxCents + Math.round(preTaxCents * taxRate)))
       p.append('currency', 'usd')

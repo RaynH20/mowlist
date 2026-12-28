@@ -87,6 +87,10 @@
         {
           "q": "Can I tip my pro?",
           "a": "Yes. After you approve a mow, add a tip of $1 to $100 on the job page. 100% goes to your pro, charged to the card you used for the mow."
+        },
+        {
+          "q": "What are MowBucks? How does Give $10, get $10 work?",
+          "a": "Share your code from your dashboard. A friend who's new to MowList gets $10 off their first mow. Once their mow is approved, you get $10 in MowBucks, which come off your next mow automatically. One code per new customer and per address, and you can't use your own code. MowBucks aren't cash."
         }
       ]
     },
@@ -233,6 +237,10 @@
         {
           "q": "When can I tap On my way?",
           "a": "On the day of the job. You can't start a job before its scheduled date."
+        },
+        {
+          "q": "What's my yard sign code?",
+          "a": "It's on your Earnings page. Put it on yard signs, your truck or flyers. A new customer who uses it gets $10 off their first mow, and you get a $10 bonus once that mow is approved. MowList pays the discount, so your pay for that mow doesn't change."
         }
       ]
     }

@@ -57,7 +57,7 @@ serve(async (req) => {
       .select(`
         id, payment_intent_id, payment_status, booking_status, customer_id,
         provider_id, estimated_price, provider_payout_amount,
-        surcharge_amount, sales_tax_rate, customer_approved_at, auto_capture_at,
+        surcharge_amount, sales_tax_rate, discount_amount, customer_approved_at, auto_capture_at,
         provider_profiles!bookings_provider_id_fkey(
           stripe_connect_account_id, stripe_connect_payouts_enabled
         )
@@ -145,9 +145,17 @@ serve(async (req) => {
     // PA sales tax goes on top of that. MowList keeps the tax (it pays it to
     // the state); the pro's payout and MowList's fee are on the pre-tax price.
     const taxRate = Math.max(0, Number((booking as any).sales_tax_rate || 0))
-    const preTaxCents = Math.round(
+    // A friend's code or MowBucks (discount_amount, migration 55) comes off
+    // what the customer pays, before tax. MowList covers it: the pro is still
+    // paid on the full price (below). At least $1 is always charged.
+    const fullCents = Math.round(
       (Number(booking.estimated_price || 0) + Number((booking as any).surcharge_amount || 0)) * 100
     )
+    const discountCents = Math.min(
+      Math.max(0, Math.round(Number((booking as any).discount_amount || 0) * 100)),
+      Math.max(0, fullCents - 100),
+    )
+    const preTaxCents = fullCents - discountCents
     const captureCents = preTaxCents + Math.round(preTaxCents * taxRate)
     const captureBody = new URLSearchParams()
     if (captureCents > 0) captureBody.append('amount_to_capture', String(captureCents))
@@ -200,7 +208,13 @@ serve(async (req) => {
     // price p, round(p * (1 + r)) / (1 + r) rounds back to p.)
     const capturedPreTaxCents = taxRate > 0 ? Math.round(capturedCents / (1 + taxRate)) : capturedCents
     const capturedTaxCents = capturedCents - capturedPreTaxCents
-    const payoutCents = Math.round(capturedPreTaxCents * (100 - feePercent) / 100)
+    // The pro's share is on the full price, before any discount.
+    const payoutCents = Math.round((capturedPreTaxCents + discountCents) * (100 - feePercent) / 100)
+    // A transfer tied to this charge (source_transaction) can't be bigger than
+    // the charge. If a discount pushes the payout above it, the rest is sent
+    // from MowList's balance by hold-plan-visits (pending_transfers).
+    const transferCents = Math.min(payoutCents, capturedCents)
+    const topupCents = payoutCents - transferCents
     const proProfile: any = (booking as any).provider_profiles
     // Older Stripe API versions return charges.data[0] instead of latest_charge.
     const chargeId: string | null = captureData.latest_charge || captureData.charges?.data?.[0]?.id || null
@@ -208,9 +222,9 @@ serve(async (req) => {
 
     if (proProfile?.stripe_connect_account_id && proProfile?.stripe_connect_payouts_enabled && chargeId) {
 
-      if (payoutCents > 0 && payoutCents <= capturedCents) {
+      if (transferCents > 0) {
         const transferParams = new URLSearchParams()
-        transferParams.append('amount', String(payoutCents))
+        transferParams.append('amount', String(transferCents))
         transferParams.append('currency', 'usd')
         transferParams.append('destination', proProfile.stripe_connect_account_id)
         transferParams.append('source_transaction', chargeId)
@@ -236,7 +250,7 @@ serve(async (req) => {
           console.error('Stripe transfer error:', JSON.stringify(transferData))
         }
       } else {
-        transferError = `Refusing to transfer ${payoutCents} cents against a ${capturedCents} cent capture`
+        transferError = `Nothing to transfer (${payoutCents} cents payout, ${capturedCents} cents captured)`
         console.error(transferError)
       }
     } else if (booking.provider_id) {
@@ -253,13 +267,19 @@ serve(async (req) => {
     // A failed transfer still gets a row, as 'pending' with no transfer id, so
     // money owed to a pro always shows up in the books (and in the
     // "captured with no payout" check) instead of disappearing.
-    if (booking.provider_id && payoutCents > 0) {
+    if (booking.provider_id && topupCents > 0) {
+      const { error: topErr } = await supabaseAdmin.from('pending_transfers').insert({
+        provider_id: booking.provider_id, amount: topupCents / 100, kind: 'discount_topup', booking_id,
+      })
+      if (topErr && !String(topErr.message).includes('duplicate')) console.error('Could not queue discount top-up', booking_id, topErr)
+    }
+    if (booking.provider_id && transferCents > 0) {
       const { error: payoutErr } = await supabaseAdmin.from('payouts').upsert(
         {
           provider_id: booking.provider_id,
           booking_id,
           stripe_transfer_id: transferId,
-          amount: payoutCents / 100,
+          amount: transferCents / 100,
           currency: 'usd',
           status: transferId ? 'paid' : 'pending',
           payout_date: transferId ? capturedAtIso : null,
@@ -298,7 +318,7 @@ serve(async (req) => {
         stripe_payment_intent_id: paymentIntentId,
         stripe_charge_id: chargeId,
         amount: capturedCents / 100,
-        platform_fee: (capturedPreTaxCents - payoutCents) / 100,
+        platform_fee: (capturedPreTaxCents + discountCents - payoutCents) / 100,
         pro_payout_amount: payoutCents / 100,
         sales_tax: capturedTaxCents / 100,
         currency: captureData.currency || 'usd',
@@ -317,7 +337,7 @@ serve(async (req) => {
       payment_status: 'captured',
       payment_captured_at: capturedAtIso,
       final_price: capturedCents / 100,
-      platform_fee: (capturedPreTaxCents - payoutCents) / 100,
+      platform_fee: (capturedPreTaxCents + discountCents - payoutCents) / 100,
       provider_payout_amount: payoutCents / 100,
       sales_tax_amount: capturedTaxCents / 100,
     }

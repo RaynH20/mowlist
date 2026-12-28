@@ -46,11 +46,14 @@ export default function JobReceipt({ job }: { job: any }) {
   // PA sales tax: MowList collects it and pays it to the state. It's not part
   // of the pro's pay or MowList's fee.
   const taxRate = Number(job.sales_tax_rate || 0)
-  const charged = job.final_price != null ? Number(job.final_price) : withSalesTax(listPrice + surcharge, taxRate)
+  // A friend's code / MowBucks discount is paid by MowList, not the pro.
+  const discount = Math.min(Math.max(0, Number(job.discount_amount || 0)), Math.max(0, listPrice + surcharge - 1))
+  const charged = job.final_price != null ? Number(job.final_price) : withSalesTax(listPrice + surcharge - discount, taxRate)
   const tax = Number(job.sales_tax_amount || 0) > 0
     ? Number(job.sales_tax_amount)
-    : job.final_price != null ? Math.round((charged - charged / (1 + taxRate)) * 100) / 100 : salesTaxOf(listPrice + surcharge, taxRate)
-  const preTax = Math.round((charged - tax) * 100) / 100
+    : job.final_price != null ? Math.round((charged - charged / (1 + taxRate)) * 100) / 100 : salesTaxOf(listPrice + surcharge - discount, taxRate)
+  // The job's price for the pro: what the customer paid before tax, plus the discount MowList covered.
+  const preTax = Math.round((charged - tax + discount) * 100) / 100
   const mow = Math.max(0, listPrice - addonTotal)
   const payout = Number(job.provider_payout_amount || 0)
   const fee = Math.max(0, preTax - payout)
@@ -110,6 +113,7 @@ export default function JobReceipt({ job }: { job: any }) {
           <Row label={`Lawn mowing (${yardSizeLabel(job.yard_size_category)})`} value={money(mow)} />
           {addons.map((a) => <Row key={a.id} label={a.name} value={money(Number(a.price || 0))} />)}
           {surcharge > 0 && <Row label={'Overgrown grass (over 9")'} value={money(surcharge)} />}
+          {discount > 0 && <Row label="Discount (paid by MowList, not you)" value={`−${money(discount)}`} muted />}
           {tax > 0 && <Row label="PA sales tax (MowList pays it to the state)" value={money(tax)} muted />}
           <Row label="Customer total" value={money(charged)} strong />
         </div>
@@ -118,7 +122,7 @@ export default function JobReceipt({ job }: { job: any }) {
       <div>
         <p className="text-xs text-slate-500 mb-1">What you got</p>
         <div className="divide-y divide-slate-100">
-          <Row label={tax > 0 ? 'Job price (before tax)' : 'Customer total'} value={money(preTax)} />
+          <Row label={tax > 0 || discount > 0 ? 'Job price (before tax and discount)' : 'Customer total'} value={money(preTax)} />
           <Row label={`MowList fee (${feePct}%)`} value={`−${money(fee)}`} muted />
           <Row label="Your payout" value={money(payout)} strong />
           {tip > 0 && <Row label="Tip (100% yours)" value={`+${money(tip)}`} />}

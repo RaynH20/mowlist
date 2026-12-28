@@ -64,7 +64,7 @@ serve(async (req) => {
   if (!bookingId) return json({ error: 'Missing booking.' }, 400)
 
   const { data: b } = await db.from('bookings')
-    .select('id, customer_id, plan_id, booking_status, yard_size_category, service_frequency, selected_addons, estimated_price, overgrown_surcharge_max, payment_intent_id, size_flag_to, size_flag_status, sales_tax_rate')
+    .select('id, customer_id, plan_id, booking_status, yard_size_category, service_frequency, selected_addons, estimated_price, overgrown_surcharge_max, payment_intent_id, size_flag_to, size_flag_status, sales_tax_rate, discount_amount')
     .eq('id', bookingId).maybeSingle()
   if (!b || b.customer_id !== user.id) return json({ error: 'Mow not found.' }, 404)
   if (b.size_flag_status !== 'pending' || !b.size_flag_to) return json({ error: 'There is no size change waiting on this mow.' }, 409)
@@ -99,7 +99,9 @@ serve(async (req) => {
   const p = new URLSearchParams()
   // PA sales tax on top; the pro's pay is on the pre-tax price.
   const taxRate = Math.max(0, Number((b as any).sales_tax_rate || 0))
-  const preTaxCents = Math.round((newPrice + newCap) * 100)
+  // A friend's code / MowBucks discount still comes off (MowList covers it).
+  const discCents = Math.min(Math.round(Math.max(0, Number((b as any).discount_amount || 0)) * 100), Math.max(0, Math.round(newPrice * 100) - 100))
+  const preTaxCents = Math.round((newPrice + newCap) * 100) - discCents
   p.append('amount', String(preTaxCents + Math.round(preTaxCents * taxRate)))
   p.append('currency', 'usd')
   p.append('customer', String(customer))

@@ -3,7 +3,7 @@ import { Loader2, Plus, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { ADDON_CATALOG } from '../lib/addons'
 import { CUSTOMER_CAN_CHANGE } from '../lib/changeDay'
-import { withSalesTax } from '../lib/salesTax'
+import { customerTotal, withSalesTax } from '../lib/salesTax'
 
 // "Add to this visit": add or remove bagging, hedge trimming or leaf cleanup
 // on this one mow (add-to-visit edge function). On a plan, other visits stay
@@ -57,7 +57,7 @@ export default function AddToVisitSection({ booking, onDone }: { booking: any; o
             )
           })}
           <p className="text-xs text-slate-500 pt-1">
-            This mow is now ${withSalesTax(Number(booking.estimated_price || 0), taxRate).toFixed(2)}{taxRate > 0 ? ' with tax' : ''}. You're still only charged after you approve the work.
+            This mow is now ${customerTotal(Number(booking.estimated_price || 0), 0, Number(booking.discount_amount || 0), taxRate).total.toFixed(2)}{taxRate > 0 ? ' with tax' : ''}. You're still only charged after you approve the work.
           </p>
           {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
         </div>
