@@ -646,6 +646,7 @@ function ProNextStep({
 }) {
   // Hooks first (before any early return).
   const [ogBusy, setOgBusy] = useState(false)
+  const [ogConfirm, setOgConfirm] = useState<'yes' | 'no' | null>(null)
   const [ogError, setOgError] = useState<string | null>(null)
   const st = stageStyle(job as any)
   const status = job.booking_status as string
@@ -712,29 +713,65 @@ function ProNextStep({
             )}
           </div>
         </div>
-        <div className="grid grid-cols-1 gap-2 mt-3">
-          <button
-            onClick={() => onOvergrownAnswered?.('no')}
-            disabled={ogBusy}
-            className={`w-full min-h-[48px] rounded-xl font-bold text-base disabled:opacity-50 ${
-              customerSaysOvergrown ? 'bg-white border border-slate-300 text-slate-700' : st.button
-            }`}
-          >
-            No, start mowing
-          </button>
-          <button
-            onClick={answerYes}
-            disabled={ogBusy}
-            className={`w-full min-h-[48px] rounded-xl font-bold text-base flex items-center justify-center gap-2 disabled:opacity-50 ${
-              customerSaysOvergrown
-                ? 'bg-amber-500 hover:bg-amber-600 text-white ring-4 ring-amber-200'
-                : 'bg-white border-2 border-amber-400 text-amber-900'
-            }`}
-          >
-            {ogBusy && <Loader2 size={18} className="animate-spin" />}
-            Yes, add {fee}
-          </button>
-        </div>
+        {ogConfirm === null ? (
+          <div className="grid grid-cols-1 gap-2 mt-3">
+            <button
+              onClick={() => setOgConfirm('no')}
+              disabled={ogBusy}
+              className={`w-full min-h-[48px] rounded-xl font-bold text-base disabled:opacity-50 ${
+                customerSaysOvergrown ? 'bg-white border border-slate-300 text-slate-700' : st.button
+              }`}
+            >
+              No, start mowing
+            </button>
+            <button
+              onClick={() => setOgConfirm('yes')}
+              disabled={ogBusy}
+              className={`w-full min-h-[48px] rounded-xl font-bold text-base flex items-center justify-center gap-2 disabled:opacity-50 ${
+                customerSaysOvergrown
+                  ? 'bg-amber-500 hover:bg-amber-600 text-white ring-4 ring-amber-200'
+                  : 'bg-white border-2 border-amber-400 text-amber-900'
+              }`}
+            >
+              Yes, add {fee}
+            </button>
+          </div>
+        ) : (
+          <div className="mt-3 rounded-xl bg-white border border-slate-200 p-3">
+            <p className="font-semibold text-slate-900 text-sm">
+              {ogConfirm === 'yes'
+                ? `Add ${fee} for grass over ${OVERGROWN_HEIGHT_INCHES} inches?`
+                : `Grass is under ${OVERGROWN_HEIGHT_INCHES} inches, no extra charge?`}
+            </p>
+            <p className="text-xs text-slate-600 mt-1">
+              {ogConfirm === 'yes'
+                ? 'The customer sees your Before photo and can dispute it.'
+                : `You won't get the ${fee} for this mow.`}{' '}
+              You can still change this until you send the job.
+            </p>
+            <div className="grid grid-cols-2 gap-2 mt-3">
+              <button
+                onClick={() => setOgConfirm(null)}
+                disabled={ogBusy}
+                className="min-h-[48px] rounded-xl border border-slate-300 bg-white font-semibold text-slate-700 disabled:opacity-50"
+              >
+                Go back
+              </button>
+              <button
+                onClick={async () => {
+                  if (ogConfirm === 'yes') await answerYes()
+                  else onOvergrownAnswered?.('no')
+                  setOgConfirm(null)
+                }}
+                disabled={ogBusy}
+                className={`min-h-[48px] rounded-xl font-bold text-white flex items-center justify-center gap-2 disabled:opacity-50 ${ogConfirm === 'yes' ? 'bg-amber-500 hover:bg-amber-600' : 'bg-[#2E7D46] hover:bg-[#1F5135]'}`}
+              >
+                {ogBusy && <Loader2 size={18} className="animate-spin" />}
+                {ogConfirm === 'yes' ? `Yes, add ${fee}` : 'Yes, no fee'}
+              </button>
+            </div>
+          </div>
+        )}
         {ogError && <p className="text-xs text-red-600 mt-2">{ogError}</p>}
       </div>
     )
