@@ -680,18 +680,9 @@ export async function markReadyForReview(
       }
     }
 
-    // Per-addon photos: 1 before + 1 after for each selected addon
-    const selectedAddons = (booking.selected_addons as any[]) || []
-    for (const addon of selectedAddons) {
-      const hasBefore = allPhotos.some(
-        (p) => p.addon_id === addon.id && p.photo_role === 'before'
-      )
-      const hasAfter = allPhotos.some(
-        (p) => p.addon_id === addon.id && p.photo_role === 'after'
-      )
-      if (!hasBefore) missing.push(`Before photo of ${addon.name}`)
-      if (!hasAfter) missing.push(`After photo of ${addon.name}`)
-    }
+    // Add-on photos are optional (the photo screen says so, and the database
+    // doesn't require them). They used to be required here, which blocked
+    // "Send to customer" with no add-on photo slot on screen.
 
     if (missing.length > 0) {
       return { error: new Error('Missing required photos'), missing }

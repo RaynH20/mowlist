@@ -91,7 +91,7 @@ export default function ProChoiceSection({ providerId, proName, hadGateCode = fa
             <span>
               <span className="font-semibold">Try someone new next time</span>
               <span className="text-slate-500 text-xs block">
-                {current === 'skip_next' ? 'Done. Your next visit goes to a different pro.' : 'No complaint needed'}
+                {current === 'skip_next' ? `Done. Other pros get first pick of your next visit. If none can take it, ${(proName || 'this pro').split(' ')[0]} may still be sent.` : 'No complaint needed'}
               </span>
             </span>
           </button>
