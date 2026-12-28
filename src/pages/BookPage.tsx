@@ -317,6 +317,31 @@ export default function BookPage() {
     '5:00 PM',
   ]
 
+  // Times must be at least 2 hours from now (Wilkes-Barre time), so a pro can
+  // get there. Today's past times can't be picked.
+  const nyNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }))
+  const todayNY = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
+  const slotHour = (t: string) => {
+    const [hm, ap] = t.split(' ')
+    const h = Number(hm.split(':')[0]) % 12
+    return ap === 'PM' ? h + 12 : h
+  }
+  const slotOpen = (t: string, date: string) =>
+    date !== todayNY || slotHour(t) * 60 >= nyNow.getHours() * 60 + nyNow.getMinutes() + 120
+  const noSlotsLeftToday = !timeSlots.some((t) => slotOpen(t, todayNY))
+  const tomorrowNY = (() => {
+    const d = new Date(todayNY + 'T12:00:00')
+    d.setDate(d.getDate() + 1)
+    return d.toLocaleDateString('en-CA')
+  })()
+  const minBookDate = noSlotsLeftToday ? tomorrowNY : todayNY
+  // A saved draft (or a page left open) can hold a time that has passed.
+  useEffect(() => {
+    if (formData.date && formData.date < minBookDate) updateForm('date', '')
+    else if (formData.time && !slotOpen(formData.time, formData.date)) updateForm('time', '')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.date, formData.time, step])
+
   // What we save on the booking. "Yes" without a width counts as "Not sure".
   const gateAccessForBooking = (): string | null => {
     if (formData.gateAccess === 'yes') return 'not_sure'
@@ -1147,25 +1172,38 @@ export default function BookPage() {
                   <input
                     type="date"
                     value={formData.date}
-                    onChange={(e) => updateForm('date', e.target.value)}
+                    onChange={(e) => {
+                      const d = e.target.value
+                      updateForm('date', d && d < minBookDate ? minBookDate : d)
+                      if (formData.time && !slotOpen(formData.time, d)) updateForm('time', '')
+                    }}
                     className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-green-500 text-sm"
-                    min={new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })}
+                    min={minBookDate}
                   />
+                  {formData.date === todayNY && (
+                    <p className="text-[11px] text-slate-500 mt-1">Today: times at least 2 hours from now.</p>
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-500 mb-2">Preferred Time Window</label>
                   <div className="grid grid-cols-2 gap-2">
-                    {timeSlots.map((t) => (
+                    {timeSlots.map((t) => {
+                      const open = slotOpen(t, formData.date)
+                      return (
                       <button
                         key={t}
+                        type="button"
+                        disabled={!open}
                         onClick={() => updateForm('time', t)}
                         className={`p-3 border rounded-xl text-center font-semibold text-xs transition-all ${
-                          formData.time === t ? 'border-[#2E7D46] bg-green-50 text-[#2E7D46] ring-2 ring-green-100' : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                          !open ? 'border-slate-100 text-slate-300 line-through cursor-not-allowed'
+                            : formData.time === t ? 'border-[#2E7D46] bg-green-50 text-[#2E7D46] ring-2 ring-green-100' : 'border-slate-200 hover:border-slate-300 text-slate-600'
                         }`}
                       >
                         {t}
                       </button>
-                    ))}
+                      )
+                    })}
                   </div>
                 </div>
 
