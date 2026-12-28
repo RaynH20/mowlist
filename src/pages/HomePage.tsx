@@ -223,12 +223,12 @@ export default function HomePage() {
                 desc: 'Your pro handles everything. Get a notification when they\'re done, with photos. Pay only after — no subscription required.',
               },
             ].map((s, i) => (
-              <div key={i} className="relative">
-                <div className="bg-white border border-slate-200 rounded-2xl p-6 hover:shadow-lg transition-shadow">
+              <div key={i} className="relative h-full">
+                <div className="h-full bg-blue-50 border border-blue-200 rounded-2xl p-6 hover:shadow-lg transition-shadow">
                   <div className="w-12 h-12 bg-[#2E7D46] rounded-xl flex items-center justify-center text-white font-bold text-lg mb-4 relative z-10">
                     {s.step}
                   </div>
-                  <s.icon className="text-slate-400 mb-3" size={28} />
+                  <s.icon className="text-[#1E40AF] mb-3" size={28} />
                   <h3 className="text-xl font-semibold text-slate-900 mb-2">{s.title}</h3>
                   <p className="text-slate-600">{s.desc}</p>
                 </div>
