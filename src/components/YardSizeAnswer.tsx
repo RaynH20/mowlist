@@ -24,7 +24,7 @@ export default function YardSizeAnswer({ booking, proName, onDone }: { booking: 
   const first = (proName || 'Your pro').split(' ')[0]
   const isOver = booking.size_flag_to === 'over'
   const oldPrice = Number(booking.estimated_price)
-  const newPrice = isOver ? null : resizedPrice(oldPrice, booking.yard_size_category, booking.size_flag_to, booking.service_frequency)
+  const newPrice = isOver ? null : resizedPrice(oldPrice, booking.yard_size_category, booking.size_flag_to, booking.service_frequency, booking.selected_addons ?? [])
 
   const accept = async () => {
     setBusy('accept')

@@ -5,7 +5,7 @@ import { ADDON_CATALOG } from '../lib/addons'
 
 export default function PricingPage() {
   // Plans are LAWN MOWING ONLY (driveway/walkway blow-off included).
-  // Edging, bagging, hedges and leaf cleanup are add-ons below.
+  // Edging is included. Bagging, hedges and leaf cleanup are add-ons below.
   const plans = [
     {
       name: 'One-Time',
@@ -14,7 +14,7 @@ export default function PricingPage() {
       priceUnit: '/visit',
       features: [
         'Professional lawn mowing',
-        'Grass clipping blow-off of hard surfaces',
+        'Edging, trimming and blow-off included',
         'Independent local pro',
         'Pay only after you approve',
       ],
@@ -162,7 +162,7 @@ export default function PricingPage() {
                 </tbody>
               </table>
             </div>
-            <p className="text-xs text-slate-500 text-center mt-3">Prices are per visit, plus 6% PA sales tax. No booking fees.</p>
+            <p className="text-xs text-slate-500 text-center mt-3">Prices are per visit and include mowing, edging and blow-off. Plus 6% PA sales tax. No booking fees.</p>
           </div>
         </div>
 
@@ -201,7 +201,7 @@ export default function PricingPage() {
             <div className="space-y-4">
               <div className="bg-[#EAF5EC] border border-[#CFE6D4] rounded-xl p-6">
                 <h3 className="font-semibold text-slate-900 mb-2">What's included in the base price?</h3>
-                <p className="text-slate-600">Professional lawn mowing, plus clippings blown off your driveway and walkways — every visit, no extra charge. Edging, bagging, hedge trimming, and leaf cleanup are optional add-ons listed above.</p>
+                <p className="text-slate-600">Mowing, edging along walks and driveways, trimming around the edges, and clippings blown off hard surfaces, every visit, no extra charge. Bagging, hedge trimming and leaf cleanup are optional add-ons listed above.</p>
               </div>
               <div className="bg-blue-50 border border-blue-100 rounded-xl p-6">
                 <h3 className="font-semibold text-slate-900 mb-2">Do I need to be home?</h3>

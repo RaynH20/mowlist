@@ -25,16 +25,10 @@ export interface Addon {
 }
 
 // Bookable add-ons (launch list, Dec 2026). Driveway/walkway blow-off is
-// INCLUDED in every mow, so it is not an add-on. Nothing that needs a PA
+// INCLUDED in every mow, so it is not an add-on. Edging is included too
+// (Dec 27, 2026); old bookings with an 'edging' add-on still show it. Nothing that needs a PA
 // pesticide applicator license is offered. This is the only add-on list.
 export const ADDON_CATALOG: Addon[] = [
-  {
-    id: 'edging',
-    name: 'Edging',
-    price: 10,
-    icon: '✂️',
-    description: 'Crisp edge trimming along walks, driveways, and beds',
-  },
   {
     id: 'bagging',
     name: 'Bag Clippings',
@@ -45,14 +39,14 @@ export const ADDON_CATALOG: Addon[] = [
   {
     id: 'hedge_trimming',
     name: 'Hedge Trimming',
-    price: 40,
+    price: 75,
     icon: '🌳',
-    description: 'Shape and trim small to medium hedges and shrubs',
+    description: 'Shape and trim up to 6 small to medium shrubs. More than that needs a quote',
   },
   {
     id: 'leaf_cleanup',
     name: 'Leaf Cleanup',
-    price: 50,
+    price: 90,
     icon: '🍂',
     description: 'Light fall leaf cleanup of lawn and beds (heavy cleanups may need a quote)',
   },

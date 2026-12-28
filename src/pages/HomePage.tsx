@@ -417,7 +417,7 @@ export default function HomePage() {
             {[
               { name: 'One-time', price: '$55', unit: '/visit', desc: 'Perfect for a quick cleanup', highlight: false },
               { name: 'Weekly', price: '$35', unit: '/visit', desc: 'Most popular — save every visit', highlight: true },
-              { name: 'Every 2 weeks', price: '$42', unit: '/visit', desc: 'For slower-growing lawns', highlight: false },
+              { name: 'Every 2 weeks', price: '$45', unit: '/visit', desc: 'For slower-growing lawns', highlight: false },
             ].map((plan, i) => (
               <div
                 key={i}

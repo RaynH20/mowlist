@@ -86,7 +86,7 @@ export default function YardSizeCheck({ job, onChanged }: { job: any; onChanged?
       {!hasBefore && <p className="text-amber-800 mb-2">Take the Before photo first, so the customer can see the yard.</p>}
       <div className="grid grid-cols-3 gap-2 my-3">
         {options.map((o) => {
-          const price = o === 'over' ? null : resizedPrice(Number(job.estimated_price), job.yard_size_category, o, job.service_frequency)
+          const price = o === 'over' ? null : resizedPrice(Number(job.estimated_price), job.yard_size_category, o, job.service_frequency, (job as any).selected_addons ?? [])
           return (
             <button
               key={o}

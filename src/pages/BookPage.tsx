@@ -817,7 +817,7 @@ export default function BookPage() {
                 {[
                   ...YARD_SIZES.map((y) => {
                     const p = getBasePrice(y.id, formData.frequency)
-                    return { id: y.id as string, title: `${y.label} Yard`, desc: `${y.sqft} sq ft`, price: p !== null ? `$${p}` : '' }
+                    return { id: y.id as string, title: `${y.label} Yard`, desc: `${y.sqft} sq ft · mowing, edging and blow-off included`, price: p !== null ? `$${p}` : '' }
                   }),
                 ].map((size) => (
                   <button
@@ -1035,7 +1035,7 @@ export default function BookPage() {
                   <h3 className="font-bold text-slate-900 mb-1 text-sm">Add-ons <span className="text-slate-400 font-normal text-xs">(optional)</span></h3>
                   <p className="text-slate-400 text-[11px] mb-3">
                     {isRecurring
-                      ? 'Edging and bagging repeat every visit. Hedge trimming and leaf cleanup are for your first visit only.'
+                      ? 'Mowing, edging and blow-off are included. Bagging repeats every visit. Hedge trimming and leaf cleanup are for your first visit.'
                       : 'Added to this visit.'}
                   </p>
                   <div className="grid grid-cols-1 gap-2">
