@@ -122,7 +122,7 @@ export default function DisputePage() {
             <div className="space-y-3">
               <div className="flex items-center gap-3 text-slate-600">
                 <Mail className="text-[#2E7D46]" size={20} />
-                <span>Email: support@mowlist.com</span>
+                <span>Email: contact@mowlist.com</span>
               </div>
               <div className="flex items-center gap-3 text-slate-600">
                 <Phone className="text-[#2E7D46]" size={20} />

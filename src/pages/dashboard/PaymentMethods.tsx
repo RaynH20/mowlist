@@ -17,6 +17,7 @@ import {
 } from '../../lib/customerDashboard'
 import { parseLocalDate } from '../../lib/dates'
 import ProAvatar from '../../components/ProAvatar'
+import { withSalesTax } from '../../lib/salesTax'
 
 // Plain words for payment states instead of Stripe/database words.
 const PAY_STATUS_LABELS: Record<string, string> = {
@@ -332,7 +333,7 @@ export default function PaymentMethods() {
                   const isRefunded = payStatus === 'refunded'
                   const isFailed = payStatus === 'failed'
                   // What was actually charged (incl. any overgrown surcharge), else the booked price.
-                  const amount = Number((booking as any).final_price ?? (Number(booking.estimated_price || 0) + Number((booking as any).surcharge_amount || 0)))
+                  const amount = Number((booking as any).final_price ?? withSalesTax(Number(booking.estimated_price || 0) + Number((booking as any).surcharge_amount || 0), (booking as any).sales_tax_rate))
                   const date = booking.scheduled_date ? parseLocalDate(booking.scheduled_date) : null
                   return (
                     <Link

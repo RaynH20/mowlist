@@ -21,6 +21,7 @@ import PricingPage from './pages/PricingPage'
 import ServiceAreasPage from './pages/ServiceAreasPage'
 import SafetyPage from './pages/SafetyPage'
 import FAQPage from './pages/FAQPage'
+import HelpWidget from './components/HelpWidget'
 import ContactPage from './pages/ContactPage'
 import GuaranteePage from './pages/GuaranteePage'
 import CityPage from './pages/CityPage'
@@ -242,6 +243,7 @@ function AppRoutes({ RouterComponent = Router as unknown as RouterLike, prerende
           <Route path="*" element={<><Header /><div className="pt-32 pb-24 text-center px-4"><h1 className="text-3xl font-bold text-slate-900 mb-3">Page not found</h1><p className="text-slate-600 mb-6">That link doesn't go anywhere.</p><a href="/" className="inline-block bg-[#2E7D46] text-white px-6 py-3 rounded-lg font-semibold">Go to the home page</a></div><Footer /></>} />
         </Routes>
       </div>
+      {!prerender && <HelpWidget />}
     </RouterComponent>
   )
 }

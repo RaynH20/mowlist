@@ -49,7 +49,7 @@ export default function CityPage() {
         {/* Prices */}
         <section className="py-10">
           <h2 className="text-2xl font-bold text-slate-900 mb-2 text-center">{city.city} lawn mowing prices</h2>
-          <p className="text-slate-600 text-center mb-6">Price per visit. Weekly is the best deal. No booking fees.</p>
+          <p className="text-slate-600 text-center mb-6">Price per visit, plus 6% PA sales tax. Weekly is the best deal. No booking fees.</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {YARD_SIZES.map((y) => (
               <div key={y.id} className="rounded-xl border border-slate-200 p-5 text-center">

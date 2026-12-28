@@ -26,6 +26,7 @@ import GateCodeTip, { hadGateCode } from '../components/GateCodeTip'
 import CustomerPhotoViewer from '../components/CustomerPhotoViewer'
 import AddonBadges from '../components/AddonBadges'
 import ErrorBoundary from '../components/ErrorBoundary'
+import { withSalesTax } from '../lib/salesTax'
 
 const STAGE_INDEX: Record<JobStage, number> = {
   finding: 0, scheduled: 1, happening: 2, review: 3, done: 4, problem: -1, cancelled: -1,
@@ -100,7 +101,7 @@ export default function LiveJobPage() {
   const dateLabel = date
     ? date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
     : 'Earliest available'
-  const price = Number(booking.final_price ?? (Number(booking.estimated_price) + Number(booking.surcharge_amount || 0)))
+  const price = Number(booking.final_price ?? withSalesTax(Number(booking.estimated_price) + Number(booking.surcharge_amount || 0), booking.sales_tax_rate))
   const held = booking.payment_status === 'authorized'
 
   const handleCancel = async () => {

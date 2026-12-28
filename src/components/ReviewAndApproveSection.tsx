@@ -3,6 +3,7 @@ import {
   Shield, Timer, AlertTriangle, ThumbsUp, ThumbsDown, Loader2,
 } from 'lucide-react'
 import { getEscrowStatus, customerApproveBooking, customerDisputeBooking } from '../lib/api'
+import { salesTaxOf, withSalesTax } from '../lib/salesTax'
 
 /**
  * ReviewAndApproveSection — shown only for `pending_review` bookings.
@@ -57,7 +58,9 @@ export default function ReviewAndApproveSection({
 
   const autoCaptureAt = escrow?.auto_capture_at ? new Date(escrow.auto_capture_at).getTime() : null
   const surcharge = Number((booking as any).surcharge_amount || 0)
-  const chargeTotal = Number(booking.estimated_price || 0) + surcharge
+  const taxRate = Number((booking as any).sales_tax_rate || 0)
+  const salesTax = salesTaxOf(Number(booking.estimated_price || 0) + surcharge, taxRate)
+  const chargeTotal = withSalesTax(Number(booking.estimated_price || 0) + surcharge, taxRate)
   const msRemaining = autoCaptureAt ? autoCaptureAt - now : 0
   const hoursRemaining = Math.max(0, msRemaining / 3_600_000)
   const minutesRemaining = Math.max(0, Math.floor((msRemaining % 3_600_000) / 60_000))
@@ -248,7 +251,7 @@ export default function ReviewAndApproveSection({
               <h3 className="text-lg font-semibold text-slate-900">Approve and pay?</h3>
             </div>
             <p className="text-sm text-slate-600 mb-1">
-              Your card is charged <strong>${chargeTotal.toFixed(2)}</strong>{surcharge > 0 && <> (includes the ${surcharge.toFixed(2)} overgrown surcharge)</>}{' '}
+              Your card is charged <strong>${chargeTotal.toFixed(2)}</strong>{(surcharge > 0 || salesTax > 0) && <> (includes {[surcharge > 0 && `the $${surcharge.toFixed(2)} overgrown surcharge`, salesTax > 0 && `$${salesTax.toFixed(2)} PA sales tax`].filter(Boolean).join(' and ')})</>}{' '}
               and {proName} is paid.
             </p>
             <p className="text-sm text-slate-500 mb-5">

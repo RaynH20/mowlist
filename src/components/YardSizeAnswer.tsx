@@ -63,7 +63,7 @@ export default function YardSizeAnswer({ booking, proName, onDone }: { booking: 
       {!isOver && newPrice != null && (
         <p className="text-sm text-slate-800 mt-3">
           New price: <span className="font-semibold">${newPrice.toFixed(2)}</span> <span className="text-slate-500">(was ${oldPrice.toFixed(2)})</span>
-          {booking.plan_id ? '. Your plan’s next visits will use this size too.' : '.'}
+          {Number(booking.sales_tax_rate || 0) > 0 ? ' plus PA sales tax' : ''}{booking.plan_id ? '. Your plan’s next visits will use this size too.' : '.'}
         </p>
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">

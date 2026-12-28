@@ -64,7 +64,7 @@ serve(async (req) => {
   if (!bookingId) return json({ error: 'Missing booking.' }, 400)
 
   const { data: b } = await db.from('bookings')
-    .select('id, customer_id, plan_id, booking_status, yard_size_category, service_frequency, estimated_price, overgrown_surcharge_max, payment_intent_id, size_flag_to, size_flag_status')
+    .select('id, customer_id, plan_id, booking_status, yard_size_category, service_frequency, estimated_price, overgrown_surcharge_max, payment_intent_id, size_flag_to, size_flag_status, sales_tax_rate')
     .eq('id', bookingId).maybeSingle()
   if (!b || b.customer_id !== user.id) return json({ error: 'Mow not found.' }, 404)
   if (b.size_flag_status !== 'pending' || !b.size_flag_to) return json({ error: 'There is no size change waiting on this mow.' }, 409)
@@ -93,7 +93,10 @@ serve(async (req) => {
 
   // 1) New hold for the new amount.
   const p = new URLSearchParams()
-  p.append('amount', String(Math.round((newPrice + newCap) * 100)))
+  // PA sales tax on top; the pro's pay is on the pre-tax price.
+  const taxRate = Math.max(0, Number((b as any).sales_tax_rate || 0))
+  const preTaxCents = Math.round((newPrice + newCap) * 100)
+  p.append('amount', String(preTaxCents + Math.round(preTaxCents * taxRate)))
   p.append('currency', 'usd')
   p.append('customer', String(customer))
   p.append('payment_method', String(paymentMethod))

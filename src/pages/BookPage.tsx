@@ -8,6 +8,7 @@ import { ADDON_CATALOG, ADDON_BY_ID, calculateAddonTotal, calculatePlatformFee, 
 import { geocodeAddress } from '../lib/geocode'
 import { getCustomerFavorites, type Favorite } from '../lib/api'
 import { YARD_SIZES, getBasePrice, calculateQuoteTotal } from '../lib/pricing'
+import { useSalesTaxRate, salesTaxOf, withSalesTax, taxPercentLabel } from '../lib/salesTax'
 import { YARD_AREAS, DEFAULT_YARD_AREAS, normalizeAreas, areasSummary } from '../lib/yardAreas'
 import { suggestSize, SIZE_NAME, type LotType, type MowTime } from '../lib/yardSize'
 import { lookupZip } from '../lib/serviceAreas'
@@ -490,6 +491,8 @@ export default function BookPage() {
 
   // Prices come from src/lib/pricing.ts (same table as the Pricing page);
   // add-on prices come from src/lib/addons.ts.
+  // MowList only serves PA today; the database stamps the real rate on the booking.
+  const taxRate = useSalesTaxRate('PA')
   const calculatePrice = () =>
     calculateQuoteTotal(formData.lawnSize, formData.frequency, formData.selectedAddons) ?? 0
 
@@ -1073,6 +1076,9 @@ export default function BookPage() {
                     <span className="font-bold text-slate-800 text-sm">Your price</span>
                     <span className="font-extrabold text-[#2E7D46] text-xl">${calculatePrice()}<span className="text-xs font-semibold text-slate-500">/visit</span></span>
                   </div>
+                  {taxRate > 0 && (
+                    <p className="text-right text-[11px] text-slate-500 mt-0.5">+ ${salesTaxOf(calculatePrice(), taxRate).toFixed(2)} PA sales tax</p>
+                  )}
                 </div>
               ) : (
                 <div className="mb-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
@@ -1581,9 +1587,15 @@ export default function BookPage() {
                   <span className="font-semibold text-slate-500">When you pay</span>
                   <span className="font-bold text-slate-800 text-right">Card held, charged only after you approve the work</span>
                 </div>
+                {taxRate > 0 && (
+                  <div className="flex justify-between py-2 border-b border-slate-100">
+                    <span className="font-semibold text-slate-500">PA sales tax ({taxPercentLabel(taxRate)})</span>
+                    <span className="font-bold text-slate-800">${salesTaxOf(calculatePrice(), taxRate).toFixed(2)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between py-3 border-t border-slate-100 mt-2 text-sm">
                   <span className="font-bold text-slate-800">Total Price</span>
-                  <span className="font-extrabold text-[#2E7D46] text-base">${calculatePrice()}</span>
+                  <span className="font-extrabold text-[#2E7D46] text-base">${withSalesTax(calculatePrice(), taxRate).toFixed(2)}</span>
                 </div>
               </div>
 
@@ -1598,7 +1610,7 @@ export default function BookPage() {
                 <span className="text-xs text-amber-900 leading-relaxed">
                   <span className="font-bold">I understand the overgrown-lawn fee.</span> Most lawns never need it.
                   If my grass turns out to be over {OVERGROWN_HEIGHT_INCHES} inches when the pro arrives, the mow costs{' '}
-                  <span className="font-bold">${overgrownCap} more</span>. The pro must photograph it first, and I can
+                  <span className="font-bold">${overgrownCap} more</span>{taxRate > 0 ? ' plus tax' : ''}. The pro must photograph it first, and I can
                   dispute it before I'm charged. My card hold includes this amount, but I'm only charged if it applies.
                 </span>
               </label>

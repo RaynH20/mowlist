@@ -1,0 +1,224 @@
+{
+  "updated": "2026-12-27",
+  "contact": "Use the Contact page at mowlist.com/contact or email contact@mowlist.com. A real person replies within 24 hours.",
+  "sections": [
+    {
+      "id": "booking",
+      "title": "Booking and prices",
+      "items": [
+        {
+          "q": "How does MowList work?",
+          "a": "Pick your yard size, the parts of the yard you want mowed and a date, and you see the full price right away. A local pro claims the job, mows, and sends before and after photos of each part of your yard. Your card is held, not charged, and you pay only after you approve the work."
+        },
+        {
+          "q": "How much does a mow cost?",
+          "a": "Per visit, before tax. Small yard (under 5,000 sq ft): $35 weekly, $42 every 2 weeks, $55 one-time. Medium (5,000 to 10,000 sq ft): $45 weekly, $52 every 2 weeks, $65 one-time. Large (10,000 to 20,000 sq ft): $60 weekly, $70 every 2 weeks, $85 one-time. Weekly costs less per visit because the grass is shorter each time."
+        },
+        {
+          "q": "Is there sales tax?",
+          "a": "Yes. Pennsylvania charges 6% sales tax on lawn care. It's shown as its own line before you book and on your receipt. Tips are not taxed."
+        },
+        {
+          "q": "Are there booking fees or contracts?",
+          "a": "No booking fees and no contracts. The price you see is the price, plus tax. Stop a plan or skip a visit anytime."
+        },
+        {
+          "q": "What add-ons can I get?",
+          "a": "Edging $10, bag clippings $10, hedge trimming $40 and leaf cleanup $50 (light fall cleanup; heavy cleanups may need a quote). Blowing off your driveway and walkways is always included."
+        },
+        {
+          "q": "Do you do fertilizing or weed control?",
+          "a": "No. MowList doesn't offer fertilizing, weed control or any chemical treatments."
+        },
+        {
+          "q": "I don't know my yard size.",
+          "a": "Use the \"Not sure of your size?\" helper when you book. It asks a couple of quick questions and picks the size for you. If your pro finds the yard is bigger than booked, they show you a photo and you choose: approve the new price, or keep your booking as it is."
+        },
+        {
+          "q": "What if my pro says my yard is bigger than I booked?",
+          "a": "Your pro takes a Before photo and asks you to approve the right size. If you approve, your card hold moves to the new price. If you keep the booked size, your pro either mows at the booked price or hands the job back to another pro. You're never charged more without saying yes."
+        },
+        {
+          "q": "My lawn is really big. Can I book it?",
+          "a": "Lawns up to 20,000 sq ft (about half an acre) can be booked online. For bigger lawns or commercial properties, tell us about your property on the Contact page and we'll let you know when a pro can take it."
+        },
+        {
+          "q": "Which parts of my yard get mowed?",
+          "a": "Front and back are picked by default. You can add or remove front, back and side yards when you book. Your pro photographs each part you picked."
+        },
+        {
+          "q": "How soon can I book?",
+          "a": "Any date that has an open time, with the start at least 2 hours from now."
+        },
+        {
+          "q": "Where does MowList work?",
+          "a": "Northeast Pennsylvania: Wilkes-Barre, Scranton, Kingston, Mountain Top, Pittston and Hazleton. More areas will follow."
+        },
+        {
+          "q": "What is the overgrown-lawn fee?",
+          "a": "If your grass is over 9 inches when the pro arrives, the mow costs more, up to half the mow price (plus tax). You agree to it when booking. Your pro must photograph the grass first, and you can dispute it before you're charged. Most lawns never need it."
+        }
+      ]
+    },
+    {
+      "id": "paying",
+      "title": "Paying",
+      "items": [
+        {
+          "q": "When is my card charged?",
+          "a": "Your card is held when you book, not charged. You're charged when you approve the finished mow, or automatically 24 hours after your pro finishes if you don't report a problem. Any part of the hold you don't use is released."
+        },
+        {
+          "q": "Why is my hold higher than the price?",
+          "a": "If you agreed to the overgrown-lawn fee, the hold includes the most that fee could be, plus tax. You're only charged the fee if it applies. The rest is released."
+        },
+        {
+          "q": "My visit is more than 5 days away. When is my card held?",
+          "a": "Card holds expire after about a week, so for visits more than 5 days out we save your card and hold it automatically 2 days before the visit."
+        },
+        {
+          "q": "How do I pay?",
+          "a": "With a debit or credit card, through Stripe. You can add or remove cards in Payment methods on your account."
+        },
+        {
+          "q": "Where's my receipt?",
+          "a": "Stripe emails a receipt when you're charged. You can also see your mows and what you paid in your account."
+        },
+        {
+          "q": "Can I tip my pro?",
+          "a": "Yes. After you approve a mow, add a tip of $1 to $100 on the job page. 100% goes to your pro, charged to the card you used for the mow."
+        }
+      ]
+    },
+    {
+      "id": "mow-day",
+      "title": "On mow day",
+      "items": [
+        {
+          "q": "Do I need to be home?",
+          "a": "No. Most customers aren't. You can follow the job live and you'll get before and after photos when it's done."
+        },
+        {
+          "q": "How do I give my pro a gate code?",
+          "a": "Add it when you book. It's kept private and only shown to your pro on the day of the job, until the mow is done."
+        },
+        {
+          "q": "What if it rains?",
+          "a": "If it's too wet to mow safely, your pro may come a day or two later. If your pro misses your date, your job goes to other local pros for the earliest opening. You're never charged for a mow that didn't happen, and you can cancel free until a pro is on the way."
+        },
+        {
+          "q": "What if my pro doesn't show up?",
+          "a": "If your pro misses the scheduled date, we send your job to other local pros for the earliest opening. You aren't charged for a visit that didn't happen, and you can still cancel free."
+        }
+      ]
+    },
+    {
+      "id": "problems",
+      "title": "Cancelling, problems and refunds",
+      "items": [
+        {
+          "q": "How do I cancel?",
+          "a": "One tap on the mow's page in My Mows. It's free until your pro is on the way, and the card hold is released right away. After your pro is on the way, cancelling costs a $15 trip fee that goes to the pro for their time and gas. Once mowing has started, use Get help instead."
+        },
+        {
+          "q": "What if I'm not happy with the mow?",
+          "a": "Tap Dispute on the job within the 24-hour review window and say what was missed. You aren't charged while it's open, and your pro comes back to fix it at no extra cost. If the redo doesn't fix it, or your pro can't come back, MowList cancels the charge. That's the MowList Guarantee."
+        },
+        {
+          "q": "How do refunds work?",
+          "a": "Because you're charged only after you approve, most problems are fixed before any money moves. If you were charged and something went wrong, contact us. Refunds go back to the card you used and usually show up in 5 to 10 business days."
+        },
+        {
+          "q": "Can I dispute the overgrown-lawn fee?",
+          "a": "Yes. Your pro has to photograph the grass first. Dispute it from the job page before you approve."
+        }
+      ]
+    },
+    {
+      "id": "plans",
+      "title": "Plans and choosing your pro",
+      "items": [
+        {
+          "q": "How do weekly and every-2-weeks plans work?",
+          "a": "Pick weekly or every 2 weeks and each visit is scheduled for you. There's no monthly plan, because grass gets too long in a month here. Stop your plan anytime."
+        },
+        {
+          "q": "Can I skip a visit?",
+          "a": "Yes. Cancel that visit free before your pro is on the way. Your plan keeps going after it."
+        },
+        {
+          "q": "Can I keep the same pro?",
+          "a": "Yes. After a mow, tap Make them your regular pro and they get first chance at your next visits."
+        },
+        {
+          "q": "Can I try a different pro?",
+          "a": "Yes. After any mow, tap Try someone new next time and your next visit goes to other pros. You can also block a pro so they never get your jobs again."
+        },
+        {
+          "q": "Are the pros checked?",
+          "a": "Pros verify their identity through Stripe before they can be paid, and customers rate them after every job. Background and insurance checks are coming soon."
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "title": "Your account",
+      "items": [
+        {
+          "q": "How do I change my profile picture?",
+          "a": "Go to Account settings, then pick one of the ready-made pictures or upload your own photo."
+        },
+        {
+          "q": "I forgot my password.",
+          "a": "Use Forgot password on the sign-in page and we'll email you a link to set a new one."
+        },
+        {
+          "q": "How do I contact MowList?",
+          "a": "Use the Contact page or email contact@mowlist.com. A real person replies within 24 hours."
+        }
+      ]
+    },
+    {
+      "id": "pros",
+      "title": "For lawn care pros",
+      "items": [
+        {
+          "q": "How much do pros make?",
+          "a": "Pros keep 85% of each job's price (90% for founding pros). There are no sign-up fees or lead fees. Tips are 100% yours. MowList pays the card processing fees."
+        },
+        {
+          "q": "How do I get paid?",
+          "a": "Through Stripe. When the customer approves the mow, or 24 hours after you finish, your pay is sent to your Stripe account. Stripe usually deposits it in about 2 business days; your first payout can take up to a week."
+        },
+        {
+          "q": "Do I pick my jobs?",
+          "a": "Yes. Take the jobs you want from the job board. Jobs are matched to your service area (15 miles by default) and your equipment."
+        },
+        {
+          "q": "Which jobs fit my equipment?",
+          "a": "Push and walk-behind mowers can take any yard size. Riding and zero-turn mowers skip yards with steep slopes or gates too narrow for your deck, so add your deck width on your profile."
+        },
+        {
+          "q": "What if the yard is bigger than booked?",
+          "a": "Take your Before photo, then use the yard-size check on the job. The customer approves the new price or keeps the booked size. If they keep it, mow at the booked price or hand the job back."
+        },
+        {
+          "q": "What if the grass is overgrown?",
+          "a": "If it's over 9 inches and the customer agreed to the overgrown fee, photograph it and add the fee. You're paid your share of it."
+        },
+        {
+          "q": "What if the customer cancels after I'm on my way?",
+          "a": "They pay a $15 trip fee and all of it goes to you."
+        },
+        {
+          "q": "Are taxes taken out of my pay?",
+          "a": "No. You're an independent business and report your own income. Stripe sends a 1099-K if you go over the IRS limit (more than $20,000 and more than 200 payments in a year). The PA sales tax customers pay is collected by MowList and isn't part of your pay."
+        },
+        {
+          "q": "When can I tap On my way?",
+          "a": "On the day of the job. You can't start a job before its scheduled date."
+        }
+      ]
+    }
+  ]
+}

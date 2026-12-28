@@ -64,7 +64,7 @@ export default function CancellationPage() {
             <div className="space-y-3">
               <div className="flex items-center gap-3 text-slate-600">
                 <RefreshCw className="text-[#2E7D46]" size={20} />
-                <span>Log into your account and navigate to "My Services"</span>
+                <span>Log into your account and open "My Mows"</span>
               </div>
               <div className="flex items-center gap-3 text-slate-600">
                 <Calendar className="text-[#2E7D46]" size={20} />
@@ -72,7 +72,7 @@ export default function CancellationPage() {
               </div>
               <div className="flex items-center gap-3 text-slate-600">
                 <CheckCircle className="text-[#2E7D46]" size={20} />
-                <span>You'll receive a confirmation email with refund details</span>
+                <span>The hold on your card is released right away</span>
               </div>
             </div>
           </section>
@@ -83,7 +83,7 @@ export default function CancellationPage() {
             <div className="flex items-start gap-3">
               <DollarSign className="text-[#2E7D46] mt-1 flex-shrink-0" size={20} />
               <div>
-                <p className="text-slate-600">Refunds are processed within 5-10 business days and returned to your original payment method. You'll receive an email confirmation once the refund is processed.</p>
+                <p className="text-slate-600">Because your card is only held, there is usually nothing to refund. If a hold has already been released, your bank may take a few days to show it.</p>
               </div>
             </div>
           </section>
@@ -92,7 +92,7 @@ export default function CancellationPage() {
           <section>
             <h2 className="text-xl font-bold text-slate-900 mb-4">Questions?</h2>
             <p className="text-slate-600 leading-relaxed">
-              If you have questions about our Cancellation Policy, please contact us at support@mowlist.com or visit our Contact page.
+              If you have questions about our Cancellation Policy, please contact us at contact@mowlist.com or visit our Contact page.
             </p>
           </section>
         </div>

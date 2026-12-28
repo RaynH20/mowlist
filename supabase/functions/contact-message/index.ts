@@ -38,6 +38,7 @@ const TOPICS: Record<string, string> = {
   suggestion: 'Idea or suggestion',
   business: 'Business, press or partnership',
   other: 'Something else',
+  help_chat: 'From the Help chat',
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -67,6 +68,8 @@ serve(async (req) => {
   let name = typeof body.name === 'string' ? body.name.trim().slice(0, 120) : ''
   let email = typeof body.email === 'string' ? body.email.trim().slice(0, 200) : ''
   const page = typeof body.page === 'string' ? body.page.slice(0, 200) : null
+  // Help chat: what they asked the helper before writing to a person.
+  const transcript = topic === 'help_chat' && typeof body.transcript === 'string' ? body.transcript.trim().slice(0, 6000) : ''
   if (!topic) return json({ error: 'Please choose what this is about.' }, 400)
   if (!message) return json({ error: 'Please write a message.' }, 400)
 
@@ -104,7 +107,7 @@ serve(async (req) => {
   }
 
   const { data: row, error: insErr } = await db.from('contact_messages')
-    .insert({ topic, name: name || null, email: email || null, message, user_id: userId, page, ip_hash: ipHash })
+    .insert({ topic, name: name || null, email: email || null, message: transcript ? `${message}\n\n--- Help chat ---\n${transcript}`.slice(0, 5000) : message, user_id: userId, page, ip_hash: ipHash })
     .select('id').single()
   if (insErr) {
     console.error('insert failed', insErr.message)
@@ -116,7 +119,7 @@ serve(async (req) => {
     const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#1B2E22">
 <p style="margin:0 0 4px"><b>${esc(TOPICS[topic])}</b></p>
 <p style="margin:0 0 12px;color:#5A5F5B">From: ${esc(who)}${userId ? ' (signed in)' : ''}${page ? ` · sent from ${esc(page)}` : ''}</p>
-<div style="white-space:pre-wrap;border-left:3px solid #2E7D46;padding-left:12px">${esc(message)}</div>
+<div style="white-space:pre-wrap;border-left:3px solid #2E7D46;padding-left:12px">${esc(message)}</div>${transcript ? `<p style="margin:16px 0 4px;color:#5A5F5B"><b>What they asked the Help chat first</b></p><div style="white-space:pre-wrap;font-size:13px;color:#5A5F5B;border-left:3px solid #CBD5E1;padding-left:12px">${esc(transcript)}</div>` : ''}
 <p style="margin:16px 0 0;color:#5A5F5B;font-size:13px">Message ${row.id}${email ? '. Reply to this email to answer them.' : '. No email given (anonymous suggestion).'}</p></div>`
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -131,6 +134,27 @@ serve(async (req) => {
     })
     if (res.ok) await db.from('contact_messages').update({ emailed: true }).eq('id', row.id)
     else console.error('resend', res.status, await res.text())
+
+    // Let them know it arrived. Fixed wording (never echoes their message),
+    // so the form can't be used to send spam to someone else.
+    if (email && topic !== 'suggestion') {
+      const ack = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: MAIL_FROM,
+          to: [email],
+          reply_to: CONTACT_TO,
+          subject: 'We got your message',
+          html: `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#1B2E22">
+<p>Hi${name ? ` ${esc(name.split(' ')[0])}` : ''},</p>
+<p>Thanks for writing to MowList. A real person will reply to this email within 24 hours.</p>
+<p>If it's about a mow that's happening now, open the mow's page on mowlist.com for live updates. You can also reply to this email to add anything.</p>
+<p style="color:#5A5F5B;font-size:13px">MowList · contact@mowlist.com</p></div>`,
+        }),
+      })
+      if (!ack.ok) console.error('resend ack', ack.status, await ack.text())
+    }
   }
 
   return json({ ok: true })
