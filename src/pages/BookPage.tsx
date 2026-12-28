@@ -1035,7 +1035,7 @@ export default function BookPage() {
                   <h3 className="font-bold text-slate-900 mb-1 text-sm">Add-ons <span className="text-slate-400 font-normal text-xs">(optional)</span></h3>
                   <p className="text-slate-400 text-[11px] mb-3">
                     {isRecurring
-                      ? 'Mowing, edging and blow-off are included. Bagging repeats every visit. Hedge trimming and leaf cleanup are for your first visit.'
+                      ? 'Mowing, edging and blow-off are included. Bagging repeats every visit. Hedge trimming and leaf cleanup are for your first visit. You can add them to any later visit from its page.'
                       : 'Added to this visit.'}
                   </p>
                   <div className="grid grid-cols-1 gap-2">
