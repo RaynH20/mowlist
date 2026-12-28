@@ -58,6 +58,22 @@ function normalizePasswordRecoveryPath() {
     (query.has('code') && type === 'recovery') ||
     (query.has('token_hash') && type === 'recovery')
 
+  // The Supabase client reads and clears the #access_token hash while the app
+  // still shows its loading spinner, before ResetPasswordPage mounts. Remember
+  // here, synchronously at startup, that a recovery link was opened (or failed).
+  try {
+    if (hasRecoveryCredentials) sessionStorage.setItem('mowlist-password-recovery', 'true')
+    const errCode = query.get('error_code') || hash.get('error_code')
+    const errText = query.get('error_description') || hash.get('error_description')
+    const onRecoveryPage =
+      window.location.pathname === '/reset-password' || window.location.pathname === '/auth/callback'
+    if (onRecoveryPage && (errCode || errText)) {
+      sessionStorage.setItem('mowlist-recovery-error', errCode || errText || 'error')
+    }
+  } catch {
+    // sessionStorage unavailable: the page falls back to the URL
+  }
+
   if (
     hasRecoveryCredentials &&
     window.location.pathname !== '/reset-password' &&

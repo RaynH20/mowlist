@@ -35,7 +35,14 @@ export default function ResetPasswordPage() {
     const code = query.get('code')
     const tokenHash = query.get('token_hash')
     const callbackError = query.get('error_description') || hash.get('error_description')
-    const callbackErrorCode = query.get('error_code') || hash.get('error_code')
+    let storedError: string | null = null
+    try {
+      storedError = sessionStorage.getItem('mowlist-recovery-error')
+      sessionStorage.removeItem('mowlist-recovery-error')
+    } catch {
+      storedError = null
+    }
+    const callbackErrorCode = query.get('error_code') || hash.get('error_code') || storedError
     const hasIncomingRecovery =
       Boolean(callbackError || callbackErrorCode) ||
       type === 'recovery' ||
