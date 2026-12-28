@@ -134,7 +134,7 @@ serve(async (req) => {
     // charged with no booking behind it.
     const { data: booking, error: bookingErr } = await supabaseAdmin
       .from('bookings')
-      .select('id, customer_id, booking_status, payment_status, estimated_price, overgrown_surcharge_max, payment_intent_id, sales_tax_rate')
+      .select('id, customer_id, booking_status, payment_status, estimated_price, overgrown_surcharge_max, payment_intent_id, sales_tax_rate, discount_amount')
       .eq('id', booking_id)
       .maybeSingle()
 
@@ -186,7 +186,13 @@ serve(async (req) => {
     // PA sales tax (rate stamped on the booking by the database) is added on
     // top. The pro's payout and MowList's fee are always on the pre-tax price.
     const taxRate = Math.max(0, Number((booking as any).sales_tax_rate || 0))
-    const preTaxHoldCents = baseCents + Math.round(surchargeCap * 100)
+    // A friend's code or MowBucks lowers what the customer pays (before tax).
+    // MowList covers it: the pro is still paid on the full price.
+    const discountCents = Math.min(
+      Math.max(0, Math.round(Number((booking as any).discount_amount || 0) * 100)),
+      Math.max(0, baseCents - 100),
+    )
+    const preTaxHoldCents = baseCents - discountCents + Math.round(surchargeCap * 100)
     const amountInCents = preTaxHoldCents + Math.round(preTaxHoldCents * taxRate)
 
     const email = customer_email || authData.user.email || ''
@@ -215,6 +221,7 @@ serve(async (req) => {
     // See capture-payment edge function for the actual capture.
     params.append('capture_method', 'manual')
     params.append('metadata[sales_tax_rate]', String(taxRate))
+    if (discountCents > 0) params.append('metadata[discount_cents]', String(discountCents))
     params.append('automatic_payment_methods[enabled]', 'true')
 
     if (payment_method_id) {

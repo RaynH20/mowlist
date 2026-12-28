@@ -186,9 +186,12 @@ serve(async (req) => {
         // The hold includes PA sales tax; the fee estimate is on the pre-tax part.
         const holdRate = Math.max(0, Number(pi.metadata?.sales_tax_rate || 0))
         const holdPreTax = holdRate > 0 ? Math.round(pi.amount / (1 + holdRate)) : pi.amount
-        const platformFeeCents = Math.round(holdPreTax * PLATFORM_FEE_PERCENT / 100)
+        // A discount (metadata.discount_cents) is covered by MowList; the pro's
+        // share is on the full price.
+        const holdFull = holdPreTax + Math.max(0, Number(pi.metadata?.discount_cents || 0))
+        const platformFeeCents = Math.round(holdFull * PLATFORM_FEE_PERCENT / 100)
         const platformFee = platformFeeCents / 100
-        const proPayout = (holdPreTax - platformFeeCents) / 100
+        const proPayout = (holdFull - platformFeeCents) / 100
 
         // Stripe can deliver events out of order. Never move a row that is
         // already captured, released or refunded back to 'authorized'.
@@ -301,9 +304,13 @@ serve(async (req) => {
         // Same split as capture-payment: price + PA sales tax.
         const preTaxCents = taxRate > 0 ? Math.round(receivedCents / (1 + taxRate)) : receivedCents
         const salesTax = (receivedCents - preTaxCents) / 100
-        const platformFeeCents = Math.round(preTaxCents * feePercent / 100)
+        // A friend's code / MowBucks discount is covered by MowList: the pro's
+        // share is on the full price (same as capture-payment).
+        const discountCents = pi.metadata?.kind === 'trip_fee' ? 0 : Math.max(0, Number(pi.metadata?.discount_cents || 0))
+        const fullCents = preTaxCents + discountCents
+        const platformFeeCents = Math.round(fullCents * feePercent / 100)
         const platformFee = platformFeeCents / 100
-        const proPayout = (preTaxCents - platformFeeCents) / 100
+        const proPayout = (fullCents - platformFeeCents) / 100
 
         // Update or insert payment record
         const { error: dbErr2 } = await supabaseAdmin.from('payments').upsert(

@@ -206,7 +206,8 @@ serve(async (req) => {
   const jobUrl = `${SITE_URL}/job/${b.id}`
   const proUrl = `${SITE_URL}/pro/available?booking=${b.id}`
   // Customer price includes PA sales tax (round(cents × rate), same as the charge).
-  const preTaxCents = Math.round((Number(b.estimated_price) + Number(b.surcharge_amount || 0)) * 100)
+  const fullCents = Math.round((Number(b.estimated_price) + Number(b.surcharge_amount || 0)) * 100)
+  const preTaxCents = fullCents - Math.min(Math.max(0, Math.round(Number(b.discount_amount || 0) * 100)), Math.max(0, fullCents - 100))
   const withTaxCents = preTaxCents + Math.round(preTaxCents * Math.max(0, Number(b.sales_tax_rate || 0)))
   const price = Number(b.final_price ?? withTaxCents / 100).toFixed(2)
   const payout = Number(b.provider_payout_amount || 0).toFixed(2)

@@ -10,6 +10,7 @@ import { calculateAddonTotal, hydrateAddons } from '../lib/addons'
 import { salesTaxOf, withSalesTax, taxPercentLabel } from '../lib/salesTax'
 import PlatformDisclaimer from '../components/PlatformDisclaimer'
 import { reportError } from '../lib/errorReporting'
+import { applyMyMowBucks, applyReferralCode, forgetReferralCode, storedReferralCode } from '../lib/referrals'
 import {
   createPaymentIntent,
   createSetupIntent,
@@ -132,9 +133,13 @@ function CheckoutForm() {
     : 0
   // PA sales tax, stamped on the booking by the database.
   const taxRate = isPayingExisting && existingBooking ? Number((existingBooking as any).sales_tax_rate || 0) : 0
-  const salesTax = salesTaxOf(total, taxRate)
-  const totalWithTax = withSalesTax(total, taxRate)
-  const holdAmount = withSalesTax(total + surchargeCap, taxRate)
+  // Friend's code or MowBucks (migration 55): comes off before tax. MowList
+  // pays it; the pro's pay doesn't change.
+  const discount = isPayingExisting && existingBooking
+    ? Math.min(Math.max(0, Number(existingBooking.discount_amount || 0)), Math.max(0, total - 1)) : 0
+  const salesTax = salesTaxOf(total - discount, taxRate)
+  const totalWithTax = withSalesTax(total - discount, taxRate)
+  const holdAmount = withSalesTax(total - discount + surchargeCap, taxRate)
   const surchargeWithTax = withSalesTax(surchargeCap, taxRate)
 
   // Add-ons the customer picked at booking time. BookPage already rolled their
@@ -163,6 +168,55 @@ function CheckoutForm() {
   const alreadyHandled = !!existingBooking && (
     ['authorized', 'captured'].includes(existingBooking.payment_status) || existingBooking.hold_scheduled
   )
+
+  // Discounts: a friend's code saved from a /r/CODE link is tried first;
+  // otherwise any MowBucks are used automatically.
+  const [codeInput, setCodeInput] = useState('')
+  const [codeError, setCodeError] = useState('')
+  const [applyingCode, setApplyingCode] = useState(false)
+  const [autoDiscountTried, setAutoDiscountTried] = useState(false)
+  const canDiscount = !!existingBooking && !alreadyHandled && !existingBooking.payment_intent_id
+  const setBookingDiscount = (amount: number, source: string) => {
+    if (amount > 0) setExistingBooking((b: any) => (b ? { ...b, discount_amount: amount, discount_source: source } : b))
+  }
+  useEffect(() => {
+    if (!existingBooking || autoDiscountTried || !canDiscount) return
+    setAutoDiscountTried(true)
+    if (Number(existingBooking.discount_amount || 0) > 0) return
+    const saved = storedReferralCode()
+    ;(async () => {
+      if (saved) {
+        try {
+          const d = await applyReferralCode(existingBooking.id, saved)
+          setBookingDiscount(d, 'referral')
+          forgetReferralCode()
+          return
+        } catch (e) {
+          setCodeInput(saved)
+          setCodeError((e as Error).message)
+        }
+      }
+      try {
+        const used = await applyMyMowBucks(existingBooking.id)
+        setBookingDiscount(used, 'mowbucks')
+      } catch { /* no MowBucks */ }
+    })()
+  }, [existingBooking, autoDiscountTried, canDiscount])
+
+  const handleApplyCode = async () => {
+    if (!existingBooking || !codeInput.trim()) return
+    setApplyingCode(true)
+    setCodeError('')
+    try {
+      const d = await applyReferralCode(existingBooking.id, codeInput)
+      setBookingDiscount(d, 'referral')
+      forgetReferralCode()
+    } catch (e) {
+      setCodeError((e as Error).message)
+    } finally {
+      setApplyingCode(false)
+    }
+  }
 
   // Load saved payment methods
   useEffect(() => {
@@ -451,6 +505,47 @@ function CheckoutForm() {
                 </div>
               </div>
 
+              {/* Friend's code / MowBucks */}
+              {isPayingExisting && existingBooking && (discount > 0 || canDiscount) && (
+                <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-5">
+                  {discount > 0 ? (
+                    <div className="flex items-center gap-3 rounded-lg bg-green-50 border border-green-200 p-3">
+                      <Check size={18} className="text-[#2E7D46] flex-shrink-0" />
+                      <p className="text-sm text-green-900">
+                        <span className="font-semibold">${discount.toFixed(2)} off</span>{' '}
+                        {existingBooking.discount_source === 'mowbucks' ? 'with your MowBucks' : "with your friend's code"}
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <label htmlFor="ref-code" className="font-semibold text-slate-900 block mb-2">Have a friend's code?</label>
+                      <div className="flex gap-2">
+                        <input
+                          id="ref-code"
+                          value={codeInput}
+                          onChange={(e) => { setCodeInput(e.target.value.toUpperCase()); setCodeError('') }}
+                          placeholder="e.g. JANE7K2Q"
+                          autoComplete="off"
+                          autoCapitalize="characters"
+                          className="flex-1 min-w-0 px-3 py-2.5 border border-slate-200 rounded-lg uppercase tracking-wide focus:outline-none focus:ring-2 focus:ring-green-200"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleApplyCode}
+                          disabled={applyingCode || !codeInput.trim()}
+                          className="px-4 py-2.5 rounded-lg bg-slate-900 text-white font-semibold text-sm disabled:opacity-50"
+                        >
+                          {applyingCode ? <Loader2 size={16} className="animate-spin" /> : 'Apply'}
+                        </button>
+                      </div>
+                      {codeError
+                        ? <p className="text-sm text-red-600 mt-2">{codeError}</p>
+                        : <p className="text-xs text-slate-500 mt-2">New to MowList? A friend's code takes $10 off your first mow.</p>}
+                    </>
+                  )}
+                </div>
+              )}
+
               {/* Payment method selector */}
               <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-5">
                 <h2 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
@@ -676,6 +771,12 @@ function CheckoutForm() {
                           <span className="text-slate-900">${a.price.toFixed(2)}</span>
                         </div>
                       ))}
+                      {discount > 0 && (
+                        <div className="flex justify-between">
+                          <span className="text-[#2E7D46]">{existingBooking.discount_source === 'mowbucks' ? 'MowBucks' : "Friend's code"}</span>
+                          <span className="text-[#2E7D46]">−${discount.toFixed(2)}</span>
+                        </div>
+                      )}
                       {salesTax > 0 && (
                         <div className="flex justify-between">
                           <span className="text-slate-600">PA sales tax ({taxPercentLabel(taxRate)})</span>

@@ -8,6 +8,7 @@ import { supabase } from '../../lib/supabase'
 import { getProEarningsBreakdown, type ProBookingWithDetails, type TripFee } from '../../lib/proDashboard'
 import { yardSizeLabel } from '../../lib/labels'
 import { parseLocalDate } from '../../lib/dates'
+import ReferralCard from '../../components/ReferralCard'
 import JobPhotoGallery from '../../components/JobPhotoGallery'
 import JobReceipt, { jobNumber } from '../../components/pro/JobReceipt'
 
@@ -102,6 +103,10 @@ export default function ProEarnings() {
         <p className="text-green-100 text-sm mt-2">
           {earnings.completedJobs.length} completed job{earnings.completedJobs.length === 1 ? '' : 's'}
         </p>
+      </div>
+
+      <div className="mb-6">
+        <ReferralCard variant="pro" />
       </div>
 
       {/* Time-window stats */}
