@@ -66,7 +66,7 @@ export default function HomePage() {
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-[1.05] tracking-tight mb-6">
               Your lawn,
               <br />
-              <span className="text-[#3E9B55]">professionally mowed.</span>
+              <span>professionally mowed.</span>
             </h1>
 
             <p className="text-lg md:text-xl text-slate-200 mb-8 max-w-2xl leading-relaxed">
