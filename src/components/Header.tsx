@@ -53,7 +53,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav className="hidden lg:flex items-center space-x-6 xl:space-x-8 whitespace-nowrap">
             <Link to="/how-it-works" className="text-slate-600 hover:text-[#2E7D46] transition-colors font-medium">
               How It Works
             </Link>
@@ -69,7 +69,7 @@ export default function Header() {
           </nav>
 
           {/* CTA Buttons */}
-          <div className="hidden md:flex items-center space-x-3">
+          <div className="hidden lg:flex items-center space-x-3 whitespace-nowrap">
             {user ? (
               <>
                 <Link
@@ -142,7 +142,7 @@ export default function Header() {
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2.5 -mr-2"
+            className="lg:hidden p-2.5 -mr-2"
             aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
@@ -152,7 +152,7 @@ export default function Header() {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden py-4 border-t max-h-[calc(100vh-4rem)] overflow-y-auto">
+          <div className="lg:hidden py-4 border-t max-h-[calc(100vh-4rem)] overflow-y-auto">
             <nav className="flex flex-col space-y-1">
               <Link
                 to="/how-it-works"
