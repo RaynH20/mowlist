@@ -1,10 +1,12 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Menu, X, LogOut, User } from 'lucide-react'
 import { useState, useRef, useEffect } from 'react'
 import { useAuth } from '../lib/auth-context'
 import Logo from './Logo'
 
 export default function Header() {
+  const { pathname } = useLocation()
+  const isForPros = pathname.replace(/\/+$/, '') === '/for-pros'
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [loginDropdownOpen, setLoginDropdownOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -47,7 +49,7 @@ export default function Header() {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center">
-            <Logo className="text-[28px]" />
+            <Logo className="text-[28px]" pro={isForPros} />
           </Link>
 
           {/* Desktop Navigation */}
