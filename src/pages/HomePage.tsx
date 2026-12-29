@@ -40,6 +40,19 @@ export default function HomePage() {
 
   return (
     <div className="bg-white">
+      {/* Pro strip: lets mowers see there's a page for them without opening the menu */}
+      <Link
+        to="/for-pros"
+        className="group block mt-16 bg-[#1E40AF] hover:bg-[#1E3A8A] text-white transition-colors"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-center gap-2 text-sm sm:text-[15px] font-medium text-center">
+          <span>Have a mower? Pick your jobs and get paid after every mow.</span>
+          <span className="inline-flex items-center gap-1 font-bold underline-offset-2 group-hover:underline whitespace-nowrap">
+            Become a pro <ArrowRight size={16} aria-hidden="true" />
+          </span>
+        </div>
+      </Link>
+
       {/* ================================================================
           HERO — full-width with background image, dark overlay
           ================================================================ */}
