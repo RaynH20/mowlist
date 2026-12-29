@@ -64,13 +64,13 @@ export default function HomePage() {
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-[1.05] tracking-tight mb-6">
-              See your mowed lawn.
+              Your lawn,
               <br />
-              <span>Then pay.</span>
+              <span>professionally mowed.</span>
             </h1>
 
             <p className="text-lg md:text-xl text-slate-200 mb-8 max-w-2xl leading-relaxed">
-              A local pro mows, sends you photos of the finished lawn, and you get 24 hours to approve. Upfront prices, no contracts, booked in about a minute.
+              Book a local lawn pro in 60 seconds. Flat pricing, no contracts, no surprises — just a great-looking yard.
             </p>
 
             {/* CTAs + zip */}
