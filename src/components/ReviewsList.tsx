@@ -1,8 +1,8 @@
+import { Avatar } from '../lib/avatars'
 import { Star, Loader2, AlertCircle, Flag } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { getReviewsForProvider, type Review } from '../lib/api'
 import StarRating from './StarRating'
-import ProAvatar from './ProAvatar'
 import DisputeReviewModal from './DisputeReviewModal'
 
 interface ReviewsListProps {
@@ -86,19 +86,7 @@ export default function ReviewsList({
     <div className={`space-y-3 ${className}`}>
       {reviews.map((review) => (
         <div key={review.id} className="flex items-start gap-3">
-          {review.customer_avatar_url ? (
-            <img
-              src={review.customer_avatar_url}
-              alt={review.customer_name || 'Customer'}
-              className="w-8 h-8 rounded-full object-cover flex-shrink-0"
-            />
-          ) : (
-            <ProAvatar
-              imageUrl={null}
-              name={review.customer_name}
-              size="sm"
-            />
-          )}
+          <Avatar url={review.customer_avatar_url} name={review.customer_name || 'Customer'} tone="light" className="w-8 h-8" textClass="text-[10px]" emojiClass="text-base" />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap mb-0.5">
               <p className="text-sm font-medium text-slate-900 truncate">
