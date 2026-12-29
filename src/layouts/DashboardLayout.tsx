@@ -140,7 +140,7 @@ export default function DashboardLayout() {
       )}
 
       {/* Desktop sidebar - always visible */}
-      <aside className="w-64 bg-[#1F5135] text-white hidden md:block fixed h-full flex flex-col">
+      <aside className="w-64 bg-[#1F5135] text-white hidden md:flex fixed h-full flex-col">
         {sidebarContent}
       </aside>
 

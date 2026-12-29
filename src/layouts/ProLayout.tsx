@@ -61,14 +61,6 @@ export default function ProLayout() {
           <Link to="/" className="flex items-center" onClick={() => setIsMobileMenuOpen(false)}>
             <Logo variant="white" pro className="text-[24px]" />
           </Link>
-          <button
-            onClick={handleSignOut}
-            title="Sign out"
-            aria-label="Sign out"
-            className="p-1.5 text-blue-200 hover:text-white hover:bg-white/10 rounded-md transition-colors flex-shrink-0"
-          >
-            <LogOut size={16} />
-          </button>
         </div>
         {(profileName || profileAvatar) && (
           <div className="flex items-center gap-2 mt-3">
