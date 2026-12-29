@@ -3,6 +3,8 @@ import { Menu, X, LogOut, User } from 'lucide-react'
 import { useState, useRef, useEffect } from 'react'
 import { useAuth } from '../lib/auth-context'
 import Logo from './Logo'
+import { supabase } from '../lib/supabase'
+import { Avatar, PROFILE_UPDATED_EVENT } from '../lib/avatars'
 
 export default function Header() {
   const { pathname } = useLocation()
@@ -12,6 +14,41 @@ export default function Header() {
   const dropdownRef = useRef<HTMLDivElement>(null)
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
+
+  // The signed-in person's own picture: a pro's profile photo, or a
+  // customer's photo / preset icon. Falls back to the plain person icon.
+  const [myAvatar, setMyAvatar] = useState<string | null>(null)
+  const [myName, setMyName] = useState<string | null>(null)
+  useEffect(() => {
+    if (!user) { setMyAvatar(null); setMyName(null); return }
+    let cancelled = false
+    const load = async () => {
+      if (user.role === 'provider') {
+        const { data } = await supabase
+          .from('provider_profiles')
+          .select('display_name, profile_image_url')
+          .eq('user_id', user.id)
+          .maybeSingle()
+        if (!cancelled) {
+          setMyAvatar((data as any)?.profile_image_url ?? null)
+          setMyName((data as any)?.display_name ?? null)
+        }
+      } else if (user.role !== 'admin') {
+        const { data } = await supabase
+          .from('customer_profiles')
+          .select('first_name, last_name, avatar_url')
+          .eq('user_id', user.id)
+          .maybeSingle()
+        if (!cancelled) {
+          setMyAvatar((data as any)?.avatar_url ?? null)
+          setMyName([(data as any)?.first_name, (data as any)?.last_name].filter(Boolean).join(' ') || null)
+        }
+      }
+    }
+    load()
+    window.addEventListener(PROFILE_UPDATED_EVENT, load)
+    return () => { cancelled = true; window.removeEventListener(PROFILE_UPDATED_EVENT, load) }
+  }, [user])
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -78,9 +115,13 @@ export default function Header() {
                   title={user.email || 'Dashboard'}
                   aria-label="Go to dashboard"
                 >
-                  <div className="w-9 h-9 bg-slate-200 rounded-full flex items-center justify-center">
-                    <User size={18} className="text-slate-600" />
-                  </div>
+                  {myAvatar ? (
+                    <Avatar url={myAvatar} name={myName || user.email} tone="light" className="w-9 h-9" textClass="text-xs" emojiClass="text-lg" />
+                  ) : (
+                    <div className="w-9 h-9 bg-slate-200 rounded-full flex items-center justify-center">
+                      <User size={18} className="text-slate-600" />
+                    </div>
+                  )}
                 </Link>
                 <button
                   onClick={handleSignOut}
@@ -190,7 +231,11 @@ export default function Header() {
                       className="flex items-center gap-2 text-slate-600 hover:text-[#2E7D46] transition-colors font-medium py-2.5"
                       onClick={() => setIsMenuOpen(false)}
                     >
-                      <User size={18} />
+                      {myAvatar ? (
+                        <Avatar url={myAvatar} name={myName || user.email} tone="light" className="w-7 h-7" textClass="text-[10px]" emojiClass="text-base" />
+                      ) : (
+                        <User size={18} />
+                      )}
                       Dashboard
                     </Link>
                     <button

@@ -1,3 +1,4 @@
+import { Avatar } from '../lib/avatars'
 import { useState, useRef, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
@@ -193,17 +194,7 @@ export default function ProJobCard({
         aria-expanded={expanded}
       >
         {/* Customer avatar — neutral background, not a status indicator */}
-        <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-semibold text-sm flex-shrink-0">
-          {job.customer_avatar_url ? (
-            <img
-              src={job.customer_avatar_url}
-              alt={job.customer_name || 'Customer'}
-              className="w-full h-full rounded-full object-cover"
-            />
-          ) : (
-            customerInitials
-          )}
-        </div>
+        <Avatar url={job.customer_avatar_url} name={job.customer_name || 'Customer'} tone="light" className="w-10 h-10" textClass="text-sm" emojiClass="text-xl" />
 
         {/* Center: customer name + meta */}
         <div className="flex-1 min-w-0 text-left">
