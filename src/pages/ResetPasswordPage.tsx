@@ -35,7 +35,16 @@ export default function ResetPasswordPage() {
     const code = query.get('code')
     const tokenHash = query.get('token_hash')
     const callbackError = query.get('error_description') || hash.get('error_description')
+    let storedError: string | null = null
+    try {
+      storedError = sessionStorage.getItem('mowlist-recovery-error')
+      sessionStorage.removeItem('mowlist-recovery-error')
+    } catch {
+      storedError = null
+    }
+    const callbackErrorCode = query.get('error_code') || hash.get('error_code') || storedError
     const hasIncomingRecovery =
+      Boolean(callbackError || callbackErrorCode) ||
       type === 'recovery' ||
       Boolean(accessToken) ||
       (window.location.pathname === '/auth/callback' && Boolean(code || tokenHash))
@@ -67,7 +76,15 @@ export default function ResetPasswordPage() {
       }
 
       try {
-        if (callbackError) throw new Error(callbackError)
+        if (callbackError || callbackErrorCode) {
+          // Supabase sends people back here with #error_code=otp_expired when the
+          // link was already used, replaced by a newer email, or is over an hour old.
+          throw new Error(
+            callbackErrorCode === 'otp_expired'
+              ? 'This link was already used, or a newer reset email replaced it, or it is more than an hour old. Request a new link and use the newest email.'
+              : callbackError || 'This password reset link did not work. Please request a new one.',
+          )
+        }
 
         if (accessToken || refreshToken) {
           if (!accessToken || !refreshToken) {
