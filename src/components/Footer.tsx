@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Facebook, Twitter, Instagram, Linkedin } from 'lucide-react'
+import { Facebook, Youtube } from 'lucide-react'
 import Logo from './Logo'
 
 export default function Footer() {
@@ -16,19 +16,16 @@ export default function Footer() {
             <p className="mt-2 text-blue-200">
               Local lawn pros, upfront prices, and photos of every finished mow.
             </p>
-            {/* Social links hidden until real MowList accounts exist */}
-            <div className="hidden space-x-4 mt-6">
-              <a href="#" className="text-blue-200 hover:text-white transition-colors">
+            {/* MowList's social accounts (add Instagram once it exists) */}
+            <div className="flex items-center gap-4 mt-6">
+              <a href="https://www.facebook.com/mowlist" target="_blank" rel="noopener noreferrer" aria-label="MowList on Facebook" className="text-blue-200 hover:text-white transition-colors">
                 <Facebook size={20} />
               </a>
-              <a href="#" className="text-blue-200 hover:text-white transition-colors">
-                <Twitter size={20} />
+              <a href="https://x.com/GetMowList" target="_blank" rel="noopener noreferrer" aria-label="MowList on X" className="text-blue-200 hover:text-white transition-colors">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
               </a>
-              <a href="#" className="text-blue-200 hover:text-white transition-colors">
-                <Instagram size={20} />
-              </a>
-              <a href="#" className="text-blue-200 hover:text-white transition-colors">
-                <Linkedin size={20} />
+              <a href="https://www.youtube.com/@GetMowList" target="_blank" rel="noopener noreferrer" aria-label="MowList on YouTube" className="text-blue-200 hover:text-white transition-colors">
+                <Youtube size={22} />
               </a>
             </div>
           </div>

@@ -13,7 +13,7 @@ interface ProChoiceSectionProps {
 
 /**
  * After a finished job: what should happen with this pro next time?
- *   Keep this pro · Try someone new next time · Don't send this pro again
+ *   Keep this pro · Try someone new for the next visit only · Don't send this pro again
  */
 export default function ProChoiceSection({ providerId, proName, hadGateCode = false }: ProChoiceSectionProps) {
   const [current, setCurrent] = useState<'keep' | 'skip_next' | 'blocked' | null>(null)
@@ -89,9 +89,9 @@ export default function ProChoiceSection({ providerId, proName, hadGateCode = fa
             }`}>
             {busy === 'skip_next' ? <Loader2 size={14} className="animate-spin" /> : <Shuffle size={14} className="text-blue-600" />}
             <span>
-              <span className="font-semibold">Try someone new next time</span>
+              <span className="font-semibold">Try someone new for the next visit only</span>
               <span className="text-slate-500 text-xs block">
-                {current === 'skip_next' ? `Done. Other pros get first pick of your next visit. If none can take it, ${(proName || 'this pro').split(' ')[0]} may still be sent.` : 'No complaint needed'}
+                {current === 'skip_next' ? `Done. Your next visit goes to whoever is fastest, other than ${proName || 'this pro'}. If nobody else can take it, ${proName || 'this pro'} may still be sent. After that, your plan goes back to normal.` : 'Whoever is fastest gets your next visit. No complaint needed.'}
               </span>
             </span>
           </button>

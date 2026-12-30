@@ -169,7 +169,9 @@ export default function LiveJobPage() {
               <div className="flex items-center">
                 {CUSTOMER_STEPS.map((step, i) => {
                   const s = STAGE_STYLES[step.stage]
-                  const doneStep = i < currentIdx
+                  // The last step ("Done") gets a check too once the job is finished.
+                  const finished = currentIdx === CUSTOMER_STEPS.length - 1
+                  const doneStep = i < currentIdx || (finished && i === currentIdx)
                   const current = i === currentIdx
                   return (
                     <div key={step.stage} className="flex items-center flex-1 last:flex-none">
