@@ -1,6 +1,6 @@
 // Supabase Edge Function: hold-plan-visits
 //
-// Runs on a schedule (every hour). Two jobs:
+// Runs on a schedule (every hour). Three jobs (the third is below):
 //   1. Creates the next visit for every weekly / every-2-weeks plan that's
 //      due within 2 days (create_due_plan_visits in 33_recurring_plans.sql).
 //      Those visits go straight to the customer's regular pro or to matching.
@@ -15,6 +15,12 @@
 // If it still hasn’t gone
 // through the day before the visit, the visit is cancelled so no pro mows
 // a lawn that can't be paid for.
+//
+// 3. Jobs no pro has claimed (migration 57): the evening before, the
+// customer gets one "still looking" email; once the day is over with no
+// pro, the hold is released and that visit is cancelled ("No pro found",
+// with a link to pick a new day). Unpaid, abandoned bookings whose day has
+// passed are cancelled quietly.
 //
 // Only callable with the service role key (Authorization: Bearer <key>)
 // or the CRON_SECRET (x-cron-secret header).
@@ -206,6 +212,93 @@ serve(async (req) => {
     }
   }
 
+  // ── 3. Jobs no pro has claimed (migration 57) ──
+  const WAITING = ['requested', 'pushed_to_radar', 'matching_pending', 'searching_failed']
+  const unclaimed = { warned: 0, no_pro_found: 0, expired_unpaid: 0 }
+  const etHour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date()))
+  if (etHour >= 17) {
+    // From 5 pm the day before: one "still looking" email (send-job-email).
+    // Not for jobs booked in the last 2 hours, and only paid (held) jobs.
+    const { data: warned, error: warnErr } = await supabaseAdmin
+      .from('bookings')
+      .update({ unclaimed_warned_at: new Date().toISOString() })
+      .is('provider_id', null)
+      .in('booking_status', WAITING)
+      .eq('scheduled_date', tomorrow)
+      .eq('payment_status', 'authorized')
+      .is('unclaimed_warned_at', null)
+      .lt('created_at', new Date(Date.now() - 2 * 3600000).toISOString())
+      .select('id')
+    if (warnErr) summary.errors.push(`unclaimed warn: ${warnErr.message}`)
+    unclaimed.warned = warned?.length || 0
+  }
+
+  // The visit day is over and no pro took it.
+  const { data: late, error: lateErr } = await supabaseAdmin
+    .from('bookings')
+    .select('id, customer_id, payment_status, payment_intent_id')
+    .is('provider_id', null)
+    .in('booking_status', WAITING)
+    .lt('scheduled_date', today)
+    .limit(100)
+  if (lateErr) summary.errors.push(`unclaimed load: ${lateErr.message}`)
+  for (const b of (late ?? []) as any[]) {
+    try {
+      const paid = b.payment_status === 'authorized'
+      let released = false
+      let pi: any = null
+      if (b.payment_intent_id) {
+        const got = await stripe(`payment_intents/${b.payment_intent_id}`, 'GET')
+        if (!got.ok) { summary.errors.push(`${b.id.slice(0, 8)}: couldn't load hold`); continue }
+        pi = got.data
+        if (pi.status === 'succeeded') { summary.errors.push(`${b.id.slice(0, 8)}: charged but no pro (check by hand)`); continue }
+        if (pi.status !== 'canceled') {
+          const c = await stripe(`payment_intents/${pi.id}/cancel`, 'POST', new URLSearchParams({ cancellation_reason: 'abandoned' }), `mowlist_nopro_${b.id}`)
+          if (!c.ok) { summary.errors.push(`${b.id.slice(0, 8)}: release failed: ${c.data?.error?.message || 'unknown'}`); continue }
+        }
+        released = true
+      }
+      const nowIso = new Date().toISOString()
+      // The event goes in first so the email can see why.
+      await supabaseAdmin.from('booking_status_events').insert({
+        booking_id: b.id, status: 'cancelled', metadata_json: { source: paid ? 'no_pro_found' : 'expired_unpaid' },
+      })
+      const { data: done } = await supabaseAdmin
+        .from('bookings')
+        .update({
+          booking_status: 'cancelled', cancelled_by: 'system', cancelled_at: nowIso, updated_at: nowIso,
+          payment_status: released ? 'canceled' : b.payment_status,
+          ...(paid ? { no_pro_found_at: nowIso } : {}),
+        })
+        .eq('id', b.id)
+        .is('provider_id', null)
+        .in('booking_status', WAITING)
+        .select('id')
+      await supabaseAdmin.from('pending_offers')
+        .update({ response: 'expired', responded_at: nowIso })
+        .eq('booking_id', b.id).is('response', null)
+      if (released && pi) {
+        await supabaseAdmin.from('payments').upsert({
+          booking_id: b.id,
+          customer_id: b.customer_id,
+          stripe_payment_intent_id: pi.id,
+          amount: Number(pi.amount || 0) / 100,
+          currency: pi.currency || 'usd',
+          status: 'canceled',
+          canceled_at: nowIso,
+          ...(pi.created ? { created_at: new Date(pi.created * 1000).toISOString() } : {}),
+          updated_at: nowIso,
+        }, { onConflict: 'stripe_payment_intent_id' })
+      }
+      if (done && done.length > 0) {
+        if (paid) unclaimed.no_pro_found++
+        else unclaimed.expired_unpaid++
+      }
+    } catch (err) {
+      summary.errors.push(`${b.id.slice(0, 8)}: ${(err as Error).message}`)
+    }
+  }
+
   // ── Money MowList owes pros outside a normal payout (migration 55) ──
   // Yard sign referral bonuses, and the part of a discounted mow that the
   // charge itself couldn't cover. Paid from MowList's Stripe balance (no
@@ -242,5 +335,5 @@ serve(async (req) => {
     }
   }
 
-  return json({ ...summary, owed })
+  return json({ ...summary, unclaimed, owed })
 })

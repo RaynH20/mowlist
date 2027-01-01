@@ -239,6 +239,19 @@ export default function LiveJobPage() {
           </div>
         )}
 
+        {/* ===== No pro found (migration 57) ===== */}
+        {stage === 'cancelled' && (booking as any).no_pro_found_at && (
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 text-sm text-slate-600">
+            <p>Sorry about that. {booking.plan_id ? 'Your plan continues, and your next visit is still on.' : 'Pick another day and we’ll send it out to pros again.'}</p>
+            <Link
+              to={booking.plan_id ? '/dashboard/services' : '/book'}
+              className="mt-3 flex items-center justify-center w-full min-h-[44px] rounded-xl bg-[#2E7D46] hover:bg-[#1F5135] text-white font-semibold"
+            >
+              {booking.plan_id ? 'See your plan' : 'Pick a new day'}
+            </Link>
+          </div>
+        )}
+
         <ErrorBoundary name="change-day"><ChangeDaySection booking={booking} proName={proName} onDone={reload} /></ErrorBoundary>
         <ErrorBoundary name="add-to-visit"><AddToVisitSection booking={booking} onDone={reload} /></ErrorBoundary>
 

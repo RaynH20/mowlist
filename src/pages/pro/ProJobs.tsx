@@ -68,6 +68,8 @@ export default function ProJobs({ view = 'today' }: { view?: ProJobsView }) {
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   // Stripe Connect onboarding state — shows a banner if not fully set up
   const [stripeReady, setStripeReady] = useState<boolean | null>(null)
+  // Paused after 3 missed jobs, or on probation (migration 57).
+  const [accountHold, setAccountHold] = useState<{ paused: boolean; closed: boolean; probationUntil: string | null }>({ paused: false, closed: false, probationUntil: null })
   const [stripeConnectAccountId, setStripeConnectAccountId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -122,6 +124,11 @@ export default function ProJobs({ view = 'today' }: { view?: ProJobsView }) {
         getRecentCancellations(pd.id).then(setRecentCancels).catch(() => {})
         getTripFeesForProfile(pd.id).then((fees) => setTripFeeTotal(fees.reduce((t, f) => t + f.amount, 0))).catch(() => {})
       }
+      setAccountHold({
+        paused: !!pd?.paused_at,
+        closed: !!pd?.paused_at && ['removed', 'probation_no_show'].includes(pd?.pause_reason),
+        probationUntil: !pd?.paused_at && pd?.probation_until && new Date(pd.probation_until) > new Date() ? pd.probation_until : null,
+      })
       setStripeConnectAccountId(pd?.stripe_connect_account_id || null)
       setStripeReady(
         !!(pd?.stripe_connect_charges_enabled && pd?.stripe_connect_payouts_enabled)
@@ -489,6 +496,25 @@ const openJobs = availableJobs;
           }`}
         >
           {toast.message}
+        </div>
+      )}
+
+      {accountHold.paused && (
+        <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4 mb-6">
+          <p className="font-bold text-red-900">{accountHold.closed ? 'Your pro account is closed' : 'Your pro account is paused'}</p>
+          <p className="text-sm text-red-800 mt-1">
+            {accountHold.closed
+              ? 'You can’t take new jobs. Money you’ve already earned is still paid out. Questions? Write contact@mowlist.com.'
+              : 'You missed 3 jobs in 90 days, so you can’t take new jobs while we review your account. Money you’ve already earned is still paid out. We’ll email you soon.'}
+          </p>
+        </div>
+      )}
+      {accountHold.probationUntil && (
+        <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 mb-6">
+          <p className="font-bold text-amber-900">You’re on probation</p>
+          <p className="text-sm text-amber-800 mt-1">
+            Until {new Date(accountHold.probationUntil).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}. One more missed job and your account is closed. Can’t make a job? Hand it back before the day. That never counts against you.
+          </p>
         </div>
       )}
 

@@ -6,7 +6,10 @@
 //   Customer: pro booked · pro can't make it (finding another) · pro on the
 //             way · done, check photos (or: fix sent) · paid · card didn't go
 //             through (automatic holds only) · cancelled (by them or MowList)
+//             · still looking for a pro (evening before) · no pro found
 //   Pro:      new job · customer approved (paid) · problem reported · cancelled
+//             · missed a job (strike 1 or 2 of 3) · account paused / closed
+//   MowList:  auto-release failed · no pro found · a pro was paused
 //
 // Secrets: RESEND_API_KEY (required), CRON_SECRET (the webhook sends it as
 // x-cron-secret), MAIL_FROM (optional, e.g. "MowList <jobs@mowlist.com>"),
@@ -96,6 +99,38 @@ serve(async (req) => {
     }))
     return json({ ok: true, results: { admin: r } })
   }
+  // ── Jobs no pro has claimed (migration 57, set by hold-plan-visits) ──
+  if (b.unclaimed_warned_at && !old?.unclaimed_warned_at && !b.provider_id && b.booking_status !== 'cancelled') {
+    const { data: cu } = await db.from('users').select('email').eq('id', b.customer_id).maybeSingle()
+    const r = await send(cu?.email, `Still looking for a pro for ${fmtDate(b.scheduled_date)}`, emailHtml({
+      color: COLORS.scheduled, tag: 'Finding a pro', title: 'We’re still finding your pro',
+      body: `No pro has taken your mow on ${esc(fmtDate(b.scheduled_date))} yet. We’re still offering it to pros nearby. If no one can make it, we’ll release the hold on your card (you won’t be charged) and email you so you can pick another day. Nothing for you to do now.`,
+      button: { label: 'See your mow', url: `${SITE_URL}/job/${b.id}` },
+    }))
+    return json({ ok: true, results: { unclaimed_customer: r } })
+  }
+  if (b.no_pro_found_at && !old?.no_pro_found_at) {
+    const { data: cu } = await db.from('users').select('email').eq('id', b.customer_id).maybeSingle()
+    const { data: ad } = await db.from('addresses').select('street_1, city, zip_code').eq('id', b.address_id).maybeSingle()
+    let planVisit = false
+    if (b.plan_id) {
+      const { data: plan } = await db.from('service_plans').select('status').eq('id', b.plan_id).maybeSingle()
+      planVisit = !!plan && plan.status === 'active'
+    }
+    const when = fmtDate(b.scheduled_date)
+    const results: Record<string, string> = {}
+    results.customer = await send(cu?.email, `We couldn’t find a pro for ${when}`, emailHtml({
+      color: COLORS.cancelled, tag: 'No pro found', title: 'No pro was free this time',
+      body: `Sorry, no pro nearby could take your mow on ${esc(when)}. We released the hold on your card, so you weren’t charged (your bank may take a few days to show it).${planVisit ? ' Your plan continues, and your next visit is still on.' : ' Pick another day and we’ll send it out again.'}`,
+      button: planVisit ? { label: 'See your plan', url: `${SITE_URL}/dashboard/services` } : { label: 'Pick a new day', url: `${SITE_URL}/book` },
+    }))
+    results.admin = await send('contact@mowlist.com', `No pro found: ${when}${ad?.zip_code ? `, ${ad.zip_code}` : ''}`, emailHtml({
+      color: COLORS.problem, tag: 'MowList admin', title: 'A job went unclaimed',
+      body: `Job ${esc(String(b.id))} for ${esc(when)} at ${esc(ad ? `${ad.street_1}, ${ad.city} ${ad.zip_code || ''}` : 'unknown address')} got no pro. The hold was released and the customer was emailed${planVisit ? ' (their plan continues)' : ''}. This area may need more pros.`,
+    }))
+    return json({ ok: true, results })
+  }
+
   // Moving a mow to another day (migration 52).
   const proEmail = async (proId = b.provider_id) => {
     if (!proId) return null
@@ -275,6 +310,41 @@ serve(async (req) => {
           ? `Your pro was already on the way, so a $${fee.toFixed(2)} trip fee was charged and goes to them. The rest of the hold on your card was released.`
           : 'You weren’t charged. Any hold on your card has been released (your bank may take a few days to show it).',
         button: { label: 'Book again', url: `${SITE_URL}/book` },
+      }))
+    }
+  }
+
+  // ----- Pro who missed a job (no-show strikes, migration 57) -----
+  if (proDropped && b.missed_by_provider_id === old.provider_id) {
+    const pid = old.provider_id
+    const { data: mp } = await db.from('provider_profiles').select('user_id, display_name, paused_at, pause_reason').eq('id', pid).maybeSingle()
+    const { data: mu } = mp ? await db.from('users').select('email').eq('id', mp.user_id).maybeSingle() : { data: null }
+    const { data: strikes } = await db.rpc('ml_recent_strikes', { p_provider_id: pid })
+    const { data: last } = await db.from('pro_strikes').select('booking_id').eq('provider_id', pid)
+      .order('created_at', { ascending: false }).limit(1).maybeSingle()
+    const missedOn = fmtDate(old?.scheduled_date ?? null)
+    const n = Number(strikes || 0)
+    if (mp?.paused_at && last?.booking_id === b.id) {
+      const closed = mp.pause_reason === 'probation_no_show'
+      results.pro_strike = await send(mu?.email, closed ? 'Your MowList pro account is closed' : 'Your MowList pro account is paused', emailHtml({
+        color: COLORS.problem, tag: closed ? 'Account closed' : 'Account paused',
+        title: closed ? 'You missed a job while on probation' : 'You’ve missed 3 jobs',
+        body: closed
+          ? `You didn’t start the mow on ${esc(missedOn)}, and you were on probation. Your pro account is closed, and your upcoming jobs went to other pros. Any money you’ve already earned is still paid out. Questions? Reply to this email.`
+          : `You didn’t start the mow on ${esc(missedOn)}. That’s 3 missed jobs in 90 days, so your account is paused while we review it. You can’t take new jobs for now, and your upcoming jobs went to other pros. Money you’ve already earned is still paid out. We’ll email you soon. Questions? Reply to this email.`,
+      }))
+      const who = `${mp.display_name || 'A pro'} (${mu?.email || 'no email'})`
+      results.admin = await send('contact@mowlist.com', `${closed ? 'Pro removed' : 'Pro paused'}: ${mp.display_name || mu?.email || pid}`, emailHtml({
+        color: COLORS.problem, tag: 'MowList admin', title: closed ? 'A pro on probation missed a job' : 'A pro missed 3 jobs',
+        body: closed
+          ? `${esc(who)} missed the ${esc(missedOn)} mow while on probation, so their account was closed automatically. Their upcoming jobs went to other pros.`
+          : `${esc(who)} missed 3 jobs in 90 days (latest: ${esc(missedOn)}). Their account is paused and their upcoming jobs went to other pros.<br><br>Your call, in Supabase SQL Editor:<br>Probation (90 days, one more miss and they’re out):<br><code>SELECT public.ml_reinstate_pro('${esc(String(mu?.email || ''))}');</code><br>Remove:<br><code>SELECT public.ml_remove_pro('${esc(String(mu?.email || ''))}');</code>`,
+      }))
+    } else if (!mp?.paused_at && n > 0) {
+      results.pro_strike = await send(mu?.email, `You missed a job on ${missedOn}`, emailHtml({
+        color: COLORS.problem, tag: `Missed job · ${Math.min(n, 3)} of 3`, title: 'A job didn’t get started',
+        body: `The mow on ${esc(missedOn)} wasn’t started, so it went to other pros. That’s ${n} missed job${n === 1 ? '' : 's'} in the last 90 days. At 3, your account is paused. Can’t make a job? Hand it back from the job page before the day. That never counts against you.`,
+        button: { label: 'See your jobs', url: `${SITE_URL}/pro/available` },
       }))
     }
   }

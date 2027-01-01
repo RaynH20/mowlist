@@ -113,6 +113,10 @@
         {
           "q": "What if my pro doesn't show up?",
           "a": "If your pro misses the scheduled date, we send your job to other local pros for the earliest opening. You aren't charged for a visit that didn't happen, and you can still cancel free."
+        },
+        {
+          "q": "What if no pro takes my job?",
+          "a": "Most jobs get picked up quickly. If no pro has taken yours by the evening before, we email you that we're still looking. If no pro can make that day at all, we release the hold on your card, so you're never charged, and email you a link to pick another day. On a weekly or every-2-weeks plan, only that one visit is dropped and your plan keeps going."
         }
       ]
     },
@@ -201,6 +205,10 @@
         {
           "q": "How much do pros make?",
           "a": "Pros keep 85% of each job's price (90% for founding pros). There are no sign-up fees or lead fees. Tips are 100% yours. MowList pays the card processing fees."
+        },
+        {
+          "q": "What happens if I miss a job?",
+          "a": "If you don't start a job on its day, it goes to other pros and counts as a missed job. After 3 missed jobs in 90 days, your account is paused while MowList reviews it, and your upcoming jobs go to other pros. You may be put on probation for 90 days, where one more missed job closes your account. Can't make a job? Hand it back from the job page before the day. That never counts against you."
         },
         {
           "q": "What is a founding pro?",
